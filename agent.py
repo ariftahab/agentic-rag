@@ -501,7 +501,7 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
                site_sources_v2=False, h6_tools=False, navigation=None, document_info=None,
                status_first=False, department_name=None, schedule_data=None, staff=None, equivalences=None,
                plan_block=None, hidden=frozenset(), announcement_unit=None, exclude_units=(), announcement_page=None,
-               schedule_block=None):
+               schedule_block=None, sources=None):
     """Bu çağrıya (oturuma) bağlı tool'lar. `transcript` ve `confirmations` closure'da durur; LLM'in görebileceği
     argümanlar değildir. confirm_equivalence `confirmations` sözlüğünü yerinde günceller (çağıran taraf saklar).
     navigation (agent_h8): articles.ArticleIndex; verilirse madde gezinme tool'ları açılır ve arama sonucunda her
@@ -534,7 +534,8 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
         Args:
             query: Aranacak konu, Türkçe ve bağımsız bir soru ya da ifade olarak (ör. "staj başvurusu nasıl yapılır").
         """
-        docs = retriever.search(query)
+        # agent_h11: yalnız seçilen bölümün görebileceği belgeler aranır (başka bölümün yönergesi aday bile olmaz).
+        docs = retriever.search(query) if sources is None else retriever.search(query, sources=sources)
         if found is not None:  # cevabın kaynakları (arayüzde düğme ve atıf linki)
             found.extend(docs)
         if navigation is None and document_info is None:
@@ -940,8 +941,13 @@ class AdvisorAgent:
         self.site_sources_v2 = prompt_version in SITE_SOURCES_V2_PROMPTS
         self.h6_tools = prompt_version in H6_TOOL_PROMPTS
         self.review_rounds = REVIEW_ROUNDS if prompt_version in REVIEW_PROMPTS else 0
-        self.navigation = (articles.ArticleIndex(getattr(retriever, "chunks", None) or [])
-                           if prompt_version in NAVIGATION_PROMPTS else None)
+        chunks = getattr(retriever, "chunks", None) or []
+        # agent_h11: bölüm süzgeci (packs.Pack.visible_documents); arama da madde gezinme de yalnız bunları görür.
+        self.sources = (frozenset(pack.visible_documents({c.metadata["source"] for c in chunks}))
+                        if pack is not None else None)
+        if self.sources is not None:
+            chunks = [c for c in chunks if c.metadata["source"] in self.sources]
+        self.navigation = articles.ArticleIndex(chunks) if prompt_version in NAVIGATION_PROMPTS else None
         self.document_info = articles.load_document_info() if prompt_version in HIERARCHY_PROMPTS else None
         self.status_first = prompt_version in STATUS_FIRST_PROMPTS
         self.hidden = frozenset()
@@ -1012,7 +1018,8 @@ class AdvisorAgent:
             department_name=self.pack.name, schedule_data=session["schedule"], staff=self.pack.staff(),
             equivalences=self.pack.equivalences(), plan_block=session["plan_block"], hidden=self.hidden,
             announcement_unit=self.pack.announcement_unit, exclude_units=self.exclude_units,
-            announcement_page=self.pack.announcement_page, schedule_block=session["schedule_block"])
+            announcement_page=self.pack.announcement_page, schedule_block=session["schedule_block"],
+            sources=self.sources)
         return make_tools(self.retriever, session["plan"], transcript, confirmations, today,
                           with_requirements=self.with_requirements, transcript_detail=self.transcript_detail,
                           with_grades=self.with_grades, rules=self.rules, with_history=self.with_history,

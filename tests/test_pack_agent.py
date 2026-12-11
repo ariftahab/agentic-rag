@@ -23,7 +23,7 @@ SCHEDULE_TOOLS = {"get_course_schedule", "search_course_schedule", "plan_course_
 class FakeRetriever:
     chunks = []
 
-    def search(self, query):
+    def search(self, query, sources=None):
         return []
 
 
@@ -225,3 +225,31 @@ def test_status_first_is_on_for_h10_and_h11_only():
     assert _h10().status_first and _h11("muhendislik/gida").status_first
     old = AdvisorAgent(FakeRetriever(), llm=None, plan=graduation.load_plan(), prompt_version="agent_h6")
     assert not old.status_first
+
+
+def test_h11_searches_only_documents_its_department_can_see():
+    from langchain_core.documents import Document
+    names = ["mühendislik fakültesi staj yönergesi.pdf", "kimya müh staj yönergesi.pdf",
+             "bilgisayar müh staj uygulama esasları.pdf", "makine müh bitirme projesi 1ve2 usul ve esaslar.pdf",
+             "akademik-takvim-2026-2027.pdf"]
+    chunks = [Document(page_content=n, metadata={"source": n, "title": n, "chunk_id": i, "madde": 1, "page": 1})
+              for i, n in enumerate(names)]
+    calls = []
+
+    class Recording:
+        def search(self, query, sources=None):
+            calls.append(sources)
+            return [c for c in chunks if sources is None or c.metadata["source"] in sources]
+
+    Recording.chunks = chunks
+    agent = AdvisorAgent(Recording(), llm=None, plan=None, prompt_version="agent_h11",
+                         pack=packs.load_department("muhendislik/kimya"))
+    tools = {t.name: t for t in agent._build_tools(None, {}, TODAY, [], [])}
+    text = tools["search_regulations"].invoke({"query": "staj"})
+    assert calls[-1] == {"mühendislik fakültesi staj yönergesi.pdf", "kimya müh staj yönergesi.pdf",
+                         "akademik-takvim-2026-2027.pdf"}
+    assert "bilgisayar müh" not in text and "makine müh" not in text
+    assert set(agent.navigation.titles) == calls[-1]
+    h10 = AdvisorAgent(Recording(), llm=None, plan=graduation.load_plan(), prompt_version="agent_h10")
+    {t.name: t for t in h10._build_tools(None, {}, TODAY, [], [])}["search_regulations"].invoke({"query": "staj"})
+    assert calls[-1] is None  # paketsiz sürümler süzgeçsiz (bugünkü davranış)

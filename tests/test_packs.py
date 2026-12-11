@@ -277,3 +277,24 @@ def test_bilgisayar_not_found_text_comes_from_manifest():
         announcements.NOT_FOUND_V2.replace("{department}", config.BM_ANNOUNCEMENTS_URL)
     assert announcements.unit_not_found("Başka Bölümü", None) == announcements.NOT_FOUND_V2.replace(
         "Bilgisayar Mühendisliği Bölümü ({department})", "Başka Bölümü")
+
+
+def test_visible_documents_hide_other_departments_documents():
+    corpus = {p.name for p in config.corpus_paths("v2")}
+    bilgisayar = packs.load("muhendislik/bilgisayar").visible_documents(corpus)
+    makine = packs.load("muhendislik/makine").visible_documents(corpus)
+    assert "bilgisayar müh staj uygulama esasları.pdf" in bilgisayar
+    assert "mühendislik fakültesi sınav uygulama usul ve esasları.pdf" in bilgisayar & makine
+    assert "makine müh bitirme projesi 1ve2 usul ve esaslar.pdf" in makine - bilgisayar
+    assert "kimya müh staj yönergesi.pdf" not in bilgisayar | makine
+    assert corpus - bilgisayar == {"makine müh bitirme projesi 1ve2 usul ve esaslar.pdf", "kimya müh staj yönergesi.pdf",
+                                   "inşaat müh bitirme çalışması usul ve esasları.pdf",
+                                   "makine müh muafiyet ve intibak usul ve esasları.pdf",
+                                   "makine müh staj dersleri önemli bilgiler.pdf"}
+
+
+def test_corpus_v2_is_v1_plus_pack_documents():
+    v1 = {p.name for p in config.corpus_paths("v1")}
+    v2 = {p.name for p in config.corpus_paths("v2")}
+    every = set().union(*(packs.load(pid).documents() for pid in packs.available()))
+    assert v1 < v2 and v2 - v1 <= every and len(v2 - v1) == 9

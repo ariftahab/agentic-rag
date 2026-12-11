@@ -53,8 +53,11 @@ DOCUMENTS = {
 #   v1: campus-chatbot corpus v4'ten (129 belge) Mühendislik Fakültesi öğrencisinin danışmanlığında gereken belgeler
 #       (24 belge, 2026-10-21): eğitim-öğretim ve kayıt mevzuatı, geçişler, çift anadal/yandal, mühendislik staj
 #       yönergesi, makine mühendisliği bitirme projesi esasları, akademik takvim, lisansüstü.
+#   v2: v1 + fakülte ve bölüm manifestlerindeki metin olarak okunan mevzuat türü belgeler (9 belge, 2026-12-11). Hangi
+#       bölümün hangisini gördüğünü agent_h11'in paket süzgeci belirler (packs.Pack.visible_documents).
 CORPORA = {
     "v1": DATA_DIR / "corpus_v1.txt",
+    "v2": DATA_DIR / "corpus_v2.txt",
 }
 
 

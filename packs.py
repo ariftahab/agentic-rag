@@ -7,6 +7,7 @@ Kurallar (`kurallar` alanı) zincir boyunca birleştirilir: aynı `id` yerinde d
 bir kuralın önüne) eklenir. `tools.graduation` bu modülü içe aktarır; tersi yapılmaz.
 """
 import copy
+import functools
 import hashlib
 import json
 from dataclasses import dataclass, field
@@ -281,6 +282,22 @@ class Pack:
                 if name not in names:
                     names.append(name)
         return names
+
+    def visible_documents(self, names):
+        """`names` içinden bu bölümün görebileceği belgeler (agent_h11'in retrieval süzgeci): zincirindeki katmanların
+        belgeleri ve hiçbir katmanın sahiplenmediği belgeler. Başka bölümün manifestindeki belge görünmez."""
+        own = set(self.documents())
+        claimed = _claimed_documents(str(self.root))
+        return {n for n in names if n in own or n not in claimed}
+
+
+@functools.lru_cache(maxsize=None)
+def _claimed_documents(root):
+    """Kökteki bütün katman manifestlerinin `belgeler` listelerinin birleşimi."""
+    claimed = set()
+    for path in Path(root).rglob(MANIFEST):
+        claimed.update(_read_manifest(path, str(path.parent.relative_to(root))).get("belgeler") or [])
+    return frozenset(claimed)
 
 
 def load(pack_id, root=config.DATA_DIR):
