@@ -70,7 +70,9 @@ def test_overlapping_ranges_fail(tmp_path):
     _agac(tmp_path, {"ad": "Bol", "tur": "bolum", "planlar": [
         {"dosya": "a.json", "kayit_yili": {"ilk": 2021, "son": 2023}},
         {"dosya": "b.json", "kayit_yili": {"ilk": 2023}}]})
-    with pytest.raises(packs.PackError):
+    _yaz(tmp_path / "fak" / "bol" / "a.json", {"kaynak": "a"})
+    _yaz(tmp_path / "fak" / "bol" / "b.json", {"kaynak": "b"})
+    with pytest.raises(packs.PackError, match="çakışan"):
         packs.load("fak/bol", root=tmp_path)
 
 
