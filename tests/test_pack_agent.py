@@ -52,8 +52,10 @@ def test_h11_gida_hides_nothing_it_has():
     gida, bm = _h11("muhendislik/gida"), _h11("muhendislik/bilgisayar")
     t = json.loads(open("tests/fixtures/gida_transkript_2024.json", encoding="utf-8").read())
     assert [s["name"] for s in gida.tool_specs(t, TODAY)] == [s["name"] for s in bm.tool_specs(None, TODAY)]
-    text = gida.system_text(TODAY, t)
-    assert text == bm.system_text(TODAY, t).replace("Bilgisayar Mühendisliği", "Gıda Mühendisliği")
+    # transkript başka bölümünse oturum durumu engel metnini söyler; bu yüzden metin karşılaştırması transkriptsiz
+    text = gida.system_text(TODAY, None)
+    assert "tarihsel transkripti bu oturumda yüklü" in gida.system_text(TODAY, t)
+    assert text == bm.system_text(TODAY, None).replace("Bilgisayar Mühendisliği", "Gıda Mühendisliği")
     assert "Bilgisayar" not in text
     descriptions = {s["name"]: s["description"] for s in gida.tool_specs(t, TODAY)}
     assert "Gıda Mühendisliği" in descriptions["get_course_schedule"]
@@ -147,3 +149,66 @@ def test_h11_department_without_unit_filters_other_department_announcements(tmp_
     bm = AdvisorAgent(FakeRetriever(), llm=None, plan=None, prompt_version="agent_h11",
                       pack=packs.load_department("muhendislik/bilgisayar"), site_db=db)
     assert "http://bm/1" in _tool(bm, "get_announcements").invoke({"konu": "vize"})
+
+
+# --- ertelenen küçükler: oturum durumu, program örneği, program tool'ları, önbellek ---
+
+def test_h11_session_state_says_the_block_text():
+    gida = _h11("muhendislik/gida")
+    bm_transcript = ev.load_transcript("ucuncu_sinif_2024")
+    other = TRANSCRIPT_OTHER_DEPARTMENT.format(transkript_bolumu="Bilgisayar Mühendisliği", bolum_adi="Gıda Mühendisliği")
+    assert f"Oturum durumu: {other}" in gida.system_text(TODAY, bm_transcript)
+    assert "tarihsel transkripti bu oturumda yüklü" not in gida.system_text(TODAY, bm_transcript)
+
+
+def test_h11_session_state_for_uncatalogued_year(tmp_path):
+    _fake_pack(tmp_path)
+    agent = _h11("fak/bol", root=tmp_path)
+    t = {**ev.load_transcript("ucuncu_sinif_2024"), "kayit_yili": 2015}
+    assert f"Oturum durumu: {TRANSCRIPT_NO_CATALOG}" in agent.system_text(TODAY, t)
+    t2024 = {**t, "kayit_yili": 2024}
+    assert TRANSCRIPT_NO_CATALOG not in agent.system_text(TODAY, t2024)
+
+
+def test_h11_no_schedule_prompt_has_no_schedule_example():
+    text = _h11("muhendislik/kimya").system_text(TODAY, None)
+    assert "ders programı" not in text and "haftalık toplam ders saati" not in text
+    assert "code_execution" in text  # kural duruyor, yalnız örnek değişti
+    bm_text = _h11("muhendislik/bilgisayar").system_text(TODAY, None)
+    assert "ders programında bir sınıfın haftalık toplam ders saati" in bm_text
+    assert "haftalık toplam ders saati, birkaç dersin ortalaması" in bm_text
+
+
+def test_h11_schedule_tools_reject_transcript_of_other_department():
+    gida = _h11("muhendislik/gida")
+    bm_transcript = ev.load_transcript("ucuncu_sinif_2024")
+    expected = TRANSCRIPT_OTHER_DEPARTMENT.format(transkript_bolumu="Bilgisayar Mühendisliği",
+                                                  bolum_adi="Gıda Mühendisliği")
+    assert _tool(gida, "get_course_schedule", bm_transcript).invoke({"gun": "çarşamba"}) == expected
+    assert _tool(gida, "plan_course_sections", bm_transcript).invoke({}) == expected
+    # transkriptsiz, ve transkript kullanılmadan (sınıf verilmiş) program soruları çalışır
+    assert _tool(gida, "get_course_schedule").invoke({"gun": "çarşamba", "sinif": 3}) != expected
+    assert _tool(gida, "get_course_schedule", bm_transcript).invoke({"gun": "çarşamba", "sinif": 3}) != expected
+    assert _tool(gida, "plan_course_sections").invoke({}) != expected
+    # kendi bölümünün transkripti engellenmez
+    gida_t = json.loads(open("tests/fixtures/gida_transkript_2024.json", encoding="utf-8").read())
+    assert _tool(gida, "get_course_schedule", gida_t).invoke({"gun": "çarşamba"}) != expected
+
+
+def test_h11_department_units_are_computed_once_per_root(monkeypatch):
+    from agent import _department_units
+    _department_units.cache_clear()
+    calls = []
+    real = packs.load
+
+    def counting(pid, root=config.DATA_DIR):
+        calls.append(pid)
+        return real(pid, root)
+
+    monkeypatch.setattr(packs, "load", counting)
+    _h11("muhendislik/gida")
+    first = len(calls)
+    _h11("muhendislik/kimya")
+    _h11("muhendislik/bilgisayar")
+    # ilk agent kök için bütün bölümleri yükler (9 = kendi paketi + 8 bölüm); sonrakiler yalnız kendi paketini (+1 +1)
+    assert first == 9 and len(calls) == first + 2

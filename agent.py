@@ -9,6 +9,7 @@ ve sonucu cümleye döker. RagBot gibi stateless: geçmiş ve parse edilmiş tra
 verilir. Transkript LLM'in argümanı değildir; oturumda durur ve analyze_transcript onu kendisi okur.
 LLM'e transkriptin kendisi değil, yalnız değerlendirme raporu gider (kişisel bilgi zaten parser'da ayıklanır).
 """
+import functools
 import json
 import re
 from datetime import date
@@ -321,6 +322,14 @@ TOOL_CAPABILITIES = {"analyze_transcript": {"plan"}, "confirm_equivalence": {"pl
                      "get_academic_staff": {"staff"},
                      "get_transcript_average": {"plan"}}
 
+# agent_h11'de ders programı yoksa kod ve aritmetik kurallarındaki program örneği programla ilgisiz bir örnekle değişir
+# (Bilgisayar metni aynı kalır).
+_SCHEDULE_CODE_EXAMPLE = "ders programında bir sınıfın haftalık toplam ders saati"
+_NO_SCHEDULE_CODE_EXAMPLE = "iki yönetmelik süresinin toplamı"
+_SCHEDULE_SUM_EXAMPLE = "haftalık toplam ders saati"
+_NO_SCHEDULE_SUM_EXAMPLE = "yönetmelikteki sürelerin toplamı"
+assert _SCHEDULE_CODE_EXAMPLE in _AGENT_H11_SYSTEM and _SCHEDULE_SUM_EXAMPLE in _AGENT_H11_SYSTEM
+
 AGENT_PROMPTS = {"agent_v1": _AGENT_V1_SYSTEM, "agent_v2": _AGENT_V2_SYSTEM, "agent_v3": _AGENT_V3_SYSTEM,
                  "agent_v4": _AGENT_V4_SYSTEM, "agent_v5": _AGENT_V5_SYSTEM,
                  # agent_v6: prompt v5 ile aynı; değişen tool çıktıları (TRANSCRIPT_DETAIL_PROMPTS). EXP-004'te transkript
@@ -491,7 +500,8 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
                code_runner=None, generated=None, found=None, site_db=None, staff_by_unit=False,
                site_sources_v2=False, h6_tools=False, navigation=None, document_info=None,
                status_first=False, department_name=None, schedule_data=None, staff=None, equivalences=None,
-               plan_block=None, hidden=frozenset(), announcement_unit=None, exclude_units=()):
+               plan_block=None, hidden=frozenset(), announcement_unit=None, exclude_units=(), announcement_page=None,
+               schedule_block=None):
     """Bu çağrıya (oturuma) bağlı tool'lar. `transcript` ve `confirmations` closure'da durur; LLM'in görebileceği
     argümanlar değildir. confirm_equivalence `confirmations` sözlüğünü yerinde günceller (çağıran taraf saklar).
     navigation (agent_h8): articles.ArticleIndex; verilirse madde gezinme tool'ları açılır ve arama sonucunda her
@@ -501,7 +511,8 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
     eşdeğerlikler (equivalences) yalnız verilen paketten okunur (None: pakette yok), tool açıklamalarındaki bölüm adı ve
     duyuru birimi (announcement_unit) paketten gelir, exclude_units birimlerinin duyuruları süzülür, `hidden` adlı
     tool'lar listeye girmez. plan_block (agent_h11): transkript seçilen bölüme ya da kataloğa uymuyorsa plana dayalı
-    tool'ların hesap yerine döndürdüğü metin."""
+    tool'ların hesap yerine döndürdüğü metin. schedule_block (agent_h11): transkript başka bölümünse transkriptin
+    derslerini kullanan ders programı tool'larının döndürdüğü metin. announcement_page: bölümün duyuru sayfası URL'si."""
     pack_mode = department_name is not None
 
     def _schedule():
@@ -689,6 +700,8 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
                 result = schedule.lookup(data, day)
                 if result["durum"] in ("tatil", "hafta_sonu", "donem_disi"):
                     return schedule.schedule_text(result, data)
+            if schedule_block and transcript is not None:  # transkript başka bölümün: dersleri bu programda aranmaz
+                return schedule_block
             if transcript is None:
                 return ("Transkript yüklü değil ve sınıf ya da ders verilmedi. Kullanıcıya kaçıncı sınıf olduğunu ya da "
                         "hangi dersleri aldığını sor.")
@@ -779,7 +792,7 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
                 results = announcements.search(conn, konu, tarihten_beri or None, limit=None,
                                                exclude_units=exclude_units)
                 return announcements.announcements_text(results, conn, tarihten_beri or None,
-                                                        not_found=announcements.unit_not_found(announcement_unit),
+                                                        not_found=announcements.unit_not_found(announcement_unit, announcement_page),
                                                         exclude_units=exclude_units)
             results = announcements.search(conn, konu, tarihten_beri or None, limit=None)
             return announcements.announcements_text(
@@ -848,6 +861,8 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
                 transkriptteki bu dönemin dersleri zaten dahil.
             bos_gunler: Boş kalması istenen günler (ör. ["cuma"]); yoksa boş.
         """
+        if schedule_block and transcript is not None:
+            return schedule_block
         choices = [d.model_dump() if isinstance(d, BaseModel) else dict(d) for d in dersler or []]
         if transcript is None and not choices:
             return ("Transkript yüklü değil ve ders verilmedi. Kullanıcıya bu dönem hangi dersleri aldığını sor ya da "
@@ -875,6 +890,13 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
             f.__doc__ = f.__doc__.replace(_BM_NAME, department_name)
         tools = tuple(f for f in tools if f.__name__ not in hidden)
     return [StructuredTool.from_function(f) for f in tools]
+
+
+@functools.lru_cache(maxsize=None)
+def _department_units(root):
+    """`root` altındaki bütün bölüm paketlerinin dolu duyuru birimleri (kök başına bir kez hesaplanır; manifestler
+    süreç boyunca değişmez, değişirse süreç yeniden başlatılır)."""
+    return frozenset(u for u in (packs.load(pid, root).announcement_unit for pid in packs.available(root)) if u)
 
 
 class AdvisorAgent:
@@ -932,8 +954,10 @@ class AdvisorAgent:
                 for text in _H11_TOOL_LINES.get(name, ()):
                     self.system = self.system.replace(text, "")
             # Aynı kökteki diğer bölümlerin duyuru birimleri: o birimlerin duyuruları bu bölümde süzülür.
-            units = {packs.load(pid, pack.root).announcement_unit for pid in packs.available(pack.root)}
-            self.exclude_units = tuple(sorted(u for u in units if u and u != pack.announcement_unit))
+            self.exclude_units = tuple(sorted(u for u in _department_units(str(pack.root)) if u != pack.announcement_unit))
+            if "schedule" not in caps:  # ders programı yoksa kod kurallarının örneği programla ilgisiz olur
+                self.system = (self.system.replace(_SCHEDULE_CODE_EXAMPLE, _NO_SCHEDULE_CODE_EXAMPLE)
+                               .replace(_SCHEDULE_SUM_EXAMPLE, _NO_SCHEDULE_SUM_EXAMPLE))
         # (belge, madde) -> maddenin ilk chunk'ı: kural atıflarını kaynağa çevirmek için.
         self._articles = {}
         for c in getattr(retriever, "chunks", None) or []:
@@ -962,18 +986,24 @@ class AdvisorAgent:
                     "state": loaded}
         pack, plan, block = self.pack, None, None
         schedule_data = pack.schedule()
+        other = None  # transkript başka bölümünse engel metni (plana dayalı ve ders programı tool'ları için)
+        if transcript and transcript.get("bolum") not in pack.transcript_department_names:
+            other = TRANSCRIPT_OTHER_DEPARTMENT.format(transkript_bolumu=transcript.get("bolum") or "bilinmeyen bir bölüm",
+                                                       bolum_adi=pack.name)
+        state = loaded
         if "plan" in pack.capabilities:
-            if transcript and transcript.get("bolum") not in pack.transcript_department_names:
-                block = TRANSCRIPT_OTHER_DEPARTMENT.format(transkript_bolumu=transcript.get("bolum") or "bilinmeyen bir bölüm",
-                                                           bolum_adi=pack.name)
+            if other:
+                block = other
             else:
                 try:
                     plan = pack.plan_for(transcript.get("kayit_yili") if transcript else None)
                 except packs.NoCatalogError:
                     block = TRANSCRIPT_NO_CATALOG
-        return {"plan": plan, "plan_block": block, "schedule": schedule_data,
-                "documents": external_documents(plan, schedule_data),
-                "state": loaded if "plan" in pack.capabilities else TRANSCRIPT_NO_PLAN}
+            state = block or loaded  # tool'lar engel metni döndürüyorsa oturum durumu da onu söyler
+        else:
+            state = TRANSCRIPT_NO_PLAN
+        return {"plan": plan, "plan_block": block, "schedule": schedule_data, "schedule_block": other,
+                "documents": external_documents(plan, schedule_data), "state": state}
 
     def _build_tools(self, transcript, confirmations, today, generated, found, session=None):
         """Bu çağrıya bağlı tool'lar (make_tools); agent_h11'de paketin verisiyle."""
@@ -981,7 +1011,8 @@ class AdvisorAgent:
         pack_args = {} if self.pack is None else dict(
             department_name=self.pack.name, schedule_data=session["schedule"], staff=self.pack.staff(),
             equivalences=self.pack.equivalences(), plan_block=session["plan_block"], hidden=self.hidden,
-            announcement_unit=self.pack.announcement_unit, exclude_units=self.exclude_units)
+            announcement_unit=self.pack.announcement_unit, exclude_units=self.exclude_units,
+            announcement_page=self.pack.announcement_page, schedule_block=session["schedule_block"])
         return make_tools(self.retriever, session["plan"], transcript, confirmations, today,
                           with_requirements=self.with_requirements, transcript_detail=self.transcript_detail,
                           with_grades=self.with_grades, rules=self.rules, with_history=self.with_history,
