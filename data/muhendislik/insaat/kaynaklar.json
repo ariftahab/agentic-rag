@@ -34,6 +34,10 @@
     {
       "yerel": "mevzuat/inşaat müh bitirme çalışması usul ve esasları.pdf",
       "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-baibu-insaat-bitirme-calismasi-usul-esaslari.pdf"
+    },
+    {
+      "yerel": "ders_programi/inşaat 2026-2027 güz ders programı (taslak).pdf",
+      "kaynak": "kullanıcı verdi (2026-12-11); dosya adı \"YENİ-Taslak İnşaat Ders Programı\", sitenin ders programı sayfasında yok, büyük olasılıkla bölüm duyurusunda"
     }
   ],
   "personel": "personel.json",
@@ -42,8 +46,8 @@
     "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/tum-duyurular/"
   ],
   "notlar": [
-    "Ders programı sayfalarında dosya yok.",
     "Sınav uygulama usul ve esasları fakülte geneli olduğu için muhendislik/mevzuat altında.",
-    "Staj Yönetmeliği sayfasındaki taranmış PDF (mf-fix-yonetmelik-yeni-19.08-ikincikez.pdf) Mühendislik Fakültesi Staj Yönergesi'nin (2026) kopyası çıktı; alınmadı, fakültedeki belge geçerli."
+    "Staj Yönetmeliği sayfasındaki taranmış PDF (mf-fix-yonetmelik-yeni-19.08-ikincikez.pdf) Mühendislik Fakültesi Staj Yönergesi'nin (2026) kopyası çıktı; alınmadı, fakültedeki belge geçerli.",
+    "2026-2027 güz ders programı dosya adına göre taslak; kesinleşmiş sürüm çıkarsa değiştirilmeli. Bölüm duyuruları taranınca kontrol edilmeli."
   ]
 }
