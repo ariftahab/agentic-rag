@@ -1,0 +1,140 @@
+{
+  "kaynak": "https://muhendislik.ibu.edu.tr/elektrik-elektronik-muhendisligi-bolumu/akademik-personel/",
+  "bolum": "Elektrik Elektronik Mühendisliği",
+  "guncelleme": "2026-12-11",
+  "not": "Bölüm sayfasından otomatik ayrıştırıldı (scratch script); bilgiler sayfadaki gibidir.",
+  "personel": [
+    {
+      "ad": "Prof. Dr. Alper Bayrak",
+      "gorevler": [
+        "Bölüm Başkanı",
+        "Ana Bilim Dalı Başkanı"
+      ],
+      "birim": "Elektrik-Elektronik Mühendisliği Bölümü Devreler ve Sistemler Ana Bilim Dalı Başkanlığı",
+      "dahili": "5865",
+      "eposta": "alperbayrak@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Mithat Önder",
+      "gorevler": [
+        "Bölüm Başkan Yardımcısı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Elektrik-Elektronik Mühendisliği Bölümü Devreler ve Sistemler Ana Bilim Dalı Başkanlığı",
+      "dahili": "5874",
+      "eposta": "mithatonder@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Muhsin Uğur Doğan",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Elektrik Makinaları Ana Bilim Dalı Başkanlığı",
+      "dahili": "4513",
+      "eposta": "muhsinugurdogan@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Emre Tunç",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Elektrik Makinaları Ana Bilim Dalı Başkanlığı",
+      "dahili": "5863",
+      "eposta": "emretunc@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Muhammed Duran Yazar",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Elektrik Makinaları Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "muhammedduranyazar@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Sadullah Esmer",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Elektrik Makinaları Ana Bilim Dalı Başkanlığı",
+      "dahili": "5873",
+      "eposta": "sadullahesmer@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Murat Fidan",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Elektrik Tesisleri Ana Bilim Dalı Başkanlığı",
+      "dahili": "5866",
+      "eposta": "mfidan@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Melih Çoban",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Elektrik Tesisleri Ana Bilim Dalı Başkanlığı",
+      "dahili": "5862",
+      "eposta": "melihcoban@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Ahmet Kaymaz",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Elektromanyetik Alanlar ve Mikrodalga Tekniği Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "ahmet.kaymaz@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Oktay Aytar",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Elektronik Ana Bilim Dalı Başkanlığı",
+      "dahili": "5867",
+      "eposta": "oaytar@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Rıfkı Terzioğlu",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Elektronik Ana Bilim Dalı Başkanlığı",
+      "dahili": "8131",
+      "eposta": "rifkiterzioglu@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Mustafa Sunkar",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Elektronik Ana Bilim Dalı Başkanlığı",
+      "dahili": "5863",
+      "eposta": "mustafasunkar@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Kemal Polat",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Telekomünikasyon Ana Bilim Dalı Başkanlığı",
+      "dahili": "5868",
+      "eposta": "kpolat@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Nihat Daldal",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Telekomünikasyon Ana Bilim Dalı Başkanlığı",
+      "dahili": "5856",
+      "eposta": "nihatdaldal@ibu.edu.tr"
+    }
+  ]
+}

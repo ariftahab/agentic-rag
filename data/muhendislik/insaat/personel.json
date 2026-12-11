@@ -1,0 +1,114 @@
+{
+  "kaynak": "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/akademik-personel/",
+  "bolum": "İnşaat Mühendisliği",
+  "guncelleme": "2026-12-11",
+  "not": "Bölüm sayfasından otomatik ayrıştırıldı (scratch script); bilgiler sayfadaki gibidir.",
+  "personel": [
+    {
+      "ad": "Prof. Dr. Ali Ateş",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "İnşaat Mühendisliği Bölümü Geoteknik Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "aliates@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Ümüt Sakine Demir",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Hidrolik Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "umutsakine.demir@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Erhan Tarık Karayama",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Hidrolik Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "erhantarik.karayama@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Ali Mercan",
+      "gorevler": [
+        "Bölüm Başkan Yardımcısı",
+        "Ana Bilim Dalı Başkanı"
+      ],
+      "birim": "Mekanik Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "ali.mercan@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Fazıl Abdulkadir Çağlar",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Mekanik Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "fazilabdulkadircaglar@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Selçuk Demir",
+      "gorevler": [
+        "Bölüm Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Ulaştırma Ana Bilim Dalı Başkanlığı",
+      "dahili": "5831",
+      "eposta": "selcukdemir@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Emrehan Kutluğ Şahin",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Ulaştırma Ana Bilim Dalı Başkanlığı",
+      "dahili": "5828",
+      "eposta": "emrehansahin@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Mert Can Öztürk",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Ulaştırma Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "mertcan.ozturk@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Ümit Yurt",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Yapı Ana Bilim Dalı Başkanlığı",
+      "dahili": "5868",
+      "eposta": "umityurt@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Ahmet Demir",
+      "gorevler": [
+        "Bölüm Başkan Yardımcısı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Yapı Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "ahmetdemir@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Candaş Demir",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Yapı Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "candas.demir@ibu.edu.tr"
+    }
+  ]
+}

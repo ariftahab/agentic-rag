@@ -1,0 +1,150 @@
+{
+  "kaynak": "https://muhendislik.ibu.edu.tr/makine-muhendisligi-bolumu/akademik-personel/",
+  "bolum": "Makine Mühendisliği",
+  "guncelleme": "2026-12-11",
+  "not": "Bölüm sayfasından otomatik ayrıştırıldı (scratch script); bilgiler sayfadaki gibidir.",
+  "personel": [
+    {
+      "ad": "Prof. Dr. Ali Naci Çelik",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Makine Mühendisliği Bölümü Enerji Ana Bilim Dalı Başkanlığı",
+      "dahili": "5927",
+      "eposta": "celikan@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Alaattin Osman Emiroğlu",
+      "gorevler": [
+        "Bölüm Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Makine Mühendisliği Bölümü Enerji Ana Bilim Dalı Başkanlığı",
+      "dahili": "5929",
+      "eposta": "aosmanemiroglu@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Mücahit Çağrı Dönmez",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Makine Mühendisliği Bölümü Enerji Ana Bilim Dalı Başkanlığı",
+      "dahili": "5937",
+      "eposta": "mucahitcagri.donmez@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Sabri Öztürk",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Konstrüksiyon ve İmalat Ana Bilim Dalı Başkanlığı",
+      "dahili": "5930",
+      "eposta": "sabriozturk@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Hasan Yumak",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Konstrüksiyon ve İmalat Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "hasan.yumak@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Mehmet Fatih Kahraman",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Konstrüksiyon ve İmalat Ana Bilim Dalı Başkanlığı",
+      "dahili": "5933",
+      "eposta": "mfkahraman@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Kamuran Buğra Öğmen",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Konstrüksiyon ve İmalat Ana Bilim Dalı Başkanlığı",
+      "dahili": "5937",
+      "eposta": "kamuranbugra.ogmen@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Murat Kara",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Makine Teorisi ve Dinamiği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5935",
+      "eposta": "kara.murat@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Murat Pakdil",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Mekanik Ana Bilim Dalı Başkanlığı",
+      "dahili": "5926",
+      "eposta": "muratpakdil@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Bahadır Akkurt",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Mekanik Ana Bilim Dalı Başkanlığı",
+      "dahili": "5934",
+      "eposta": "bahadirakkurt@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Hürol Koçoğlu",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Mekanik Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "kocogluhurol@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Ömer Özyurt",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Termodinamik Ana Bilim Dalı Başkanlığı",
+      "dahili": "4501",
+      "eposta": "omerozyurt@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Gürcan Yıldırım",
+      "gorevler": [
+        "Bölüm Başkan Yardımcısı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Termodinamik Ana Bilim Dalı Başkanlığı",
+      "dahili": "5928",
+      "eposta": "yildirim_g@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Kadir Geliş",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Termodinamik Ana Bilim Dalı Başkanlığı",
+      "dahili": "5938",
+      "eposta": "kadirgelis@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Kadir Özbek",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Termodinamik Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "kadir.ozbek@ibu.edu.tr"
+    }
+  ]
+}

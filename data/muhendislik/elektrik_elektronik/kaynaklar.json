@@ -1,0 +1,48 @@
+{
+  "bolum": "Elektrik Elektronik Mühendisliği",
+  "fakulte": "Mühendislik Fakültesi",
+  "toplama_tarihi": "2026-12-11",
+  "sayfalar": {
+    "bolum": "https://muhendislik.ibu.edu.tr/elektrik-elektronik-muhendisligi-bolumu/",
+    "ders_programi": [
+      "https://muhendislik.ibu.edu.tr/elektrik-elektronik-muhendisligi-bolumu/ders-programi/"
+    ],
+    "mufredat": [
+      "https://muhendislik.ibu.edu.tr/elektrik-elektronik-muhendisligi-bolumu/ders-icerikleri-ve-mufredatiee/"
+    ],
+    "mevzuat": [
+      "https://muhendislik.ibu.edu.tr/elektrik-elektronik-muhendisligi-bolumu/mevzuatlaree/",
+      "https://muhendislik.ibu.edu.tr/elektrik-elektronik-muhendisligi-bolumu/bitirme-teziee/",
+      "https://muhendislik.ibu.edu.tr/elektrik-elektronik-muhendisligi-bolumu/staj-yonetmeligi/"
+    ],
+    "personel": [
+      "https://muhendislik.ibu.edu.tr/elektrik-elektronik-muhendisligi-bolumu/akademik-personel/"
+    ],
+    "duyurular": [
+      "https://muhendislik.ibu.edu.tr/elektrik-elektronik-muhendisligi-bolumu/tum-duyurular/"
+    ]
+  },
+  "dosyalar": [
+    {
+      "yerel": "ders_programi/eem 2025-2026 güz ders programı.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-eem-2025-2026-bahar-ders-programi-v6-copy-1.pdf"
+    },
+    {
+      "yerel": "mufredat/eem lisans müfredatı (taranmış).pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-elektrik-elektronik-muhendisligi-ders-mufredati.pdf"
+    },
+    {
+      "yerel": "mufredat/eem mühendislik tamamlama müfredatı (taranmış).pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-elektrik-elektronik-muhendisligi-muhendislik-tamamlama-ders-mufredati.pdf"
+    }
+  ],
+  "personel": "personel.json",
+  "duyurular": [
+    "https://muhendislik.ibu.edu.tr/elektrik-elektronik-muhendisligi-bolumu/tum-duyurular/"
+  ],
+  "notlar": [
+    "Müfredat PDF'leri taranmış (metin yok, OCR gerekir).",
+    "Sitedeki en güncel ders programı 2025-2026 güz (dosya adı \"bahar\" yazsa da içerik güz).",
+    "Mevzuatlar sayfası boş."
+  ]
+}

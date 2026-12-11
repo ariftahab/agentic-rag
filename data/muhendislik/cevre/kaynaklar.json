@@ -1,0 +1,41 @@
+{
+  "bolum": "Çevre Mühendisliği",
+  "fakulte": "Mühendislik Fakültesi",
+  "toplama_tarihi": "2026-12-11",
+  "sayfalar": {
+    "bolum": "https://muhendislik.ibu.edu.tr/cevre-muhendisligi-bolumu/",
+    "ders_programi": [
+      "https://muhendislik.ibu.edu.tr/cevre-muhendisligi-bolumu/ders-programi/"
+    ],
+    "mufredat": [
+      "https://muhendislik.ibu.edu.tr/cevre-muhendisligi-bolumu/ders-icerikleri/"
+    ],
+    "mevzuat": [
+      "https://muhendislik.ibu.edu.tr/cevre-muhendisligi-bolumu/mevzuatlar/",
+      "https://muhendislik.ibu.edu.tr/cevre-muhendisligi-bolumu/staj-yonetmeligi/"
+    ],
+    "personel": [
+      "https://muhendislik.ibu.edu.tr/cevre-muhendisligi-bolumu/akademik-personel/"
+    ],
+    "duyurular": [
+      "https://muhendislik.ibu.edu.tr/cevre-muhendisligi-bolumu/bolum-duyurulari/",
+      "https://muhendislik.ibu.edu.tr/cevre-muhendisligi-bolumu/tum-duyurular-2/"
+    ]
+  },
+  "dosyalar": [
+    {
+      "yerel": "ders_programi/çevre 2025-2026 bahar ders programı.xlsx",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/09/lisans_2025-26_bahar_ders_programi_Cevre.xlsx"
+    }
+  ],
+  "personel": "personel.json",
+  "duyurular": [
+    "https://muhendislik.ibu.edu.tr/cevre-muhendisligi-bolumu/bolum-duyurulari/",
+    "https://muhendislik.ibu.edu.tr/cevre-muhendisligi-bolumu/tum-duyurular-2/"
+  ],
+  "notlar": [
+    "Müfredat linkleri eski siteye (cm.muhendislik.ibu.edu.tr) gidiyor ve çalışmıyor; öğretim planı yok.",
+    "En güncel ders programı 2025-2026 bahar (2026-2027 güz yayımlanmamış).",
+    "Bölüme özgü mevzuat yok (fakülte staj yönergesi bağlanmış)."
+  ]
+}

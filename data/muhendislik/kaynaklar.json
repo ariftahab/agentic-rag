@@ -1,0 +1,33 @@
+{
+  "fakulte": "Mühendislik Fakültesi",
+  "toplama_tarihi": "2026-12-11",
+  "sayfalar": {
+    "fakulte": "https://muhendislik.ibu.edu.tr/",
+    "staj": "https://muhendislik.ibu.edu.tr/ogrenci/stajo/",
+    "ders_programlari": "https://muhendislik.ibu.edu.tr/ogrenci/haftalik-ders-kayit-surecleri/",
+    "mufredatlar": "https://muhendislik.ibu.edu.tr/ogrenci/mufredatlaro/",
+    "duyurular": "https://muhendislik.ibu.edu.tr/tum-duyurular/",
+    "akademik_personel": "https://muhendislik.ibu.edu.tr/fakultemiz/akademik-personel-2/"
+  },
+  "dosyalar": [
+    {
+      "yerel": "mevzuat/mühendislik fakültesi staj yönergesi.pdf",
+      "kaynak": "(campus-chatbot corpus v4; sitedeki mf-fix-fakulte-staj-yonerge-2026.pdf ile aynı metin)"
+    },
+    {
+      "yerel": "mevzuat/mühendislik fakültesi staj yönergesi ek-1 mücbir sebepler.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-ek-1-mucbir-sebepler.pdf"
+    },
+    {
+      "yerel": "mevzuat/mühendislik fakültesi sınav uygulama usul ve esasları.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-ek-1-yeni-2-.pdf"
+    },
+    {
+      "yerel": "mevzuat/mühendislik fakültesi öğrenciler için sınav kuralları özet.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-ek-2-yeni-2-.pdf"
+    }
+  ],
+  "notlar": [
+    "Fakülte sitesi WordPress'e taşınmış; config'teki eski duyuru adresleri (muhendislik.ibu.edu.tr/tr/news, bm.muhendislik.ibu.edu.tr) ve scrape_site.py seçicileri bu siteye göre değil."
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "bolum": "Gıda Mühendisliği",
+  "fakulte": "Mühendislik Fakültesi",
+  "toplama_tarihi": "2026-12-11",
+  "sayfalar": {
+    "bolum": "https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/",
+    "ders_programi": [
+      "https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/ders-programi/"
+    ],
+    "mufredat": [
+      "https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/ders-icerikleri-ve-mufredatlari/",
+      "https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/ders-icerikleri-ve-mufredatlarig/"
+    ],
+    "mevzuat": [
+      "https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/bitirme-tezig/",
+      "https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/mevzuatg-2/",
+      "https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/staj-yonetmeligig/"
+    ],
+    "personel": [
+      "https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/akademik-personel/"
+    ],
+    "duyurular": [
+      "https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/tum-duyurular/"
+    ]
+  },
+  "dosyalar": [
+    {
+      "yerel": "ders_programi/gıda 2026-2027 güz ders programı.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-gida-2026-2027-guz-ders-programi-10.09.2026.pdf"
+    },
+    {
+      "yerel": "mufredat/gıda müfredat 2024-2025.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-gm-2024-2025-mufredat-son.pdf"
+    },
+    {
+      "yerel": "mufredat/gıda müfredat 2021.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-gm-2021-mufredat.pdf"
+    },
+    {
+      "yerel": "mufredat/gıda müfredat 2019.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-gm-2019-mufredat.pdf"
+    },
+    {
+      "yerel": "mufredat/gıda müfredat 2017.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-gm-2017-mufredat.pdf"
+    }
+  ],
+  "personel": "personel.json",
+  "duyurular": [
+    "https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/tum-duyurular/"
+  ],
+  "notlar": [
+    "Bölüme özgü staj yönergesi yok: Staj Yönetmeliği sayfasındaki dosya 2020 tarihli eski fakülte staj yönergesi (alınmadı).",
+    "Bitirme tezi öğrenci-danışman listesi öğrenci adları içerdiği için alınmadı."
+  ]
+}

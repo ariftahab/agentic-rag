@@ -1,0 +1,42 @@
+{
+  "bolum": "Kimya Mühendisliği",
+  "fakulte": "Mühendislik Fakültesi",
+  "toplama_tarihi": "2026-12-11",
+  "sayfalar": {
+    "bolum": "https://muhendislik.ibu.edu.tr/kimya-muhendisligi-bolumu/",
+    "ders_programi": [
+      "https://muhendislik.ibu.edu.tr/kimya-muhendisligi-bolumu/ders-programik/"
+    ],
+    "mufredat": [
+      "https://muhendislik.ibu.edu.tr/kimya-muhendisligi-bolumu/ders-icerikleri-ve-mufredatk/"
+    ],
+    "mevzuat": [
+      "https://muhendislik.ibu.edu.tr/kimya-muhendisligi-bolumu/mevzuatlark/",
+      "https://muhendislik.ibu.edu.tr/kimya-muhendisligi-bolumu/staj-yonetmeligi/"
+    ],
+    "personel": [
+      "https://muhendislik.ibu.edu.tr/kimya-muhendisligi-bolumu/akademik-personel/"
+    ],
+    "duyurular": [
+      "https://muhendislik.ibu.edu.tr/kimya-muhendisligi-bolumu/tum-duyurular/"
+    ]
+  },
+  "dosyalar": [
+    {
+      "yerel": "ders_programi/kimya 2026-2027 güz ders programı.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-2026-2027-guz-donemi-ders-programi-kimya-muhendisligi-revised-170926-copy-2.pdf"
+    },
+    {
+      "yerel": "mevzuat/kimya müh staj yönergesi.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-kimya-muhendisligi-staj-yonergesi-04.07.2025.pdf"
+    }
+  ],
+  "personel": "personel.json",
+  "duyurular": [
+    "https://muhendislik.ibu.edu.tr/kimya-muhendisligi-bolumu/tum-duyurular/"
+  ],
+  "notlar": [
+    "Program İngilizce (Chemical Engineering, ENG); ders programı İngilizce.",
+    "Müfredat sayfasında dosya yok; öğretim planı yok."
+  ]
+}

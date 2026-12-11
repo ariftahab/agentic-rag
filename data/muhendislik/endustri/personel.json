@@ -1,0 +1,55 @@
+{
+  "kaynak": "https://muhendislik.ibu.edu.tr/endustri-muhendisligi-bolumu/akademik-personel/",
+  "bolum": "Endüstri Mühendisliği",
+  "guncelleme": "2026-12-11",
+  "not": "Bölüm sayfasından otomatik ayrıştırıldı (scratch script); bilgiler sayfadaki gibidir.",
+  "personel": [
+    {
+      "ad": "Prof. Dr. Abdulkadir Özdemir",
+      "gorevler": [
+        "Bölüm Başkanı",
+        "Ana Bilim Dalı Başkanı"
+      ],
+      "birim": "Endüstri Mühendisliği Bölümü Yöneylem Araştırması Ana Bilim Dalı Başkanlığı",
+      "dahili": "5911",
+      "eposta": "abdulkadir@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Abdullah Cemil İlçe",
+      "gorevler": [
+        "Bölüm Başkan Yardımcısı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Endüstri Mühendisliği Bölümü Yöneylem Araştırması Ana Bilim Dalı Başkanlığı",
+      "dahili": "5900",
+      "eposta": "cemililce@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Gökay Akkaya",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Endüstri Mühendisliği Bölümü Yöneylem Araştırması Ana Bilim Dalı Başkanlığı",
+      "dahili": "5902",
+      "eposta": "gokay.akkaya@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Esra Özkan Aksu",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Endüstri Mühendisliği Bölümü Yöneylem Araştırması Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "esra.ozkanaksu@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Abdulkadir Gürbüz",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Endüstri Mühendisliği Bölümü Yöneylem Araştırması Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "abdulkadir.gurbuz@ibu.edu.tr"
+    }
+  ]
+}

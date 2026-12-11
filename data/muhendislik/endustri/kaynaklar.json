@@ -1,0 +1,28 @@
+{
+  "bolum": "Endüstri Mühendisliği",
+  "fakulte": "Mühendislik Fakültesi",
+  "toplama_tarihi": "2026-12-11",
+  "sayfalar": {
+    "bolum": "https://muhendislik.ibu.edu.tr/endustri-muhendisligi-bolumu/",
+    "ders_programi": [
+      "https://muhendislik.ibu.edu.tr/endustri-muhendisligi-bolumu/ders-programi-2/"
+    ],
+    "mufredat": [
+      "https://muhendislik.ibu.edu.tr/endustri-muhendisligi-bolumu/mufredat/"
+    ],
+    "personel": [
+      "https://muhendislik.ibu.edu.tr/endustri-muhendisligi-bolumu/akademik-personel/"
+    ]
+  },
+  "dosyalar": [
+    {
+      "yerel": "ders_programi/endüstri 2026-2027 güz ders programı.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-endu-stri-2026-2027-gu-z-.-14092026094204.pdf"
+    }
+  ],
+  "personel": "personel.json",
+  "duyurular": null,
+  "notlar": [
+    "Müfredat sayfasında dosya yok; öğretim planı yok."
+  ]
+}

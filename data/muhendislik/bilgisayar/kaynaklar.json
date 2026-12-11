@@ -1,0 +1,46 @@
+{
+  "bolum": "Bilgisayar Mühendisliği",
+  "fakulte": "Mühendislik Fakültesi",
+  "toplama_tarihi": "2026-12-11",
+  "sayfalar": {
+    "bolum": "https://muhendislik.ibu.edu.tr/bilgisayar-muhendisligi-bolumu/",
+    "ders_programi": [
+      "https://muhendislik.ibu.edu.tr/bilgisayar-muhendisligi-bolumu/ders-programi-2/"
+    ],
+    "mufredat": [
+      "https://muhendislik.ibu.edu.tr/bilgisayar-muhendisligi-bolumu/ders-icerikleri/"
+    ],
+    "mevzuat": [
+      "https://muhendislik.ibu.edu.tr/bilgisayar-muhendisligi-bolumu/mevzuatlar/",
+      "https://muhendislik.ibu.edu.tr/bilgisayar-muhendisligi-bolumu/bitirme-tezi/",
+      "https://muhendislik.ibu.edu.tr/bilgisayar-muhendisligi-bolumu/staj-yonetmeligi/"
+    ],
+    "personel": [
+      "https://muhendislik.ibu.edu.tr/bilgisayar-muhendisligi-bolumu/akademik-personel/"
+    ],
+    "duyurular": [
+      "https://muhendislik.ibu.edu.tr/bilgisayar-muhendisligi-bolumu/tum-duyurular/"
+    ]
+  },
+  "dosyalar": [
+    {
+      "yerel": "mevzuat/bilgisayar müh staj uygulama esasları.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-bilgisayar-muhendisligi-staj-esaslari-1.pdf"
+    },
+    {
+      "yerel": "mevzuat/bilgisayar müh lisans yatay geçiş yönetmeliği.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-intibak-ynetmelii-uyum-ve-esaslar.pdf"
+    },
+    {
+      "yerel": "ders_programi/2026_27_Güz_Lisans_v2.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/2026_27_Guz_Lisans_v2.pdf"
+    }
+  ],
+  "personel": "personel.json",
+  "duyurular": [
+    "https://muhendislik.ibu.edu.tr/bilgisayar-muhendisligi-bolumu/tum-duyurular/"
+  ],
+  "notlar": [
+    "Öğretim planı ve ders programı daha önce işlendi (mufredat/*.json, ders_programi/*.json)."
+  ]
+}

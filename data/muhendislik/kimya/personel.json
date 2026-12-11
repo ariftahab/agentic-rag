@@ -1,0 +1,57 @@
+{
+  "kaynak": "https://muhendislik.ibu.edu.tr/kimya-muhendisligi-bolumu/akademik-personel/",
+  "bolum": "Kimya Mühendisliği",
+  "guncelleme": "2026-12-11",
+  "not": "Bölüm sayfasından otomatik ayrıştırıldı (scratch script); bilgiler sayfadaki gibidir.",
+  "personel": [
+    {
+      "ad": "Prof. Dr. Musa Büyükada",
+      "gorevler": [
+        "Ana Bilim Dalı Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Kimya Mühendisliği Bölümü Kimyasal Teknolojiler Ana Bilim Dalı Başkanlığı",
+      "dahili": "5869",
+      "eposta": "musabuyukada@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Nesibe Dilmaç",
+      "gorevler": [
+        "Bölüm Başkan Yardımcısı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Kimya Mühendisliği Bölümü Kimyasal Teknolojiler Ana Bilim Dalı Başkanlığı",
+      "dahili": "5869",
+      "eposta": "nesibe.dilmac@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Cem Göl",
+      "gorevler": [
+        "Bölüm Başkan Yardımcısı",
+        "Ana Bilim Dalı Başkanı"
+      ],
+      "birim": "Proses ve Reaktör Tasarımı Ana Bilim Dalı Başkanlığı",
+      "dahili": "5878",
+      "eposta": "cemgol@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Turgay Pekdemir",
+      "gorevler": [
+        "Bölüm Başkanı",
+        "Ana Bilim Dalı Başkanı"
+      ],
+      "birim": "Temel İşlemler ve Termodinamik Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "turgay.pekdemir@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Ayşe Dişkaya",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Temel İşlemler ve Termodinamik Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "ayse.diskaya@ibu.edu.tr"
+    }
+  ]
+}

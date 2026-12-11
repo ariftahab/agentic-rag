@@ -1,0 +1,53 @@
+{
+  "bolum": "İnşaat Mühendisliği",
+  "fakulte": "Mühendislik Fakültesi",
+  "toplama_tarihi": "2026-12-11",
+  "sayfalar": {
+    "bolum": "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/",
+    "ders_programi": [
+      "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/ders-programlari/",
+      "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/ders-programlari-3/"
+    ],
+    "mufredat": [
+      "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/ders-icerikleri/",
+      "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/ders-icerikleri/"
+    ],
+    "mevzuat": [
+      "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/sinav-uygulama-kurallari/",
+      "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/bitirme-calismasi/",
+      "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/mevzuatlari/",
+      "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/staj-yonetmeligii/"
+    ],
+    "personel": [
+      "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/akademik-personel/"
+    ],
+    "duyurular": [
+      "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/tum-duyurulari/",
+      "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/tum-duyurular/"
+    ]
+  },
+  "dosyalar": [
+    {
+      "yerel": "mufredat/inşaat müfredat 2021.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-ders-plani-1-yeni.pdf"
+    },
+    {
+      "yerel": "mevzuat/inşaat müh bitirme çalışması usul ve esasları.pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-baibu-insaat-bitirme-calismasi-usul-esaslari.pdf"
+    },
+    {
+      "yerel": "mevzuat/inşaat müh staj yönetmeliği (taranmış).pdf",
+      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-yonetmelik-yeni-19.08-ikincikez.pdf"
+    }
+  ],
+  "personel": "personel.json",
+  "duyurular": [
+    "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/tum-duyurulari/",
+    "https://muhendislik.ibu.edu.tr/insaat-muhendisligi-bolumu/tum-duyurular/"
+  ],
+  "notlar": [
+    "Ders programı sayfalarında dosya yok.",
+    "Staj yönetmeliği PDF'i taranmış (metin yok, OCR gerekir).",
+    "Sınav uygulama usul ve esasları fakülte geneli olduğu için muhendislik/mevzuat altında."
+  ]
+}

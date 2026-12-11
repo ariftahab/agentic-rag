@@ -1,0 +1,100 @@
+{
+  "kaynak": "https://muhendislik.ibu.edu.tr/cevre-muhendisligi-bolumu/akademik-personel/",
+  "bolum": "Çevre Mühendisliği",
+  "guncelleme": "2026-12-11",
+  "not": "Bölüm sayfasından otomatik ayrıştırıldı (scratch script); bilgiler sayfadaki gibidir.",
+  "personel": [
+    {
+      "ad": "Prof. Dr. Nazlı Baldan Pakdil",
+      "gorevler": [
+        "Bölüm Başkanı",
+        "Ana Bilim Dalı Başkanı"
+      ],
+      "birim": "Çevre Mühendisliği Bölümü Çevre Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5907",
+      "eposta": "pakdil_n@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Akif Arı",
+      "gorevler": [
+        "Bölüm Başkan Yardımcısı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Çevre Mühendisliği Bölümü Çevre Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5904",
+      "eposta": "akifari@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Arda Yalçuk",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Çevre Mühendisliği Bölümü Çevre Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5906",
+      "eposta": "yalcuk_a@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Berrin Topuz",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Çevre Mühendisliği Bölümü Çevre Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5909",
+      "eposta": "berrintopuz@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Duran Karakaş",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Çevre Mühendisliği Bölümü Çevre Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5908",
+      "eposta": "dkarakas@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Nusret Karakaya",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Çevre Mühendisliği Bölümü Çevre Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "4912",
+      "eposta": "karakaya_n@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Gamze Doğdu Yücetürk",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Çevre Mühendisliği Bölümü Çevre Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5905",
+      "eposta": "gamzedogdu@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Pelin Ertürk Arı",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Çevre Mühendisliği Bölümü Çevre Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5937",
+      "eposta": "pelin.erturkari@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Yakup Ermurat",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Çevre Mühendisliği Bölümü Çevre Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5910",
+      "eposta": "yakupermurat@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Dr. Emre Dikmen",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Çevre Mühendisliği Bölümü Çevre Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5918",
+      "eposta": "emredikmen@ibu.edu.tr"
+    }
+  ]
+}

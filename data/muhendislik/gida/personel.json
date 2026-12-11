@@ -1,0 +1,145 @@
+{
+  "kaynak": "https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/akademik-personel/",
+  "bolum": "Gıda Mühendisliği",
+  "guncelleme": "2026-12-11",
+  "not": "Bölüm sayfasından otomatik ayrıştırıldı (scratch script); bilgiler sayfadaki gibidir.",
+  "personel": [
+    {
+      "ad": "Prof. Dr. Erkan YALÇIN",
+      "gorevler": [
+        "Bölüm Başkanı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5832",
+      "eposta": "yalcin_e@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Seda KARASU YALÇIN",
+      "gorevler": [
+        "Bölüm Başkan Yardımcısı",
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5833",
+      "eposta": "yalcin_s@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Esra ACAR SOYKUT",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5834",
+      "eposta": "esra.acarsoykut@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Hande Selen ERGE",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5835",
+      "eposta": "erge_h@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Hayri COŞKUN",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5829",
+      "eposta": "coskunhayri@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. İbrahim ÇAKIR",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5827",
+      "eposta": "ibrahimcakir@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Mehmet Şamil KÖK",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5859",
+      "eposta": "kok_s@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Ömer EREN",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5825",
+      "eposta": "omerzorba@ibu.edu.tr"
+    },
+    {
+      "ad": "Prof. Dr. Semra TURAN",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5830",
+      "eposta": "turan_s@ibu.edu.tr"
+    },
+    {
+      "ad": "Doç. Dr. Hamza GÖKTAŞ",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": null,
+      "eposta": "hamza.goktas@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Derya ATALAY",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5845",
+      "eposta": "deryaatalay@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Ercan SARICA",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5839",
+      "eposta": "ercansarica@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi İlker Turan AKOĞLU",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5820",
+      "eposta": "ilkerakoglu@ibu.edu.tr"
+    },
+    {
+      "ad": "Dr. Öğr. Üyesi Kübra ERYAŞAR ÖRER",
+      "gorevler": [
+        "Öğretim Üyesi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5838",
+      "eposta": "kubraeryasar@ibu.edu.tr"
+    },
+    {
+      "ad": "Arş. Gör. Dr. Gülsüme BIÇAKCI",
+      "gorevler": [
+        "Araştırma Görevlisi"
+      ],
+      "birim": "Gıda Mühendisliği Bölümü Gıda Mühendisliği Ana Bilim Dalı Başkanlığı",
+      "dahili": "5837",
+      "eposta": "gulsumeozis@ibu.edu.tr"
+    }
+  ]
+}
