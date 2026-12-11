@@ -8,7 +8,13 @@
     "gıda 2026-2027 güz ders programı.pdf",
     "gıda müfredat 2024-2025.pdf"
   ],
-  "planlar": [],
+  "planlar": [
+    {
+      "dosya": "mufredat/gida_2024-2025.json",
+      "kayit_yili": {}
+    }
+  ],
   "ders_programi": null,
-  "personel": "personel.json"
+  "personel": "personel.json",
+  "kurallar": "kurallar.json"
 }

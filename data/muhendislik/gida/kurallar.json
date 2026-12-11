@@ -1,0 +1,18 @@
+{
+  "aciklama": "Gıda Mühendisliği bölüm kuralları (öğretim planının yapısına dayanan bölüm uygulamaları).",
+  "kurallar": [
+    {
+      "id": "secmeli_yuva",
+      "once": "fazla_basarisiz_secmeli",
+      "aciklama": "Her seçmeli yuvası kendi havuzundaki derslerle, yuvanın AKTS'si kadar dolar; bir yuvadaki fazla AKTS başka yuvaya sayılmaz.",
+      "yalniz_mevzuat_modu": true,
+      "not": "Mevzuat kuralı değil: öğretim planının yuva yapısına dayanan bölüm uygulaması (kullanıcı kararı 2026-10-22). Eski kurallarda secmeli_akts'in içinde Madde 35/1-a'ya atfediliyordu; yalnız regulation_only modunda yüklenir.",
+      "kaynak": [
+        {
+          "belge": "BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025 (data/muhendislik/gida/mufredat/gıda müfredat 2024-2025.pdf)",
+          "madde": "seçmeli ders yuvaları ve havuzları (bölüm uygulaması)"
+        }
+      ]
+    }
+  ]
+}
