@@ -3,7 +3,14 @@
 Yalnız açık işler, sırasıyla. Yapılanların sonuçları config `notlar` alanlarında, `experiments/experiment_log.md`'de;
 tarihçe git'te. Agentic yolun işleri GitHub issue'larında (spec #1; açık ticket'lar #15, #19).
 
-## Kaldığımız yer (2026-10-29 akşam) — ÖNCE BUNU OKU
+## Kaldığımız yer (2026-12-11) — ÖNCE BUNU OKU
+
+Modülerleştirme konu branch'leriyle yürüyor (`main`'den açılır). `refactor/pack-loader` bitti (`packs.py`, katman
+manifestleri, kural birleştirme; regression snapshot'ları ve 472 test PASS, fingerprint değişmedi). Sıradaki:
+`feat/gida-pack`. Tasarım: `docs/superpowers/specs/2026-12-11-veri-paketi-design.md`; plan:
+`docs/superpowers/plans/2026-12-11-pack-loader.md`.
+
+## Eski: Kaldığımız yer (2026-10-29 akşam)
 
 Çalışma branch'i `exp/haiku-agent` (main şimdilik önemli değil; kod branch'te, deney kayıtları ve soru setleri iki
 branch'te de). Production adayı agent `agent_h6` (Haiku tek model).

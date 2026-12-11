@@ -24,3 +24,28 @@ data/
 Belgeler kodda, corpus listelerinde ve soru setlerinde yalnız **dosya adıyla** anılır; `config.data_file(ad)` adı
 gerçek yola çevirir. Bu yüzden belge adları `data/` altında tekil olmalıdır (aynı ad iki yerde olursa hata verir).
 Index fingerprint'i de yalnız adı ve içeriği kullanır; bir belgeyi klasörler arasında taşımak index'i değiştirmez.
+
+## Katman manifesti (`katman.json`)
+
+Her katman klasöründe (`data/genel/`, `data/muhendislik/`, `data/muhendislik/bilgisayar/`) bir `katman.json` bulunur;
+`packs.py` bunları okuyup bir **paket** (pack) kurar. Paket kimliği bölüm klasörünün yoludur (`muhendislik/bilgisayar`);
+varsayılanı `config.VARSAYILAN_PAKET`.
+
+Alanlar (`ad` ve `tur` zorunlu, gerisi isteğe bağlı; yollar manifestin klasörüne göredir):
+- `ad`, `tur` (`universite` | `fakulte` | `bolum`), `belgeler` (belge dosya adları; `data/` altında bulunmalı).
+- `planlar`: `[{"dosya": ..., "kayit_yili": {"ilk": 2021, "son": 2023}}]`; `ilk`/`son` boş olabilir, `{}` bütün yılları kapsar.
+- `esdegerlikler`, `personel`, `kurallar` (dosya yolu), `ders_programi` (`{"dosya": ..., "donem": ...}`),
+  `transkript_bolum_adlari` (bölüm).
+
+**Zincir kuralı:** `genel` katmanı geleneksel olarak en başa eklenir; diğer katmanlar paket yolunun üst klasörlerinden
+gelir (`muhendislik` → `muhendislik/bilgisayar`), üstten alta. `plan`, `ders_programi`, `personel` ve `esdegerlikler`
+zincirde **alttan yukarı bakılıp dolu olan ilk katmandan** alınır; `belgeler` bütün katmanlardan birleşir.
+
+**Kural birleştirme:** `kurallar` dosyaları zincir boyunca üstten alta okunur. Aynı `id`'li kural **bütünüyle** değişir
+(alan alan birleşme yok); yeni `id` sona eklenir. Bir kural `"once": "<kural id>"` taşırsa o kuralın önüne eklenir
+(hedef zincirde yoksa `PackError`). Her kurala geldiği katman `katman` alanıyla yazılır; `rules_hash()` birleşik kuralların
+parmak izidir ve deney sonucuna `kurallar_zinciri_hash` olarak girer.
+
+**Katalog seçimi:** `pack.plan_for(kayit_yili)` kayıt yılı aralığı uyan planı seçer; aralıklar bir katmanda çakışamaz.
+`kayit_yili` verilmezse yalnız bütün yılları kapsayan (`{}`) plan eşleşir; uyan plan yoksa `NoCatalogError`.
+

@@ -130,6 +130,9 @@ olmak için kaç kredi lazım" gibi tool calling). Belge ne kadar az o kadar iyi
 - `tools/graduation.py` — mezuniyet değerlendirmesi (LLM'siz): `evaluate(transcript, plan)` iki senaryo (şu an / bu dönem
   geçilirse), eksik zorunlular, seçmeli yuvaları, kaynaklı kurallar; `graduation_requirements()`. Veri `data/muhendislik/bilgisayar/mufredat/`
   (2024-2025 öğretim planı) ve `data/genel/kurallar/` (yönetmelik kuralları). `data/` katmanları: `data/README.md`. Komut: `python -m tools.graduation <pdf>`.
+- `packs.py` — veri paketi yükleyici: `packs.load("muhendislik/bilgisayar")` katmanları (`genel` → fakülte → bölüm, her klasörde
+  `katman.json`) zincire dizer; `plan_for(kayit_yili)`, `schedule()`, `staff()`, `equivalences()`, `documents()`, `rules()` (zincir
+  boyunca birleşir), `rules_hash()`. Hata: `PackError`, `NoCatalogError`. `tools.graduation` bunu içe aktarır. Ayrıntı: `data/README.md`.
 - `agent.py` — elle yazılmış agent döngüsü (`bind_tools`, LangGraph yok), tool'lar `search_regulations`,
   `analyze_transcript`, `confirm_equivalence`, `simulate_courses` (what-if), `get_course_schedule`,
   `get_offered_electives`; prompt `agent_v4` (EXP-003; v1-v3 korunur).
