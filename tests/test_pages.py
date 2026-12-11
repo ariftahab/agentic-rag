@@ -113,6 +113,21 @@ def test_tool_cards_cover_every_agent_tool():
     assert agent_tools <= mapped, agent_tools - mapped
 
 
+def test_tool_card_requirements_match_agent_capabilities():
+    """arac_bilgisi.js'teki `gerek` alanları agent.TOOL_CAPABILITIES ile aynı kuralı taşır."""
+    import agent
+    js = (STATIC / "arac_bilgisi.js").read_text(encoding="utf-8")
+    cards = re.findall(r'names: \[([^\]]*)\](?:, gerek: \[([^\]]*)\])?', js)
+    js_caps = {}
+    for names, gerek in cards:
+        need = set(re.findall(r'"(\w+)"', gerek))
+        for n in re.findall(r'"(\w+)"', names):
+            js_caps[n] = need
+    for tool, need in agent.TOOL_CAPABILITIES.items():
+        assert js_caps.get(tool) == set(need), tool
+    assert all(not need for n, need in js_caps.items() if n not in agent.TOOL_CAPABILITIES)
+
+
 def test_shell_has_department_selector_and_chat_has_pack_card(client):
     html = client.get("/").text
     assert 'id="pack-select"' in html

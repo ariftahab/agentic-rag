@@ -77,7 +77,7 @@ function setTitle(title) {
 }
 
 function updateSend() {
-  $("send").disabled = state.busy || !Shell.pack || !$("q").value.trim();
+  $("send").disabled = state.busy || !Shell.packsReady || !Shell.pack || !$("q").value.trim();
 }
 
 // Metin kutusu yazdıkça uzar (en fazla CSS'teki max-height kadar).
@@ -189,6 +189,12 @@ async function sendFeedback(btn, msgEl) {
 
 // --- Bölüm seçimi ---
 
+// Bölüm alanı olmayan eski sohbetler bu bölümle yapılmıştı.
+const DEFAULT_PACK = "muhendislik/bilgisayar";
+let pendingOpen = null; // /packs gelmeden istenen sohbet (ör. /?sohbet=<id>): liste gelince açılır
+
+function chatPack(chat) { return chat.pack || DEFAULT_PACK; }
+
 const QUESTION_PLACEHOLDER = "Mevzuat, mezuniyet durumu veya ders programı hakkında sorun…";
 const NO_PLAN_TITLE = "Bu bölümün öğretim planı henüz sistemde yok";
 
@@ -233,6 +239,7 @@ function onPackChange(reason) {
     if (info) trNote(`Bölüm: ${info.ad}. Yeni sohbet başladı; önceki bölümün transkripti kaldırıldı.`);
   }
   paintPackUi();
+  if (reason === "load" && pendingOpen) { const id = pendingOpen; pendingOpen = null; openChat(id); }
 }
 
 // --- Transkript ---
@@ -300,12 +307,18 @@ function storedAnswer(body) {
 
 async function send(text) {
   const question = (typeof text === "string" ? text : $("q").value).trim();
-  if (!question || state.busy || !Shell.pack) return;
+  if (!question || state.busy || !Shell.packsReady || !Shell.pack) return;
+  // Açık sohbet başka bir bölümde yapıldıysa geçmişi bu bölümün paketiyle gitmesin: yeni sohbet başlar.
+  let note = "";
+  if (state.chat && chatPack(state.chat) !== Shell.pack) {
+    newChat();
+    note = "Önceki sohbet başka bir bölümdeydi; soru yeni bir sohbet olarak gönderildi.";
+  }
   state.busy = true;
   $("q").value = "";
   autoGrow();
   updateSend();
-  trNote("");
+  trNote(note);
   setEmpty(false);
 
   if (!state.chat) {
@@ -389,7 +402,8 @@ function openChat(id) {
   const chat = Shell.chats.find((c) => c.id === id);
   if (!chat) return;
   // Sohbet başka bir bölümde yapıldıysa o bölüme geçilir (seçici de güncellenir); yeni sorular o bölüme gider.
-  if (chat.pack && chat.pack !== Shell.pack && Shell.packInfo(chat.pack)) Shell.setPack(chat.pack);
+  if (!Shell.packsReady) { pendingOpen = id; return; }
+  if (chatPack(chat) !== Shell.pack && Shell.packInfo(chatPack(chat))) Shell.setPack(chatPack(chat));
   state.chat = chat;
   Shell.currentId = id;
   chat.sid ||= crypto.randomUUID();

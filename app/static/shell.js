@@ -47,6 +47,7 @@ const Shell = {
   // isteğinde `paket` olarak gider. GET /packs listesi yüklenene kadar capability'ler bilinmez: o sürece her şey açık sayılır.
   PACK_KEY: "paket",
   pack: null,        // seçili bölüm kimliği ya da null (henüz seçilmedi)
+  packsReady: false, // GET /packs geldi ve kayıtlı bölüm doğrulandı; o zamana dek soru gönderilmez
   packs: null,       // GET /packs sonucu [{id, ad, fakulte, capabilities}] ya da null (yüklenmedi / alınamadı)
   packListeners: [], // fn(neden): neden "load" (liste geldi) ya da "change" (kullanıcı bölümü değiştirdi)
 
@@ -102,6 +103,7 @@ const Shell = {
     // Kayıtlı bölüm artık listede yoksa seçim geçersizdir.
     if (this.pack && !this.packInfo()) { this.pack = null; try { localStorage.removeItem(this.PACK_KEY); } catch {} }
     this.renderPackSelect();
+    this.packsReady = true;
     this.notifyPack("load");
   },
 
