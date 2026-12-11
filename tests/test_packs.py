@@ -219,3 +219,13 @@ def test_announcement_unit_and_transcript_names(tmp_path):
     assert p.transcript_department_names == ["Bol Müh"]
     _yaz(tmp_path / "fak" / "bol" / "katman.json", {"ad": "Bol", "tur": "bolum", "duyuru_birimi": "Bölüm"})
     assert packs.load("fak/bol", root=tmp_path).announcement_unit == "Bölüm"
+
+
+def test_all_departments_load():
+    ids = packs.available()
+    assert len(ids) == 8
+    for pid in ids:
+        p = packs.load_department(pid)
+        expected = {"plan", "schedule", "staff"} if pid.endswith("/bilgisayar") else {"staff"}
+        assert set(p.capabilities) == expected, pid
+        assert p.staff()["personel"], pid
