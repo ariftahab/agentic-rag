@@ -5,7 +5,7 @@ tarihçe git'te. Agentic yolun işleri GitHub issue'larında (spec #1; açık ti
 
 ## Kaldığımız yer (2026-12-11) — ÖNCE BUNU OKU
 
-Modülerleştirme konu branch'leriyle yürüyor (`main`'den açılır). `refactor/pack-loader` bitti (`packs.py`, katman
+Modülerleştirme `moduler` branch'inde toplanıyor (`main` ana proje olarak kalıyor; konu branch'leri `moduler`'den açılır). `refactor/pack-loader` bitti (`packs.py`, katman
 manifestleri, kural birleştirme; regression snapshot'ları ve 472 test PASS, fingerprint değişmedi). Sıradaki:
 `feat/gida-pack`. Tasarım: `docs/superpowers/specs/2026-12-11-veri-paketi-design.md`; plan:
 `docs/superpowers/plans/2026-12-11-pack-loader.md`.

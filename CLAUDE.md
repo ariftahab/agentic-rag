@@ -106,7 +106,8 @@ tek fakülte olduğu için çıkarıldı.
 **Soru setleri ve son durum (2026-10-29):** `eval/sorular_v1-v6` geliştirme sırasında yazıldı; `val_v1` (110 soru) yalnız
 ölçüm içindir, üzerinde ayar yapılmaz; `dev_v1` (53 soru) yöntem denemeleri içindir. Değerlendirme: anlamca cevap +
 gerekli tool. Haiku agent çizgisi `main` (2026-12-11; eski Gemini main'i silindi). Modülerleştirme (TÜBİTAK 2209-A
-önerisi) `main`'den açılan konu branch'leriyle yürür; bu iş için branch açılır. **Oturuma başlarken
+önerisi) `moduler` branch'inde toplanır; `main` modülerleştirme öncesi ana proje olarak kalır. Konu branch'leri
+`moduler`'den açılır ve oraya alınır. **Oturuma başlarken
 `TODO.md`'nin en üstündeki "Kaldığımız yer" bölümünü oku.**
 **Agentic yol (2026-10-21, terminalde, production değil):** spec GitHub #1, ticket'lar #2-#12. Kullanıcılar danışman ve
 öğrenci; şimdilik yalnız Bilgisayar Mühendisliği. **Karar LLM'de, hesap kodda:** LLM tool seçer ve sonucu cümleye döker;
