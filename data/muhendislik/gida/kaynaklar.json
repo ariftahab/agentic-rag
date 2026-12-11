@@ -31,18 +31,6 @@
     {
       "yerel": "mufredat/gıda müfredat 2024-2025.pdf",
       "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-gm-2024-2025-mufredat-son.pdf"
-    },
-    {
-      "yerel": "mufredat/gıda müfredat 2021.pdf",
-      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-gm-2021-mufredat.pdf"
-    },
-    {
-      "yerel": "mufredat/gıda müfredat 2019.pdf",
-      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-gm-2019-mufredat.pdf"
-    },
-    {
-      "yerel": "mufredat/gıda müfredat 2017.pdf",
-      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-gm-2017-mufredat.pdf"
     }
   ],
   "personel": "personel.json",
@@ -51,6 +39,7 @@
   ],
   "notlar": [
     "Bölüme özgü staj yönergesi yok: Staj Yönetmeliği sayfasındaki dosya 2020 tarihli eski fakülte staj yönergesi (alınmadı).",
-    "Bitirme tezi öğrenci-danışman listesi öğrenci adları içerdiği için alınmadı."
+    "Bitirme tezi öğrenci-danışman listesi öğrenci adları içerdiği için alınmadı.",
+    "2017, 2019 ve 2021 katalogları kullanıcı kararıyla alınmadı (2026-12-11): yalnız son katalog (2024-2025) bütün öğrencilere uygulanır. Sitedeki adresleri: mf-fix-gm-2017/2019/2021-mufredat.pdf."
   ]
 }

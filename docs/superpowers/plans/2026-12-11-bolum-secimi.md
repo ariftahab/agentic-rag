@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Kullanıcı arayüzde bölümünü seçer; agent (`agent_h11`) o bölümün paketindeki veriyle ve yalnız o pakette verisi olan tool'larla çalışır. Gıda'nın planları ve ders programı JSON olarak eklenir.
+**Goal:** Kullanıcı arayüzde bölümünü seçer; agent (`agent_h11`) o bölümün paketindeki veriyle ve yalnız o pakette verisi olan tool'larla çalışır. Gıda'nın son kataloğu (2024-2025) ve ders programı JSON olarak eklenir.
 
 **Architecture:** Paket verisi `packs.py` üzerinden gelir; `AdvisorAgent(pack=...)` plan, kurallar, ders programı ve personeli paketten alır. `agent_h11` prompt'u `agent_h10` metninin şablonlaştırılmış hâlidir (`{bolum_adi}`, `{bolum_eki}`), tool'lar capability'ye göre süzülür. API her istekte `paket` alır; arayüz seçimi `localStorage`'da tutar.
 
@@ -27,7 +27,7 @@
 - Gıda transkripti Bilgisayar seçiliyken (ya da tersi) yüklenirse yanlış planla hesap yapılmamalı. (Task 5 testi)
 - Geçersiz `paket` (`../genel`, `genel`, `muhendislik`, `C:/x`, olmayan bölüm) → 422, sunucu hatası değil. (Task 6 testi)
 - Bölüm değişince önceki bölümün geçmişi ve transkripti yeni bölümün isteğine gitmemeli. (Task 7 tarayıcı denetimi)
-- Kayıt yılı hiçbir Gıda kataloğuyla eşleşmezse (ör. 2015) hesap yapılmamalı, açık mesaj verilmeli. (Task 3 testi)
+- Kayıt yılı paketin hiçbir kataloğuyla eşleşmezse hesap yapılmamalı, açık mesaj verilmeli. (Task 5 testi, sahte pakette)
 
 ---
 
@@ -37,7 +37,7 @@
 |---|---|
 | `packs.py` | + kimlik doğrulama, `prompt_supplement()`, `announcement_unit`, sıkı manifest hataları |
 | `data/muhendislik/<bölüm>/katman.json` (7 yeni) | bölüm manifestleri |
-| `data/muhendislik/gida/mufredat/gida_<yıl>.json` (4 yeni), `data/muhendislik/gida/kurallar.json` | Gıda planları ve bölüm kuralı |
+| `data/muhendislik/gida/mufredat/gida_2024-2025.json`, `data/muhendislik/gida/kurallar.json` | Gıda planı ve bölüm kuralı |
 | `data/muhendislik/gida/ders_programi/gida_2026-2027_guz.json`, `scripts/schedule_gida.py` | Gıda ders programı ve çevrimdışı dönüştürücüsü |
 | `agent.py` | `agent_h11` şablonu, `AdvisorAgent(pack=)`, capability'ye göre tool süzme, biçimlenen açıklamalar |
 | `app/service.py`, `app/api.py` | paket başına agent, `paket` alanı, `GET /packs`, log'a `paket` |
@@ -78,24 +78,24 @@ Her manifest: `ad` (bölüm sitesindeki resmî ad: "Çevre Mühendisliği", "Ele
 - [ ] **Step 2:** FAIL gör. **Step 3:** Manifestleri yaz. **Step 4:** `pytest tests/test_packs.py -q` → PASS.
 - [ ] **Step 5:** Commit: `feat(data): add manifests for the other engineering departments`
 
-### Task 3: Gıda planları (4 katalog) ve bölüm kuralı
+### Task 3: Gıda planı (2024-2025) ve bölüm kuralı
 
-**Files:** Create `data/muhendislik/gida/mufredat/gida_{2017,2019,2021,2024-2025}.json`, `data/muhendislik/gida/kurallar.json`, `tests/test_gida_pack.py`; Modify Gıda `katman.json`.
+**Files:** Create `data/muhendislik/gida/mufredat/gida_2024-2025.json`, `data/muhendislik/gida/kurallar.json`, `tests/test_gida_pack.py`; Modify Gıda `katman.json`.
 
 **Interfaces:** Consumes Task 2. Produces: `packs.load_department("muhendislik/gida").plan_for(y)`.
 
 - Biçim `data/muhendislik/bilgisayar/mufredat/bilgisayar_2024-2025.json` ile aynı: `bolum`, `katalog_yili`, `kaynak` (PDF adı), `zorunlu_dersler` [`kod`, `ad`, `yariyil`, `kredi`, `akts`], `secmeli_yuvalar` [`ad`, `kod`, `yariyil`, `akts`, `tur` (`bolum`|`rektorluk`|`alan_disi`), `havuz` [`kod`,`ad`,`kredi`,`akts`]]. `ad_en` alanları yazılmaz. Havuzlar satır içi (ortak havuz dosyası bu branch'te yok).
-- Kaynak: aynı klasördeki `gıda müfredat <yıl>.pdf` (pdfplumber metni okunur). Aynı yarıyılda aynı kodlu birden çok yuva (ör. üç "Seçmeli 7") ayrı ayrı yuva öğesidir. Staj ve Mühendislik Deneyimi dersleri zorunlu derstir.
-- Manifest `planlar`: 2017 → `{"ilk": 2017, "son": 2018}`, 2019 → `{"ilk": 2019, "son": 2020}`, 2021 → `{"ilk": 2021, "son": 2023}`, 2024-2025 → `{"ilk": 2024}`.
+- Kaynak: aynı klasördeki `gıda müfredat 2024-2025.pdf` (pdfplumber metni okunur). Aynı yarıyılda aynı kodlu birden çok yuva (ör. üç "Seçmeli 7") ayrı ayrı yuva öğesidir. Staj ve Mühendislik Deneyimi dersleri zorunlu derstir.
+- Manifest `planlar`: tek plan, `{"dosya": "mufredat/gida_2024-2025.json", "kayit_yili": {}}` (kullanıcı kararı 2026-12-11: son katalog bütün öğrencilere; eski kataloglar silindi).
 - `kurallar.json`: Bilgisayar'daki `secmeli_yuva` kuralının Gıda karşılığı (aynı `id`, `once: "fazla_basarisiz_secmeli"`, kaynak Gıda'nın 2024-2025 planı).
 
 - [ ] **Step 1: Failing testler** (`tests/test_gida_pack.py`):
-  - `test_each_catalog_totals_match_pdf`: her plan için zorunlu AKTS toplamı + seçmeli yuvaların AKTS toplamı = PDF'in "Programdan mezuniyet için gerekli AKTS" değeri (2024-2025: 205 + 35 = 240; diğer yıllar kendi PDF'lerindeki değerler testte sabit yazılır).
-  - `test_catalog_selection`: `plan_for(2023)["katalog_yili"]` 2021'inki, `plan_for(2025)` 2024-2025'inki, `plan_for(2015)` ve `plan_for(None)` → `NoCatalogError`.
+  - `test_catalog_totals_match_pdf`: zorunlu AKTS toplamı 205, seçmeli yuvaların AKTS toplamı 35, toplam 240 (PDF'in "Program AKTS özeti").
+  - `test_catalog_selection`: `plan_for(2015)`, `plan_for(2025)` ve `plan_for(None)` hepsi 2024-2025 planı.
   - `test_codes_unique_within_compulsory`: zorunlu ders kodları tekil.
   - `test_evaluate_runs_on_synthetic_gida_transcript`: `eval/transkriptler/*.json` biçiminde, kişisel bilgisiz sentetik bir Gıda transkripti (2024 kayıt, birinci yılın derslerinden birkaçı geçilmiş) `graduation.evaluate(t, plan, rules=pack.rules(True))` ile hatasız çalışır; eksik zorunlular listesinde birinci yılın geçilmemiş bir dersi var. Sentetik transkript `tests/fixtures/gida_transkript_2024.json`.
 - [ ] **Step 2:** FAIL gör. **Step 3:** JSON'ları yaz, manifesti doldur. **Step 4:** `pytest tests/test_gida_pack.py tests/test_packs.py tests/test_pack_regression.py -q` → PASS (Task 2'nin `{"staff"}` beklentisi Gıda için `{"plan","staff"}` olarak güncellenir).
-- [ ] **Step 5:** Commit: `feat(data): add the four Gida catalogs as structured plans`
+- [ ] **Step 5:** Commit: `feat(data): add the Gida 2024-2025 catalog as a structured plan`
 
 ### Task 4: Gıda ders programı
 
@@ -131,7 +131,7 @@ Davranış (spec §3–4):
   - `test_h11_bilgisayar_equals_h10`: aynı `today`, transkriptsiz ve `eval/transkriptler/ucuncu_sinif_2024.json` ile: `system_text` eşit; `tool_specs` (ad, açıklama, şema) eşit.
   - `test_h11_gida_hides_nothing_it_has` (Task 4 sonrası Gıda'da hepsi açık) ve `test_h11_department_without_plan`: `muhendislik/kimya` ile plan ve ders programı tool'ları yok, prompt'ta onları anan satır yok, `transcript_state` metni `TRANSCRIPT_NO_PLAN`; `get_academic_staff` Kimya listesinden arar ve açıklamasında "Kimya Mühendisliği" geçer.
   - `test_h11_rejects_transcript_of_other_department`: Gıda paketine Bilgisayar transkripti → `analyze_transcript` sonucu `TRANSCRIPT_OTHER_DEPARTMENT`.
-  - `test_h11_uncatalogued_year`: Gıda paketine `kayit_yili` 2015 transkript → `TRANSCRIPT_NO_CATALOG`.
+  - `test_h11_uncatalogued_year`: `root=tmp_path` sahte pakette tek plan `{"ilk": 2024}`; `kayit_yili` 2015 transkript → `TRANSCRIPT_NO_CATALOG`.
   - `test_h11_requires_pack`; eski sürümler `pack=None` ile bugünkü testlerden geçmeye devam eder (mevcut suite).
 - [ ] **Step 2:** FAIL. **Step 3:** Uygula. **Step 4:** `pytest tests/test_pack_agent.py tests/test_agent_tools.py tests/test_h6_tools.py -q` → PASS; ardından tam suite.
 - [ ] **Step 5:** Commit: `feat: add agent_h11 that reads the selected department pack`
