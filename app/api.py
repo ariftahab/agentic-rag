@@ -67,6 +67,7 @@ class TranscriptResponse(BaseModel):
     course_count: int
 
 
+_PACK_LIST = None
 _PACK_IDS = None  # packs.available() her çağrıda manifestleri okur; bir kez önbelleğe alınır
 
 
@@ -295,12 +296,16 @@ def agent_ask(req: AgentAskRequest, service: ChatService = Depends(get_service))
 
 @app.get("/packs", response_model=list[PackInfo], tags=["danışmanlık"])
 def list_packs():
-    """Seçilebilir bölüm paketleri (id sırasıyla)."""
+    """Seçilebilir bölüm paketleri (id sırasıyla); paketler çalışma sırasında değişmediği için bir kez hesaplanır."""
+    global _PACK_LIST
+    if _PACK_LIST is not None:
+        return _PACK_LIST
     out = []
     for pid in sorted(pack_ids()):
         p = packs.load_department(pid)
         faculty = next((layer.name for layer in p.chain if layer.kind == "fakulte"), None)
         out.append(PackInfo(id=p.id, ad=p.name, fakulte=faculty, capabilities=sorted(p.capabilities)))
+    _PACK_LIST = out
     return out
 
 
@@ -350,7 +355,7 @@ def chunk(chunk_id: int, service: ChatService = Depends(get_service)):
     return ChunkDetail(**_source(c).model_dump(), text=c["metin"])
 
 
-@app.get("/files/{source}", tags=["data"], response_class=FileResponse)
+@app.get("/files/{source:path}", tags=["data"], response_class=FileResponse)
 def pdf_file(source: str, service: ChatService = Depends(get_service)):
     """Corpus'taki bir belgenin orijinal PDF'i. Belirli sayfa için URL'ye #page=N eklenir."""
     try:

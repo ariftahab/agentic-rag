@@ -409,3 +409,40 @@ def test_admin_records_carry_the_pack(tmp_path, monkeypatch):
     client.post("/agent/ask", json={"question": QUESTION})
     rows = client.get("/admin/records", auth=("admin", "x")).json()
     assert rows[0]["pack"] == config.VARSAYILAN_PAKET
+
+
+# --- /files/: paket belgeleri agent kurulmadan sunulur ---
+
+def test_pack_documents_are_served_without_building_their_agents(tmp_path):
+    from app.service import pack_documents
+    client, factory = pack_client(tmp_path)
+    docs = pack_documents()
+    gida = [d for d in docs if "gida" in d.lower() or "gıda" in d.lower()]
+    assert gida
+    for source in docs:
+        if (config.DATA_DIR / source).is_file():
+            assert client.get(f"/files/{source}").status_code == 200
+    assert factory.built == []
+
+
+class HandoffRunner:
+    """agent_h11 cevabı kod çalıştırıcıya devreder; sahte çalıştırıcı hazır cevap döner."""
+
+    def handoff(self, system, messages, tools, execute, files, **kwargs):
+        return {"answer": "cevap", "steps": [], "requests": 1, "duration_ms": 1, "tokens": {}, "stop_reason": "end_turn",
+                "review": None}
+
+
+def test_files_still_work_after_a_real_pack_agent_exists(tmp_path):
+    import packs
+    from app.service import pack_documents
+    pid = config.VARSAYILAN_PAKET
+    service = ChatService(FakeBot(), "EXP-TEST", log_dir=tmp_path, agent_factory=lambda p: AdvisorAgent(
+        llm=ScriptedChatModel([AIMessage(content="x")]), plan=None, retriever=None, prompt_version="agent_h11",
+        pack=packs.load_department(p), code_runner=HandoffRunner()))
+    app.dependency_overrides[get_service] = lambda: service
+    client = TestClient(app)
+    source = next(s for s in pack_documents() if (config.DATA_DIR / s).is_file())
+    before = client.get(f"/files/{source}").status_code
+    assert client.post("/agent/ask", json={"question": QUESTION, "paket": pid}).status_code == 200
+    assert (before, client.get(f"/files/{source}").status_code) == (200, 200)

@@ -33,7 +33,7 @@ import packs
 from tools import graduation
 from tools import transcript as transcript_parser
 from tools import codeact
-from agent import AdvisorAgent
+from agent import AdvisorAgent, external_documents
 
 # Branch exp/haiku-agent: web'deki agent tek model Claude Haiku: döngünün tamamı, hazır tool'lar ve anlık kod
 # (code_execution) aynı modelde, Gemini yok. agent_h3 = agent_h2 (EXP-011) + duyuru ve akademik personel tool'ları;
@@ -55,6 +55,26 @@ ERROR_STAGES = ("rewrite", "retrieval", "generation", "corpus_yok")  # yalnız y
 # anlık tool görevi) yanlış yazdı; tool_sonucu = tool yanlış veri/hesap döndürdü (arama, plan verisi, ders programı,
 # Haiku'nun kodu); generation = tool sonucu doğruydu, Gemini yanlış aktardı; corpus_yok = bilgi hiçbir kaynakta yok.
 AGENT_ERROR_STAGES = ("tool_secimi", "tool_sonucu", "generation", "corpus_yok")
+
+
+_PACK_DOCUMENTS = None  # {dosya adı}: bütün paketlerin plan ve ders programı PDF'leri (bir kez hesaplanır)
+
+
+def pack_documents():
+    """Agent'ların kaynak gösterebileceği corpus dışı PDF adları, paketlerden türetilir (agent kurulmuş olmasına
+    bağlı değil: kayıt yılına göre değişen plan dosyaları da dahil, bütün planlar taranır)."""
+    global _PACK_DOCUMENTS
+    if _PACK_DOCUMENTS is None:
+        names = set()
+        for pid in packs.available():
+            pack = packs.load_department(pid)
+            layer = next((l for l in reversed(pack.chain) if l.manifest.get("planlar")), None)
+            plans = [json.loads((layer.dir / e["dosya"]).read_text(encoding="utf-8"))
+                     for e in layer.manifest["planlar"]] if layer else []
+            for plan in plans or [None]:
+                names |= set(external_documents(plan, pack.schedule()))
+        _PACK_DOCUMENTS = frozenset(names)
+    return _PACK_DOCUMENTS
 
 
 def _git(*args):
@@ -152,13 +172,15 @@ class ChatService:
 
     def agent_for(self, pack_id):
         """Paketin agent'ı; ilk istekte kurulur, sonra önbellekten gelir. Geçersiz paket packs.PackError."""
-        with self._lock:
-            if pack_id not in self._agents:
-                if self._agent_factory is None:
-                    raise RuntimeError("Agent kurulmamış")
-                self._agents[pack_id] = self._agent_factory(pack_id)
-                self.agent = self.agent or self._agents[pack_id]
+        if pack_id in self._agents:
             return self._agents[pack_id]
+        if self._agent_factory is None:
+            raise RuntimeError("Agent kurulmamış")
+        built = self._agent_factory(pack_id)  # saniyeler sürebilir: kilit dışında kurulur (log yazımını bekletmesin)
+        with self._lock:
+            agent = self._agents.setdefault(pack_id, built)
+            self.agent = self.agent or agent
+        return agent
 
     # --- Kayıt yardımcıları ---
 
@@ -355,8 +377,10 @@ class ChatService:
         (whitelist). Böylece "../.env" gibi bir adla data/ dışındaki dosyalara ulaşılamaz (path traversal).
         """
         allowed = {c.metadata["source"] for c in self._chunks.values()}
-        for agent in list(self._agents.values()):  # agent'ların kaynak gösterdiği corpus dışı belgeler (plan, program)
-            allowed |= set(agent.documents)
+        allowed |= pack_documents()  # agent'ların kaynak gösterdiği corpus dışı belgeler (plan, program)
+        agent = self.agent
+        if agent is not None:  # enjekte edilmiş agent (testler): paket dışı belgeleri olabilir
+            allowed |= set(getattr(agent, "documents", {}))
         if source not in allowed:
             raise KeyError(source)
         return config.data_file(source)
