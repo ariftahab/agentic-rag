@@ -1,0 +1,130 @@
+"""agent_h11: seçilen bölümün veri paketiyle çalışan agent. Ağ ve LLM yok.
+
+Bilgisayar paketiyle h11, h10 ile birebir aynı system prompt'u ve tool tanımlarını üretmeli (deterministik geçiş);
+planı ya da ders programı olmayan bölümde o tool'lar ve onları anlatan prompt satırları çıkar.
+"""
+import json
+from datetime import date
+
+import pytest
+
+import packs
+from agent import (AdvisorAgent, TRANSCRIPT_NO_CATALOG, TRANSCRIPT_NO_PLAN, TRANSCRIPT_OTHER_DEPARTMENT)
+from experiments import evaluation as ev
+from tools import graduation
+
+TODAY = date(2026, 10, 14)
+PLAN_TOOLS = {"analyze_transcript", "confirm_equivalence", "simulate_courses", "get_graduation_requirements",
+              "simulate_grades", "get_offered_electives"}
+SCHEDULE_TOOLS = {"get_course_schedule", "search_course_schedule", "plan_course_sections", "get_offered_electives"}
+
+
+class FakeRetriever:
+    chunks = []
+
+    def search(self, query):
+        return []
+
+
+def _h10():
+    return AdvisorAgent(FakeRetriever(), llm=None, plan=graduation.load_plan(), prompt_version="agent_h10")
+
+
+def _h11(pack_id, root=None):
+    pack = packs.load_department(pack_id) if root is None else packs.load_department(pack_id, root=root)
+    return AdvisorAgent(FakeRetriever(), llm=None, plan=None, prompt_version="agent_h11", pack=pack)
+
+
+def _tool(agent, name, transcript=None):
+    return {t.name: t for t in agent._build_tools(transcript, {}, TODAY, [], [])}[name]
+
+
+@pytest.mark.parametrize("transcript", [None, "ucuncu_sinif_2024"])
+def test_h11_bilgisayar_equals_h10(transcript):
+    t = ev.load_transcript(transcript) if transcript else None
+    old, new = _h10(), _h11("muhendislik/bilgisayar")
+    assert new.system_text(TODAY, t) == old.system_text(TODAY, t)
+    assert new.tool_specs(t, TODAY) == old.tool_specs(t, TODAY)
+
+
+def test_h11_gida_hides_nothing_it_has():
+    gida, bm = _h11("muhendislik/gida"), _h11("muhendislik/bilgisayar")
+    t = json.loads(open("tests/fixtures/gida_transkript_2024.json", encoding="utf-8").read())
+    assert [s["name"] for s in gida.tool_specs(t, TODAY)] == [s["name"] for s in bm.tool_specs(None, TODAY)]
+    text = gida.system_text(TODAY, t)
+    assert text == bm.system_text(TODAY, t).replace("Bilgisayar Mühendisliği", "Gıda Mühendisliği")
+    assert "Bilgisayar" not in text
+    descriptions = {s["name"]: s["description"] for s in gida.tool_specs(t, TODAY)}
+    assert "Gıda Mühendisliği" in descriptions["get_course_schedule"]
+    assert "Bilgisayar Mühendisliği" not in descriptions["get_announcements"]
+    report = _tool(gida, "analyze_transcript", t).invoke({})
+    assert "AKTS" in report and report not in (TRANSCRIPT_NO_CATALOG, TRANSCRIPT_NO_PLAN)
+
+
+def test_h11_department_without_plan():
+    agent = _h11("muhendislik/kimya")
+    specs = {s["name"]: s for s in agent.tool_specs(None, TODAY)}
+    assert not (PLAN_TOOLS | SCHEDULE_TOOLS) & set(specs)
+    text = agent.system_text(TODAY, None)
+    for name in PLAN_TOOLS | SCHEDULE_TOOLS:
+        assert name not in text
+    assert f"Oturum durumu: {TRANSCRIPT_NO_PLAN}" in text
+    assert "Kimya Mühendisliği" in specs["get_academic_staff"]["description"]
+    staff = packs.load_department("muhendislik/kimya").staff()
+    first = staff["personel"][0]["ad"]
+    result = _tool(agent, "get_academic_staff").invoke({"sorgu": first})
+    assert first in result and "Kimya Mühendisliği" in result
+    assert "Bilgisayar" not in result
+
+
+def test_h11_rejects_transcript_of_other_department():
+    agent = _h11("muhendislik/gida")
+    t = ev.load_transcript("ucuncu_sinif_2024")
+    expected = TRANSCRIPT_OTHER_DEPARTMENT.format(transkript_bolumu="Bilgisayar Mühendisliği",
+                                                  bolum_adi="Gıda Mühendisliği")
+    assert _tool(agent, "analyze_transcript", t).invoke({}) == expected
+    assert _tool(agent, "simulate_courses", t).invoke({"course_sets": [["Kimya"]]}) == expected
+
+
+def _fake_pack(root):
+    (root / "fak" / "bol").mkdir(parents=True)
+    (root / "fak" / "katman.json").write_text(json.dumps({"ad": "Fakülte", "tur": "fakulte"}), encoding="utf-8")
+    manifest = {"ad": "Deneme Mühendisliği", "tur": "bolum",
+                "transkript_bolum_adlari": ["Bilgisayar Mühendisliği"],
+                "planlar": [{"dosya": "plan.json", "kayit_yili": {"ilk": 2024}}]}
+    (root / "fak" / "bol" / "katman.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    (root / "fak" / "bol" / "plan.json").write_text(json.dumps(graduation.load_plan(), ensure_ascii=False),
+                                                    encoding="utf-8")
+
+
+def test_h11_uncatalogued_year(tmp_path):
+    _fake_pack(tmp_path)
+    agent = _h11("fak/bol", root=tmp_path)
+    t = {**ev.load_transcript("ucuncu_sinif_2024"), "kayit_yili": 2015}
+    assert _tool(agent, "analyze_transcript", t).invoke({}) == TRANSCRIPT_NO_CATALOG
+    assert _tool(agent, "get_graduation_requirements", t).invoke({}) == TRANSCRIPT_NO_CATALOG
+    t2024 = {**t, "kayit_yili": 2024}
+    assert agent._session(t2024)["plan_block"] is None and agent._session(t2024)["plan"] is not None
+
+
+def test_h11_requires_pack():
+    with pytest.raises(ValueError):
+        AdvisorAgent(FakeRetriever(), llm=None, plan=graduation.load_plan(), prompt_version="agent_h11")
+
+
+def test_h11_department_without_unit_filters_other_department_announcements(tmp_path):
+    from tools import announcements
+    db = tmp_path / "duyurular.db"
+    conn = announcements.connect(db)
+    for birim, link in (("Bilgisayar Mühendisliği Bölümü", "http://bm/1"), ("Mühendislik Fakültesi", "http://mf/1")):
+        announcements.save_announcement(conn, {"link": link, "baslik": "Vize programı", "tarih": "2026-10-01",
+                                               "birim": birim, "metin": "vize", "ozet": "vize", "tarihler": [],
+                                               "ekler": []})
+    conn.close()
+    pack = packs.load_department("muhendislik/gida")
+    gida = AdvisorAgent(FakeRetriever(), llm=None, plan=None, prompt_version="agent_h11", pack=pack, site_db=db)
+    result = _tool(gida, "get_announcements").invoke({"konu": "vize"})
+    assert "http://mf/1" in result and "http://bm/1" not in result
+    bm = AdvisorAgent(FakeRetriever(), llm=None, plan=None, prompt_version="agent_h11",
+                      pack=packs.load_department("muhendislik/bilgisayar"), site_db=db)
+    assert "http://bm/1" in _tool(bm, "get_announcements").invoke({"konu": "vize"})

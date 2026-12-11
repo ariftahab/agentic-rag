@@ -164,6 +164,11 @@ class Pack:
     # --- veri erişimi ---
 
     @property
+    def root(self):
+        """Paketin yüklendiği data kökü (aynı kökteki diğer paketler için: `available(pack.root)`)."""
+        return self._root
+
+    @property
     def capabilities(self):
         caps = set()
         for key, cap in (("planlar", "plan"), ("ders_programi", "schedule"), ("personel", "staff")):

@@ -48,6 +48,18 @@ NOT_FOUND_V2 = ("Bu konuda duyuru bulunamadı{since}. Depoda Bilgisayar Mühendi
                 "Fakültesi ({engineering}) ve üniversite geneli ({general}) sayfalarından {count} duyuru var{range}.")
 NOT_FOUND = ("Bu konuda duyuru bulunamadı{since}. Depoda Mühendislik Fakültesi ({engineering}) ve üniversite geneli "
              "({general}) sayfalarından {count} duyuru var{range}.")
+# Bölüm birimi → duyuru sayfası (scrape_site.py'nin taradığı bölüm sayfaları). agent_h11'de "bulunamadı" mesajı paketin
+# duyuru birimiyle kurulur (unit_not_found); Bilgisayar için metin NOT_FOUND_V2 ile aynı.
+UNIT_URLS = {"Bilgisayar Mühendisliği Bölümü": config.BM_ANNOUNCEMENTS_URL}
+
+
+def unit_not_found(unit):
+    """agent_h11: bölümün duyuru birimi varsa onu da sayan "bulunamadı" şablonu (yoksa NOT_FOUND)."""
+    if not unit:
+        return NOT_FOUND
+    url = UNIT_URLS.get(unit)
+    return NOT_FOUND_V2.replace("Bilgisayar Mühendisliği Bölümü ({department})",
+                                f"{unit} ({url})" if url else unit)
 
 
 def tokenize(text):
@@ -96,13 +108,23 @@ def import_json(conn, path):
         save_announcement(conn, record)
 
 
-def search(conn, konu="", tarihten_beri=None, limit=MAX_RESULTS):
-    """Tarih filtresi SQL'de; konu varsa sorgu köklerinden en az biri başlıkta ya da metinde geçen duyurular BM25
-    skoruyla sıralanır, yoksa en yeniler. limit=None bütün eşleşenleri döndürür. Dönüş: dict listesi (metin hariç)."""
-    sql, args = "SELECT * FROM duyurular", []
+def _where(tarihten_beri=None, exclude_units=()):
+    clauses, args = [], []
     if tarihten_beri:
-        sql, args = sql + " WHERE tarih >= ?", [tarihten_beri]
-    rows = conn.execute(sql + " ORDER BY tarih DESC, link", args).fetchall()
+        clauses.append("tarih >= ?")
+        args.append(tarihten_beri)
+    if exclude_units:
+        clauses.append(f"birim NOT IN ({', '.join('?' * len(exclude_units))})")
+        args += list(exclude_units)
+    return (" WHERE " + " AND ".join(clauses) if clauses else ""), args
+
+
+def search(conn, konu="", tarihten_beri=None, limit=MAX_RESULTS, exclude_units=()):
+    """Tarih filtresi SQL'de; konu varsa sorgu köklerinden en az biri başlıkta ya da metinde geçen duyurular BM25
+    skoruyla sıralanır, yoksa en yeniler. limit=None bütün eşleşenleri döndürür. Dönüş: dict listesi (metin hariç).
+    exclude_units (agent_h11): bu birimlerin duyuruları (seçilmeyen bölümlerin sayfaları) hiç okunmaz."""
+    where, args = _where(tarihten_beri, sorted(exclude_units))
+    rows = conn.execute("SELECT * FROM duyurular" + where + " ORDER BY tarih DESC, link", args).fetchall()
     query = [t for t in tokenize(konu or "") if t not in GENERIC_STEMS]
     if query and rows:
         docs = [tokenize(" ".join([r["baslik"]] * TITLE_WEIGHT + [r["metin"]])) for r in rows]
@@ -114,11 +136,14 @@ def search(conn, konu="", tarihten_beri=None, limit=MAX_RESULTS):
              "ekler": json.loads(r["ekler"]), "link": r["link"]} for r in rows[:limit]]
 
 
-def announcements_text(results, conn, tarihten_beri=None, limit=MAX_RESULTS, not_found=NOT_FOUND):
+def announcements_text(results, conn, tarihten_beri=None, limit=MAX_RESULTS, not_found=NOT_FOUND, exclude_units=()):
     """results: search'ün bütün eşleşenleri; ilk `limit` tanesi yazılır, kesildiyse toplam sayı da (2026-10-23 Haiku
-    denemesinde "son 3 günde hangi duyurular" sorusunda agent 5 sonucu toplam sandı, gerçekte 16)."""
+    denemesinde "son 3 günde hangi duyurular" sorusunda agent 5 sonucu toplam sandı, gerçekte 16). exclude_units
+    "bulunamadı" mesajındaki depo sayısından da düşülür."""
     if not results:
-        count, first, last = conn.execute("SELECT COUNT(*), MIN(tarih), MAX(tarih) FROM duyurular").fetchone()
+        where, args = _where(None, sorted(exclude_units))
+        count, first, last = conn.execute("SELECT COUNT(*), MIN(tarih), MAX(tarih) FROM duyurular" + where,
+                                          args).fetchone()
         return not_found.format(since=f" ({tarihten_beri} tarihinden beri)" if tarihten_beri else "",
                                 engineering=config.ANNOUNCEMENTS_URL, general=config.GENERAL_ANNOUNCEMENTS_URL,
                                 department=config.BM_ANNOUNCEMENTS_URL,
@@ -178,11 +203,12 @@ def search_staff_by_unit(staff, sorgu=""):
     return [p for s, p in scored if s == best]
 
 
-def staff_text(people, sorgu=""):
+def staff_text(people, sorgu="", department="Bilgisayar Mühendisliği Bölümü", source=config.STAFF_URL):
+    """department ve source (agent_h11): seçilen bölümün adı ve personel listesinin kaynağı (paketin personel dosyası)."""
     if not people:
-        return (f'"{sorgu}" ile eşleşen öğretim elemanı bulunamadı. Liste yalnız Bilgisayar Mühendisliği Bölümü '
-                f"akademik personelini içerir ({config.STAFF_URL}).")
-    lines = [f"Kaynak: {config.STAFF_URL} (Bilgisayar Mühendisliği Bölümü akademik personeli)"]
+        return (f'"{sorgu}" ile eşleşen öğretim elemanı bulunamadı. Liste yalnız {department} '
+                f"akademik personelini içerir ({source}).")
+    lines = [f"Kaynak: {source} ({department} akademik personeli)"]
     for p in people:
         contact = [f"e-posta: {p['eposta'] or 'kayıtlı değil'}"]
         if p["dahili"]:

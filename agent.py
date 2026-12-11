@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 from tools import announcements
 from tools import articles
 import config
+import packs
 from tools import gpa
 from tools import graduation
 import ingest
@@ -277,6 +278,46 @@ _H9_RULES = ("- Mevzuat sonuçlarında her parçanın altında belgenin düzeyi 
              "düzenleyen. Cevabı geçerli hükümle kesin ver ve diğer hükmün neden uygulanmadığını bir cümleyle belirt.\n")
 _AGENT_H9_SYSTEM = _AGENT_H8_SYSTEM.replace(_H1_CODE_RULE, _H9_RULES + _H1_CODE_RULE)
 assert _AGENT_H9_SYSTEM != _AGENT_H8_SYSTEM
+# agent_h11: h10'un metni, seçilen bölümün veri paketiyle (packs.Pack, AdvisorAgent(pack=...)). "Bilgisayar Mühendisliği"
+# {bolum_adi} olur, sona zincirin prompt eki ({bolum_eki}; boşsa hiçbir şey) eklenir; paketin verisi olmayan tool'ları
+# anlatan satırlar çıkarılır (_H11_TOOL_LINES). Bilgisayar paketiyle metin h10 ile birebir aynı (tests/test_pack_agent.py).
+_BM_NAME = "Bilgisayar Mühendisliği"
+_AGENT_H11_SYSTEM = _AGENT_H9_SYSTEM.replace(_BM_NAME, "{bolum_adi}") + "{bolum_eki}"
+
+
+def _h11_line(prefix):
+    """h11 şablonunda `prefix` ile başlayan tek kural satırı (satır sonuyla)."""
+    lines = [line for line in _AGENT_H11_SYSTEM.split("\n") if line.startswith(prefix)]
+    assert len(lines) == 1, prefix
+    return lines[0] + "\n"
+
+
+_H11_TRANSCRIPT_CODE_SENTENCE = ("Koddaki harf notu katsayıları ve ortalama formülü için analyze_transcript raporundaki "
+                                 "\"HARF NOTLARI, KATSAYILAR VE ORTALAMA\" tablosunu kullan; konuşmada bu rapor yoksa "
+                                 "önce analyze_transcript'i çağır. ")
+assert _H11_TRANSCRIPT_CODE_SENTENCE in _AGENT_H11_SYSTEM
+# Tool adı → o tool paket için gizliyken prompt'tan çıkan metin (bütün satırlar ya da cümle). Transkript yükleme satırı
+# analyze_transcript'e bağlı: plan yoksa transkript istenmez (TRANSCRIPT_NO_PLAN).
+_H11_TOOL_LINES = {
+    "analyze_transcript": (_h11_line("- Transkriptle ilgili sorularda"), _h11_line("- Soran kendi durumunu soruyorsa"),
+                           _h11_line("- Transkript gerektiğinde,"), _H11_TRANSCRIPT_CODE_SENTENCE),
+    "get_graduation_requirements": (_h11_line("- Soru kişiye özel değil"),),
+    "confirm_equivalence": (_h11_line("- confirm_equivalence"),),
+    "simulate_courses": (_h11_line('- "Şu dersleri alırsam'),),
+    "get_offered_electives": (_h11_line('- "Bu dönem Seçmeli III'),),
+    "simulate_grades": (_h11_line("- Puan, harf notu"),),
+    "get_academic_staff": (_h11_line("- {bolum_adi} öğretim elemanlarının"),),
+    "get_course_schedule": (_h11_line("- Bir dersin hangi gün"),),
+    "search_course_schedule": (_h11_line("- Bir dersin hangi gün"),),
+    "plan_course_sections": (_h11_line("- Şube seçimi"),),
+}
+# agent_h11'de tool'un açılması için paketin taşıması gereken veri (packs.Pack.capabilities; spec §4). Listede olmayan
+# tool'lar (mevzuat, madde gezinme, duyurular, transkript ortalaması, kod) her pakette açık.
+TOOL_CAPABILITIES = {"analyze_transcript": {"plan"}, "confirm_equivalence": {"plan"}, "simulate_courses": {"plan"},
+                     "get_graduation_requirements": {"plan"}, "simulate_grades": {"plan"},
+                     "get_offered_electives": {"plan", "schedule"}, "get_course_schedule": {"schedule"},
+                     "search_course_schedule": {"schedule"}, "plan_course_sections": {"schedule"},
+                     "get_academic_staff": {"staff"}}
 
 AGENT_PROMPTS = {"agent_v1": _AGENT_V1_SYSTEM, "agent_v2": _AGENT_V2_SYSTEM, "agent_v3": _AGENT_V3_SYSTEM,
                  "agent_v4": _AGENT_V4_SYSTEM, "agent_v5": _AGENT_V5_SYSTEM,
@@ -303,42 +344,44 @@ AGENT_PROMPTS = {"agent_v1": _AGENT_V1_SYSTEM, "agent_v2": _AGENT_V2_SYSTEM, "ag
                  # agent_h9: h8 + belge düzeyi ve tarihleri, çelişkide geçerli hükmü seçme kuralı (HIERARCHY_PROMPTS).
                  "agent_h9": _AGENT_H9_SYSTEM,
                  # agent_h10: prompt h9 ile aynı; ders programında günün durumu sınıf sorusundan önce (STATUS_FIRST_PROMPTS).
-                 "agent_h10": _AGENT_H9_SYSTEM}
+                 "agent_h10": _AGENT_H9_SYSTEM,
+                 # agent_h11: h10 + seçilen bölümün veri paketi (PACK_PROMPTS); şablon, bkz. _AGENT_H11_SYSTEM.
+                 "agent_h11": _AGENT_H11_SYSTEM}
 AGENT_PROMPT_VERSION = "agent_v4"
 # Sonradan eklenen tool yalnız onu anlatan sürümlerde açılır: eski sürümlerin deneyleri (EXP-002, EXP-003) aynı tool
 # listesiyle tekrar üretilebilsin.
-REQUIREMENTS_TOOL_PROMPTS = {"agent_v5", "agent_v6", "agent_v7", "agent_v9", "agent_v10", "agent_v11", "agent_v12", "agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10"}
+REQUIREMENTS_TOOL_PROMPTS = {"agent_v5", "agent_v6", "agent_v7", "agent_v9", "agent_v10", "agent_v11", "agent_v12", "agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Bu sürümlerde analyze_transcript kayıt yılını yazar, get_graduation_requirements transkript yüklüyse kişisel
 # sorular için analyze_transcript'e yönlendirir (EXP-004 aynı çıktılarla tekrar üretilebilsin).
-TRANSCRIPT_DETAIL_PROMPTS = {"agent_v6", "agent_v7", "agent_v9", "agent_v10", "agent_v11", "agent_v12", "agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10"}
+TRANSCRIPT_DETAIL_PROMPTS = {"agent_v6", "agent_v7", "agent_v9", "agent_v10", "agent_v11", "agent_v12", "agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Anlık tool (request_new_tool, codeact) yalnız bu sürümlerde açılır.
-CODE_TOOL_PROMPTS = {"agent_v7", "agent_v9", "agent_v10", "agent_v11", "agent_v12", "agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10"}
+CODE_TOOL_PROMPTS = {"agent_v7", "agent_v9", "agent_v10", "agent_v11", "agent_v12", "agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Bu sürümlerde request_new_tool tool olarak çalışmaz, devir sinyalidir (bkz. _AGENT_V9_SYSTEM).
 HANDOFF_PROMPTS = {"agent_v9", "agent_v10", "agent_v11", "agent_v12", "agent_v13"}
 # Not ortalaması tool'u (simulate_grades, gpa.py) yalnız bu sürümlerde açılır.
-GRADES_TOOL_PROMPTS = {"agent_v10", "agent_v11", "agent_v12", "agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10"}
+GRADES_TOOL_PROMPTS = {"agent_v10", "agent_v11", "agent_v12", "agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Bu sürümlerde mezuniyet kuralları yalnız mevzuattaki metinle (graduation.load_rules(regulation_only=True)): toplam
 # AKTS Madde 22/1'deki 240; eski kural dosyasındaki "planın toplamı bağlayıcıdır" eklemesi (244) mevzuatta yok.
-REGULATION_RULES_PROMPTS = {"agent_v11", "agent_v12", "agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10"}
+REGULATION_RULES_PROMPTS = {"agent_v11", "agent_v12", "agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Bu sürümlerde analyze_transcript ders geçmişini de yazar (dönemler, notlar, başarısız ve tekrarlanan dersler, kalan ders
 # sayısı); tool açıklaması da raporun içeriğini sayar.
-TRANSCRIPT_HISTORY_PROMPTS = {"agent_v12", "agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10"}
+TRANSCRIPT_HISTORY_PROMPTS = {"agent_v12", "agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Bu sürümlerde analyze_transcript yönetmelikteki harf notu tablosunu ve ortalama tanımını da yazar; devirde Haiku
 # katsayıları oradan alır (HANDOFF_NOTE_V13).
-GRADE_TABLE_PROMPTS = {"agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10"}
+GRADE_TABLE_PROMPTS = {"agent_v13", "agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Tek model (branch exp/haiku-agent): döngünün tamamı CodeRunner'ın modeliyle; LLM (Gemini) kullanılmaz.
-SINGLE_MODEL_PROMPTS = {"agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10"}
+SINGLE_MODEL_PROMPTS = {"agent_h1", "agent_h2", "agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Duyuru ve akademik personel tool'ları (announcements.py) yalnız bu sürümlerde açılır.
-SITE_TOOL_PROMPTS = {"agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10"}
+SITE_TOOL_PROMPTS = {"agent_h3", "agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Bu sürümlerde get_academic_staff görevin parantezdeki birimini de arar (announcements.search_staff_by_unit). EXP-013'te
 # "Bilgisayar Donanımı ana bilim dalı başkanı kim?" boş döndü; agent_h3 eski aramayla tekrar üretilebilsin.
-STAFF_UNIT_SEARCH_PROMPTS = {"agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10"}
+STAFF_UNIT_SEARCH_PROMPTS = {"agent_h4", "agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Bu sürümlerde get_announcements'ın açıklaması ve "bulunamadı" mesajı Bilgisayar Mühendisliği Bölümü duyurularını da
 # sayar (2026-10-24'te taranmaya başladı); h3/h4 eski açıklamayı görür.
-SITE_SOURCES_V2_PROMPTS = {"agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10"}
+SITE_SOURCES_V2_PROMPTS = {"agent_h5", "agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Transkriptten alt küme ortalaması (gpa.subset_average) ve ders programı araması / şube planı (schedule.find_lessons,
 # plan_sections) tool'ları yalnız bu sürümlerde açılır.
-H6_TOOL_PROMPTS = {"agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10"}
+H6_TOOL_PROMPTS = {"agent_h6", "agent_h7", "agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Bu sürümlerde her taslak cevap ayrı bir denetleyici çağrısıyla (codeact.CodeRunner.review) soruyla ve tool
 # sonuçlarıyla karşılaştırılır; "eksik" kararında agent geri bildirimle devam eder, en fazla REVIEW_ROUNDS denetim.
 # EXP-016'da (val_v1) hataların çoğu iki kaynak gereken sorularda kural tarafının hiç getirilmemesiydi.
@@ -346,13 +389,16 @@ REVIEW_PROMPTS = {"agent_h7"}
 REVIEW_ROUNDS = 3
 # Mevzuatta madde düzeyinde gezinme (tools/articles.py) yalnız bu sürümlerde: list_articles, get_article ve
 # search_regulations sonucunda parçanın atıf yaptığı maddeler.
-NAVIGATION_PROMPTS = {"agent_h8", "agent_h9", "agent_h10"}
+NAVIGATION_PROMPTS = {"agent_h8", "agent_h9", "agent_h10", "agent_h11"}
 # Arama ve madde sonuçlarında belgenin düzeyi ve tarihleri (data/mevzuat_belgeleri.json) yalnız bu sürümlerde.
-HIERARCHY_PROMPTS = {"agent_h9", "agent_h10"}
+HIERARCHY_PROMPTS = {"agent_h9", "agent_h10", "agent_h11"}
 # Bu sürümlerde get_course_schedule, sınıf ve transkript yokken önce günün durumuna bakar (tatil, hafta sonu, dönem
 # dışı). 2026-10-29 web: "Bugün hangi dersler var?" sınıf sorusuna takıldı, tatil bilgisi hiç dönmedi; agent tarihsiz
 # search_course_schedule ile perşembe derslerini listeledi.
-STATUS_FIRST_PROMPTS = {"agent_h10"}
+STATUS_FIRST_PROMPTS = {"agent_h10", "agent_h11"}
+# Bu sürümler seçilen bölümün veri paketiyle çalışır (AdvisorAgent(pack=...)): plan, kurallar, eşdeğerlikler, ders
+# programı ve personel paketten; paketin verisi olmayan tool'lar ve onları anlatan prompt satırları çıkar.
+PACK_PROMPTS = {"agent_h11"}
 ANNOUNCEMENTS_DOC_V2 = """Bilgisayar Mühendisliği Bölümü (ders ve sınav programları, derslerle ilgili duyurular), Mühendislik
         Fakültesi (son 90 gün) ve üniversite geneli (son günler) duyurularında (sınav, başvuru, kayıt, etkinlik, burs vb.)
         arar ve en ilgili en fazla 5 duyurunun başlığını, birimini, yayın tarihini, özetini, önemli tarihlerini, eklerini
@@ -378,6 +424,16 @@ TRANSCRIPT_MISSING = ("bu oturumda transkript yüklü değil; kişisel durum sor
                       "yüklemesini iste.")
 NO_TRANSCRIPT = ("Bu oturumda yüklenmiş bir transkript yok. Kullanıcıdan UBYS'den indirdiği tarihsel transkripti "
                  "yüklemesini iste.")
+# agent_h11: paketin öğretim planı yoksa "Oturum durumu" satırı; transkript bölüme ya da kataloğa uymazsa plana dayalı
+# tool'ların sabit cevabı (hesap yapılmaz).
+TRANSCRIPT_NO_PLAN = ("seçilen bölümün öğretim planı sistemde yok; transkript analizi ve mezuniyet hesabı bu bölüm için "
+                      "yapılamıyor. Transkript, mezuniyet durumu ve ders planı sorularında kullanıcıyı bölüm "
+                      "sekreterliğine ya da danışman hocasına yönlendir.")
+TRANSCRIPT_OTHER_DEPARTMENT = ("Yüklenen transkript {transkript_bolumu} programına ait, seçilen bölüm ise {bolum_adi}. "
+                               "Transkript analizi ve mezuniyet hesabı seçilen bölümün öğretim planıyla yapılır; "
+                               "kullanıcıdan transkriptine uyan bölümü seçmesini iste.")
+TRANSCRIPT_NO_CATALOG = ("Transkriptteki kayıt yılına uyan öğretim planı sistemde yok; transkript analizi ve mezuniyet "
+                         "hesabı yapılamıyor. Kullanıcıyı bölüm sekreterliğine ya da danışman hocasına yönlendir.")
 TURN_LIMIT_ANSWER = "Bu soruyu belirlenen adım sayısı içinde cevaplayamadım. Soruyu daha dar sorabilir misiniz?"
 
 
@@ -393,7 +449,7 @@ def external_documents(plan, schedule_data):
     """Corpus dışında olup tool'ların kaynak gösterdiği belgeler: {dosya adı: başlık} (öğretim planı, ders programı).
     Başlık kaynak metninin kendisi; cevaptaki atıf ("[... (data/x.pdf)]") bu başlıkla eşleşir."""
     out = {}
-    for text in (plan.get("kaynak", ""), schedule_data.get("kaynak", "")):
+    for text in ((plan or {}).get("kaynak", ""), (schedule_data or {}).get("kaynak", "")):
         m = _PDF_REFERENCE.search(text)
         if m:
             out[m.group(1)] = text
@@ -432,12 +488,31 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
                with_grades=False, rules=None, with_history=False, with_grade_table=False,
                code_runner=None, generated=None, found=None, site_db=None, staff_by_unit=False,
                site_sources_v2=False, h6_tools=False, navigation=None, document_info=None,
-               status_first=False):
+               status_first=False, department_name=None, schedule_data=None, staff=None, equivalences=None,
+               plan_block=None, hidden=frozenset(), announcement_unit=None, exclude_units=()):
     """Bu çağrıya (oturuma) bağlı tool'lar. `transcript` ve `confirmations` closure'da durur; LLM'in görebileceği
     argümanlar değildir. confirm_equivalence `confirmations` sözlüğünü yerinde günceller (çağıran taraf saklar).
     navigation (agent_h8): articles.ArticleIndex; verilirse madde gezinme tool'ları açılır ve arama sonucunda her
     parçanın atıf yaptığı maddeler yazılır. document_info (agent_h9): articles.load_document_info(); verilirse mevzuat
-    parçalarının etiketinin altına belgenin düzeyi ve tarihleri yazılır."""
+    parçalarının etiketinin altına belgenin düzeyi ve tarihleri yazılır.
+    department_name (agent_h11): seçilen bölümün adı; verilirse ders programı (schedule_data), personel (staff) ve
+    eşdeğerlikler (equivalences) yalnız verilen paketten okunur (None: pakette yok), tool açıklamalarındaki bölüm adı ve
+    duyuru birimi (announcement_unit) paketten gelir, exclude_units birimlerinin duyuruları süzülür, `hidden` adlı
+    tool'lar listeye girmez. plan_block (agent_h11): transkript seçilen bölüme ya da kataloğa uymuyorsa plana dayalı
+    tool'ların hesap yerine döndürdüğü metin."""
+    pack_mode = department_name is not None
+
+    def _schedule():
+        """Bu dönemin ders programı: agent_h11'de paketinki (yoksa None), eski sürümlerde her çağrıda dosyadan."""
+        return schedule_data if pack_mode else schedule.load_schedule()
+
+    def _sandbox_files():
+        if not pack_mode:
+            return {"ogretim_plani.json": json.dumps(plan, ensure_ascii=False),
+                    "ders_programi.json": json.dumps(schedule.load_schedule(), ensure_ascii=False)}
+        return {name: json.dumps(value, ensure_ascii=False)
+                for name, value in (("ogretim_plani.json", plan), ("ders_programi.json", schedule_data))
+                if value is not None}
 
     def search_regulations(query: str) -> str:
         """Üniversitenin yönetmelik ve yönergelerinde (staj, ders kaydı, sınavlar, mezuniyet, yatay geçiş, lisansüstü vb.)
@@ -504,7 +579,9 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
         geçilirse ulaşılacak AKTS ve eksik zorunlu dersler (durumlarıyla). Transkript yüklenmemişse bunu bildirir."""
         if transcript is None:
             return NO_TRANSCRIPT
-        report = graduation.evaluate(transcript, plan, rules, confirmations=confirmations)
+        if plan_block:
+            return plan_block
+        report = graduation.evaluate(transcript, plan, rules, confirmations=confirmations, equivalences=equivalences)
         text = graduation.summary_text(report, plan, enrollment=transcript_detail)
         if with_history:
             text += "\n" + graduation.history_text(transcript, report, plan, rules,
@@ -525,6 +602,8 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
         """
         if transcript is None:
             return NO_TRANSCRIPT
+        if plan_block:
+            return plan_block
         course = next((c for c in transcript["dersler"] if _same_name(c["ad"], transcript_course)), None)
         if course is None:
             return f'Transkriptte "{transcript_course}" adlı ders bulunamadı. Adı analizde yazdığı gibi kullan.'
@@ -552,15 +631,20 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
         """
         if transcript is None:
             return NO_TRANSCRIPT
+        if plan_block:
+            return plan_block
         try:
-            reports = [graduation.simulate(transcript, plan, names, rules, confirmations=confirmations)
+            reports = [graduation.simulate(transcript, plan, names, rules, confirmations=confirmations,
+                                           equivalences=equivalences)
                        for names in course_sets]
         except graduation.UnknownCourseError as e:
             return (f"{e}. Dersleri öğretim planındaki adlarıyla ver (analiz raporundaki eksik dersler ya da seçmeli "
                     "havuzlarındaki adlar); ad belirsizse kullanıcıya hangi dersi kastettiğini sor.")
-        return graduation.simulation_text(graduation.evaluate(transcript, plan, rules, confirmations=confirmations),
-                                          reports, plan, offered=schedule.offered_electives(schedule.load_schedule(),
-                                                                                            plan))
+        data = _schedule()
+        return graduation.simulation_text(graduation.evaluate(transcript, plan, rules, confirmations=confirmations,
+                                                              equivalences=equivalences),
+                                          reports, plan,
+                                          offered=schedule.offered_electives(data, plan) if data is not None else None)
 
     def get_offered_electives(yuva: str = "") -> str:
         """Bilgisayar Mühendisliği bu dönemki ders programından seçmeli yuvalarında bu dönem açılan dersleri (gün, saat,
@@ -571,7 +655,9 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
             yuva: Seçmeli yuvası (ör. "Seçmeli III", "Seçmeli VII", "Rek. Seçmeli I", "Alan Dışı"); bütün yuvalar
                 için boş.
         """
-        offered = schedule.offered_electives(schedule.load_schedule(), plan)
+        if plan_block:
+            return plan_block
+        offered = schedule.offered_electives(_schedule(), plan)
         if not yuva.strip():
             return schedule.offered_electives_text(offered)
         try:
@@ -597,7 +683,7 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
         codes = None
         if not sinif and not dersler:
             if status_first:  # agent_h10: tatil, hafta sonu, dönem dışı sınıf sorusundan önce
-                data = schedule.load_schedule()
+                data = _schedule()
                 result = schedule.lookup(data, day)
                 if result["durum"] in ("tatil", "hafta_sonu", "donem_disi"):
                     return schedule.schedule_text(result, data)
@@ -605,7 +691,7 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
                 return ("Transkript yüklü değil ve sınıf ya da ders verilmedi. Kullanıcıya kaçıncı sınıf olduğunu ya da "
                         "hangi dersleri aldığını sor.")
             codes = schedule.current_course_codes(transcript)
-        data = schedule.load_schedule()
+        data = _schedule()
         text = schedule.schedule_text(schedule.lookup(data, day, grade=sinif or None, courses=dersler, codes=codes),
                                       data)
         if codes is not None:
@@ -625,6 +711,8 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
             hedef_gno: Ulaşılmak ya da altına düşülmemek istenen ortalama (ör. 2.0, 3.0); yoksa 0.
             final_agirligi: Dönem sonu sınavının başarı notuna etkisi (yüzde); kullanıcı belirtmediyse 60.
         """
+        if plan_block:
+            return plan_block
         courses = [d.model_dump() if isinstance(d, BaseModel) else dict(d) for d in dersler]
         try:
             report = gpa.simulate(transcript, plan, courses, target_gpa=hedef_gno or None, final_weight=final_agirligi,
@@ -637,6 +725,8 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
         """Bölümün mezuniyet şartlarını transkript olmadan döndürür: öğretim planının toplam AKTS'si, zorunlu dersler,
         stajlar, seçmeli yuvaları ve AKTS'leri, Alan Dışı Seçmeli Ders ve kayıt yılı istisnası, GNO alt sınırı ve
         geçer notlar; her kural kaynağıyla (belge ve madde)."""
+        if plan_block:
+            return plan_block
         text = graduation.requirements_text(graduation.graduation_requirements(plan, rules))
         if transcript_detail and transcript is not None:
             text += ("\n\nBu oturumda transkript yüklü. Soran kendi durumunu soruyorsa (ör. bu şart bana uygulanıyor mu, "
@@ -654,8 +744,7 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
                 haftalık toplam ders saati").
             transkript_gerekli: Görev kullanıcının transkriptindeki verilere dayanıyorsa true.
         """
-        files = {"ogretim_plani.json": json.dumps(plan, ensure_ascii=False),
-                 "ders_programi.json": json.dumps(schedule.load_schedule(), ensure_ascii=False)}
+        files = _sandbox_files()
         if transkript_gerekli:
             if transcript is None:
                 return NO_TRANSCRIPT
@@ -684,6 +773,12 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
         """
         conn = announcements.connect(site_db)
         try:
+            if pack_mode:  # agent_h11: paketin duyuru birimi; seçilmeyen bölümlerin duyuruları süzülür
+                results = announcements.search(conn, konu, tarihten_beri or None, limit=None,
+                                               exclude_units=exclude_units)
+                return announcements.announcements_text(results, conn, tarihten_beri or None,
+                                                        not_found=announcements.unit_not_found(announcement_unit),
+                                                        exclude_units=exclude_units)
             results = announcements.search(conn, konu, tarihten_beri or None, limit=None)
             return announcements.announcements_text(
                 results, conn, tarihten_beri or None,
@@ -691,6 +786,7 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
         finally:
             conn.close()
 
+    faculty_announcements_doc = get_announcements.__doc__  # bölüm sayfası anılmayan açıklama (h3/h4)
     if site_sources_v2:  # StructuredTool açıklamayı docstring'den okur
         get_announcements.__doc__ = ANNOUNCEMENTS_DOC_V2
 
@@ -701,6 +797,9 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
             sorgu: Ad, soyad ya da görev (ör. "Ali Çalım", "bölüm başkanı", "araştırma görevlisi"); bütün liste için boş.
         """
         search = announcements.search_staff_by_unit if staff_by_unit else announcements.search_staff
+        if pack_mode:  # agent_h11: paketin personel listesi ve kaynağı
+            return announcements.staff_text(search(staff, sorgu), sorgu, department=f"{department_name} Bölümü",
+                                            source=staff.get("kaynak", config.STAFF_URL))
         return announcements.staff_text(search(announcements.load_staff(), sorgu), sorgu)
 
     def get_transcript_average(dersler: list[str] | None = None, yil_sayisi: int = 0,
@@ -732,7 +831,7 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
             sinif: Sınıf (1-4); yoksa 0.
             gun: Gün adı (ör. "pazartesi"); bütün hafta için boş.
         """
-        data = schedule.load_schedule()
+        data = _schedule()
         rows = schedule.find_lessons(data, courses=[ders] if ders else None, room=derslik or None,
                                      section=sube or None, grade=sinif or None, day=gun or None)
         return schedule.week_text(rows, data)
@@ -752,7 +851,7 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
             return ("Transkript yüklü değil ve ders verilmedi. Kullanıcıya bu dönem hangi dersleri aldığını sor ya da "
                     "transkriptini yüklemesini iste.")
         codes = schedule.current_course_codes(transcript) if transcript is not None else set()
-        data = schedule.load_schedule()
+        data = _schedule()
         result = schedule.plan_sections(data, codes, choices=choices, free_days=bos_gunler)
         text = schedule.plan_text(result, data)
         if result["programda_olmayan_kodlar"] and transcript is not None:
@@ -767,20 +866,40 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
              (get_transcript_average, search_course_schedule, plan_course_sections) if h6_tools else ()) + (
              (list_articles, get_article) if navigation is not None else ()) + (
              (request_new_tool,) if code_runner is not None else ())
+    if pack_mode:  # agent_h11: açıklamalar paketten; verisi olmayan tool'lar listede yok
+        get_announcements.__doc__ = (ANNOUNCEMENTS_DOC_V2.replace(f"{_BM_NAME} Bölümü", announcement_unit)
+                                     if announcement_unit else faculty_announcements_doc)
+        for f in (get_offered_electives, get_course_schedule, get_academic_staff, search_course_schedule):
+            f.__doc__ = f.__doc__.replace(_BM_NAME, department_name)
+        tools = tuple(f for f in tools if f.__name__ not in hidden)
     return [StructuredTool.from_function(f) for f in tools]
 
 
 class AdvisorAgent:
     """Stateless: geçmişi ve transkripti çağıran taraf tutar (chat.py'de değişkenler, ileride API'de istemci)."""
 
-    def __init__(self, retriever, llm, plan, prompt_version=AGENT_PROMPT_VERSION, code_runner=None, site_db=None):
+    def __init__(self, retriever, llm, plan, prompt_version=AGENT_PROMPT_VERSION, code_runner=None, site_db=None,
+                 pack=None):
+        """pack (agent_h11, packs.Pack): seçilen bölümün veri paketi; verilince `plan` yok sayılır, plan her çağrıda
+        transkriptin kayıt yılıyla `pack.plan_for` üzerinden seçilir. Eski sürümler pack almaz (bugünkü davranış)."""
+        if prompt_version in PACK_PROMPTS and pack is None:
+            raise ValueError(f"{prompt_version} bir bölüm paketi ister (pack=packs.load_department(...))")
+        if pack is not None and prompt_version not in PACK_PROMPTS:
+            raise ValueError(f"{prompt_version} bölüm paketiyle çalışmaz; paketli sürümler: {sorted(PACK_PROMPTS)}")
         self.retriever = retriever
         self.llm = llm
-        self.plan = plan
+        self.pack = pack
+        self.plan = plan if pack is None else None
         self.system = AGENT_PROMPTS[prompt_version]
         self.with_requirements = prompt_version in REQUIREMENTS_TOOL_PROMPTS
         self.with_grades = prompt_version in GRADES_TOOL_PROMPTS
-        self.rules = graduation.load_rules(regulation_only=prompt_version in REGULATION_RULES_PROMPTS)
+        regulation_only = prompt_version in REGULATION_RULES_PROMPTS
+        if pack is None:
+            self.rules = graduation.load_rules(regulation_only=regulation_only)
+        else:  # graduation.load_rules gibi: `katman` alanı LLM'e giden metne girmez
+            self.rules = pack.rules(regulation_only)
+            for r in self.rules["kurallar"]:
+                r.pop("katman", None)
         self.transcript_detail = prompt_version in TRANSCRIPT_DETAIL_PROMPTS
         self.handoff = prompt_version in HANDOFF_PROMPTS
         self.with_history = prompt_version in TRANSCRIPT_HISTORY_PROMPTS
@@ -801,7 +920,18 @@ class AdvisorAgent:
                            if prompt_version in NAVIGATION_PROMPTS else None)
         self.document_info = articles.load_document_info() if prompt_version in HIERARCHY_PROMPTS else None
         self.status_first = prompt_version in STATUS_FIRST_PROMPTS
-        self.documents = external_documents(plan, schedule.load_schedule())
+        self.hidden = frozenset()
+        if pack is None:
+            self.documents = external_documents(plan, schedule.load_schedule())
+        else:
+            caps = pack.capabilities
+            self.hidden = frozenset(name for name, need in TOOL_CAPABILITIES.items() if not need <= caps)
+            for name in sorted(self.hidden):
+                for text in _H11_TOOL_LINES.get(name, ()):
+                    self.system = self.system.replace(text, "")
+            # Aynı kökteki diğer bölümlerin duyuru birimleri: o birimlerin duyuruları bu bölümde süzülür.
+            units = {packs.load(pid, pack.root).announcement_unit for pid in packs.available(pack.root)}
+            self.exclude_units = tuple(sorted(u for u in units if u and u != pack.announcement_unit))
         # (belge, madde) -> maddenin ilk chunk'ı: kural atıflarını kaynağa çevirmek için.
         self._articles = {}
         for c in getattr(retriever, "chunks", None) or []:
@@ -809,16 +939,76 @@ class AdvisorAgent:
                 self._articles.setdefault((c.metadata["source"], c.metadata["madde"]), c)
 
     @classmethod
-    def from_config(cls, cfg, prompt_version=AGENT_PROMPT_VERSION):
-        """Production RagBot'un retrieval hattı ve modeliyle (aynı config) kurulur."""
+    def from_config(cls, cfg, prompt_version=AGENT_PROMPT_VERSION, pack=None):
+        """Production RagBot'un retrieval hattı ve modeliyle (aynı config) kurulur. pack: agent_h11'in bölüm paketi."""
         store, chunks, _ = ingest.load_index(cfg)
         # timeout: tool sonucu içeren isteklerde API bazen dakikalarca cevap vermiyor (2026-10-21); süresiz beklemek
         # yerine hata verilir, chat.py bunu yakalayıp sohbete devam eder.
         llm = None if prompt_version in SINGLE_MODEL_PROMPTS else ChatGoogleGenerativeAI(
             model=AGENT_LLM_MODEL, temperature=cfg.llm_temperature, max_retries=2, timeout=REQUEST_TIMEOUT_S)
         from tools import codeact  # anthropic paketi yalnız anlık tool'u kullanan sürümde gerekir
-        return cls(Retriever(cfg, store, chunks), llm, graduation.load_plan(), prompt_version=prompt_version,
-                   code_runner=codeact.CodeRunner() if prompt_version in CODE_TOOL_PROMPTS else None)
+        return cls(Retriever(cfg, store, chunks), llm, graduation.load_plan() if pack is None else None,
+                   prompt_version=prompt_version,
+                   code_runner=codeact.CodeRunner() if prompt_version in CODE_TOOL_PROMPTS else None, pack=pack)
+
+    def _session(self, transcript):
+        """Bu çağrının verisi: plan, plan_block (plana dayalı tool'ların hesap yerine metni), ders programı, corpus dışı
+        belgeler ve "Oturum durumu" metni. Paketsiz sürümlerde bugünkü sabit plan; ders programı tool'larda okunur."""
+        loaded = TRANSCRIPT_LOADED if transcript else TRANSCRIPT_MISSING
+        if self.pack is None:
+            return {"plan": self.plan, "plan_block": None, "schedule": None, "documents": self.documents,
+                    "state": loaded}
+        pack, plan, block = self.pack, None, None
+        schedule_data = pack.schedule()
+        if "plan" in pack.capabilities:
+            if transcript and transcript.get("bolum") not in pack.transcript_department_names:
+                block = TRANSCRIPT_OTHER_DEPARTMENT.format(transkript_bolumu=transcript.get("bolum") or "bilinmeyen bir bölüm",
+                                                           bolum_adi=pack.name)
+            else:
+                try:
+                    plan = pack.plan_for(transcript.get("kayit_yili") if transcript else None)
+                except packs.NoCatalogError:
+                    block = TRANSCRIPT_NO_CATALOG
+        return {"plan": plan, "plan_block": block, "schedule": schedule_data,
+                "documents": external_documents(plan, schedule_data),
+                "state": loaded if "plan" in pack.capabilities else TRANSCRIPT_NO_PLAN}
+
+    def _build_tools(self, transcript, confirmations, today, generated, found, session=None):
+        """Bu çağrıya bağlı tool'lar (make_tools); agent_h11'de paketin verisiyle."""
+        session = session or self._session(transcript)
+        pack_args = {} if self.pack is None else dict(
+            department_name=self.pack.name, schedule_data=session["schedule"], staff=self.pack.staff(),
+            equivalences=self.pack.equivalences(), plan_block=session["plan_block"], hidden=self.hidden,
+            announcement_unit=self.pack.announcement_unit, exclude_units=self.exclude_units)
+        return make_tools(self.retriever, session["plan"], transcript, confirmations, today,
+                          with_requirements=self.with_requirements, transcript_detail=self.transcript_detail,
+                          with_grades=self.with_grades, rules=self.rules, with_history=self.with_history,
+                          with_grade_table=self.with_grade_table,
+                          code_runner=self.code_runner, generated=generated, found=found, site_db=self.site_db,
+                          staff_by_unit=self.staff_by_unit, site_sources_v2=self.site_sources_v2,
+                          h6_tools=self.h6_tools, navigation=self.navigation, document_info=self.document_info,
+                          status_first=self.status_first, **pack_args)
+
+    def _system_text(self, today, session):
+        supplement = self.pack.prompt_supplement() if self.pack is not None else ""
+        return self.system.format(no_answer=config.NO_ANSWER, today=today.strftime("%d.%m.%Y"),
+                                  transcript_state=session["state"],
+                                  bolum_adi=self.pack.name if self.pack is not None else _BM_NAME,
+                                  bolum_eki=f"\n\n{supplement}" if supplement else "")
+
+    def system_text(self, today, transcript):
+        """`ask`'in LLM'e gönderdiği system prompt (karşılaştırma testleri için)."""
+        return self._system_text(today, self._session(transcript))
+
+    def tool_specs(self, transcript, today):
+        """`ask`'in LLM'e verdiği tool'lar: [{"name", "description", "schema"}] (karşılaştırma testleri için). Tek model
+        sürümlerinde request_new_tool modele gitmez (bkz. _hand_off)."""
+        tools = self._build_tools(transcript, {}, today, [], [])
+        return [{"name": t.name, "description": t.description, "schema": t.args_schema.model_json_schema()}
+                for t in self._llm_tools(tools)]
+
+    def _llm_tools(self, tools):
+        return [t for t in tools if t.name != "request_new_tool"] if self.single_model else tools
 
     def ask(self, question, history=None, transcript=None, on_tool_call=None, confirmations=None, today=None):
         """Cevap üretir. `on_tool_call(name, args)` verilirse her tool çağrısında çağrılır (terminalde göstermek için).
@@ -831,21 +1021,15 @@ class AdvisorAgent:
         generated = []  # request_new_tool'un ürettiği kodlar (log için)
         found = []      # cevabın dayandığı chunk'lar: search_regulations sonuçları ve tool çıktılarındaki kural atıfları
         documents = {}  # corpus dışı kaynak belgeler (öğretim planı, ders programı)
-        tools = make_tools(self.retriever, self.plan, transcript, {} if confirmations is None else confirmations, today,
-                           with_requirements=self.with_requirements, transcript_detail=self.transcript_detail,
-                           with_grades=self.with_grades, rules=self.rules, with_history=self.with_history,
-                           with_grade_table=self.with_grade_table,
-                           code_runner=self.code_runner, generated=generated, found=found, site_db=self.site_db,
-                           staff_by_unit=self.staff_by_unit, site_sources_v2=self.site_sources_v2,
-                           h6_tools=self.h6_tools, navigation=self.navigation, document_info=self.document_info,
-                           status_first=self.status_first)
+        session = self._session(transcript)
+        tools = self._build_tools(transcript, {} if confirmations is None else confirmations, today, generated, found,
+                                  session)
         by_name = {t.name: t for t in tools}
-        system = self.system.format(no_answer=config.NO_ANSWER, today=today.strftime("%d.%m.%Y"),
-                                    transcript_state=TRANSCRIPT_LOADED if transcript else TRANSCRIPT_MISSING)
+        system = self._system_text(today, session)
         messages = [SystemMessage(system), *_to_messages(history), HumanMessage(question)]
         if self.single_model:
             return self._ask_single(question, system, messages, tools, transcript, generated, found, documents,
-                                    on_tool_call)
+                                    on_tool_call, session)
         llm = self.llm.bind_tools(tools)
 
         calls, usage = [], []
@@ -872,24 +1056,25 @@ class AdvisorAgent:
                     result = tool.invoke(call["args"]) if tool else f"Bilinmeyen tool: {call['name']}"
                 except Exception as e:  # hatalı argüman vb.: LLM düzeltebilsin diye hata metni geri verilir
                     result = f"Tool hatası: {type(e).__name__}: {e}"
-                self._collect_cited(result, found, documents)
+                self._collect_cited(result, found, documents, session["documents"])
                 messages.append(ToolMessage(content=result, tool_call_id=call["id"], name=call["name"]))
             if handoff:
                 answer = self._hand_off(handoff, system, messages, tools, transcript, calls, generated, found,
-                                        documents, on_tool_call)
+                                        documents, on_tool_call, session)
                 return {"answer": answer, "tool_calls": calls, "turns": turn, "usage": token_usage(usage),
                         "generated_code": generated, "sources": _unique_chunks(found),
                         "documents": list(documents.values())}
         return {"answer": TURN_LIMIT_ANSWER, "tool_calls": calls, "turns": MAX_TURNS, "usage": token_usage(usage),
                 "generated_code": generated, "sources": _unique_chunks(found), "documents": list(documents.values())}
 
-    def _ask_single(self, question, system, messages, tools, transcript, generated, found, documents, on_tool_call):
+    def _ask_single(self, question, system, messages, tools, transcript, generated, found, documents, on_tool_call,
+                    session=None):
         """Tek model (agent_h1): döngünün tamamı ilk turdan Haiku'da (devirle aynı yol: agent'ın tool'ları ve
         code_execution). Haiku kod çalıştırdıysa tool çağrılarına "code_execution" eklenir ve kayıt anlık tool sayılır;
         çalıştırmadıysa kayıt düşer (anlık tool metrikleri Gemini'li sürümlerle aynı anlamda kalsın)."""
         calls = []
         answer = self._hand_off({"args": {"gorev": question}}, system, messages, tools, transcript, calls, generated,
-                                found, documents, on_tool_call)
+                                found, documents, on_tool_call, session)
         record = generated[-1]
         if any(step["tip"] == "kod" for step in record["adimlar"]):
             calls.append({"name": "code_execution", "args": {}})
@@ -902,12 +1087,19 @@ class AdvisorAgent:
             out["review"] = record["denetim"]
         return out
 
-    def _hand_off(self, call, system, messages, tools, transcript, calls, generated, found, documents, on_tool_call):
+    def _hand_off(self, call, system, messages, tools, transcript, calls, generated, found, documents, on_tool_call,
+                  session=None):
         """Devir (agent_v9): döngü aynı mesaj listesiyle Haiku'yla devam eder; Haiku agent'ın tool'larını (devir tool'u
         hariç) ve code_execution'ı kullanır, son cevabı yazar. Sandbox'a öğretim planı, ders programı ve oturumda yüklüyse
         transkript (kişisel bilgisiz) gider. Log kaydı request_new_tool'unkiyle aynı alanlarda (metrikler aynı)."""
-        files = {"ogretim_plani.json": json.dumps(self.plan, ensure_ascii=False),
-                 "ders_programi.json": json.dumps(schedule.load_schedule(), ensure_ascii=False)}
+        session = session or self._session(transcript)
+        if self.pack is None:
+            files = {"ogretim_plani.json": json.dumps(self.plan, ensure_ascii=False),
+                     "ders_programi.json": json.dumps(schedule.load_schedule(), ensure_ascii=False)}
+        else:  # agent_h11: paketin planı ve ders programı, pakette olanlar
+            files = {name: json.dumps(value, ensure_ascii=False)
+                     for name, value in (("ogretim_plani.json", session["plan"]),
+                                         ("ders_programi.json", session["schedule"])) if value is not None}
         if transcript is not None:
             files["transkript.json"] = json.dumps(transcript, ensure_ascii=False)
         record = {"gorev": call["args"].get("gorev", ""), "transkript": transcript is not None, "devir": True}
@@ -923,7 +1115,7 @@ class AdvisorAgent:
                 result = tool.invoke(args) if tool else f"Bilinmeyen tool: {name}"
             except Exception as e:
                 result = f"Tool hatası: {type(e).__name__}: {e}"
-            self._collect_cited(result, found, documents)
+            self._collect_cited(result, found, documents, session["documents"])
             return result
         try:
             out = self.code_runner.handoff(system + self.handoff_note, messages,
@@ -939,15 +1131,17 @@ class AdvisorAgent:
             record["denetim"] = out["review"]
         return out["answer"]
 
-    def _collect_cited(self, text, found, documents):
-        """Tool çıktısındaki kural atıflarını (maddenin ilk chunk'ı) ve corpus dışı belge referanslarını toplar."""
+    def _collect_cited(self, text, found, documents, known=None):
+        """Tool çıktısındaki kural atıflarını (maddenin ilk chunk'ı) ve corpus dışı belge referanslarını toplar.
+        known: bu çağrının corpus dışı belgeleri ({dosya: başlık}; agent_h11'de planla değişir), yoksa self.documents."""
+        known = self.documents if known is None else known
         for name, madde in _RULE_CITATION.findall(text):
             chunk = self._articles.get((RULE_DOCUMENTS[name], int(madde)))
             if chunk is not None:
                 found.append(chunk)
         for filename in _PDF_REFERENCE.findall(text):
-            if filename in self.documents:
-                documents[filename] = {"source": filename, "title": self.documents[filename]}
+            if filename in known:
+                documents[filename] = {"source": filename, "title": known[filename]}
 
 
 def _unique_chunks(docs):
