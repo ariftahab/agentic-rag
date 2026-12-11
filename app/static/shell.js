@@ -48,8 +48,10 @@ const Shell = {
   PACK_KEY: "paket",
   pack: null,        // seçili bölüm kimliği ya da null (henüz seçilmedi)
   packsReady: false, // GET /packs geldi ve kayıtlı bölüm doğrulandı; o zamana dek soru gönderilmez
+  packsError: false, // GET /packs alınamadı: arayüz hata metni ve "Tekrar dene" düğmesi gösterir (loadPacks yeniden dener)
   packs: null,       // GET /packs sonucu [{id, ad, fakulte, capabilities}] ya da null (yüklenmedi / alınamadı)
-  packListeners: [], // fn(neden): neden "load" (liste geldi) ya da "change" (kullanıcı bölümü değiştirdi)
+  packListeners: [], // fn(neden, önceki): neden "load" (liste geldi), "loading" / "error" (liste isteniyor / alınamadı) ya da
+                     // "change" (kullanıcı bölümü değiştirdi; önceki: bir önceki bölüm kimliği ya da null)
 
   onPack(fn) { this.packListeners.push(fn); },
 
@@ -63,15 +65,16 @@ const Shell = {
 
   setPack(id, reason = "change") {
     if (id === this.pack) return;
+    const previous = this.pack;
     this.pack = id || null;
     if (id) storageSet(this.PACK_KEY, id);
     const sel = document.getElementById("pack-select");
     if (sel) sel.value = this.pack || "";
-    this.notifyPack(reason);
+    this.notifyPack(reason, previous);
   },
 
-  notifyPack(reason) {
-    for (const fn of this.packListeners) fn(reason);
+  notifyPack(reason, previous = null) {
+    for (const fn of this.packListeners) fn(reason, previous);
     this.paintToolCount();
   },
 
@@ -92,12 +95,16 @@ const Shell = {
   },
 
   async loadPacks() {
+    this.packsError = false;
+    this.notifyPack("loading");
     try {
       this.packs = await api("/packs");
     } catch {
       this.packs = null;
+      this.packsError = true;
       const sel = document.getElementById("pack-select");
       if (sel) sel.innerHTML = `<option value="">Bölümler yüklenemedi</option>`;
+      this.notifyPack("error");
       return;
     }
     // Kayıtlı bölüm artık listede yoksa seçim geçersizdir.

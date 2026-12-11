@@ -5,6 +5,7 @@ const state = {
   history: [],                     // API'ye giden sade geçmiş: [{role, content}], kaynak listesi yok
   sessionId: crypto.randomUUID(),  // log'da bu sohbetin sorularını gruplar
   busy: false,
+  sendSeq: 0,                      // her gönderide artar; bölüm değişince de artar, eski isteğin busy'yi geri açmasını önler
   chat: null,                      // açık sohbet (Shell.chats içindeki nesne); ilk soruyla oluşur
   // Transkript ve eşdeğerlik teyitleri yalnız bu değişkende durur (localStorage/sessionStorage yok): sayfa
   // yenilenince ya da kapanınca kaybolur. Sunucu da saklamaz; her /agent/ask isteğine eklenir.
@@ -195,29 +196,50 @@ let pendingOpen = null; // /packs gelmeden istenen sohbet (ör. /?sohbet=<id>): 
 
 function chatPack(chat) { return chat.pack || DEFAULT_PACK; }
 
-const QUESTION_PLACEHOLDER = "Mevzuat, mezuniyet durumu veya ders programı hakkında sorun…";
+// Yazı kutusu ipucu bölümün yeteneklerine göre: mezuniyet durumu plana, ders programı ders programına bağlıdır.
+// hasCap: (yetenek) => bool. Mevzuat her bölümde vardır.
+function questionPlaceholder(hasCap) {
+  const topics = ["Mevzuat"];
+  if (hasCap("plan")) topics.push("mezuniyet durumu");
+  if (hasCap("schedule")) topics.push("ders programı");
+  const list = topics.length > 1 ? `${topics.slice(0, -1).join(", ")} veya ${topics[topics.length - 1]}` : topics[0];
+  return `${list} hakkında sorun…`;
+}
+
+// Bölüm değişince sohbet alanında gösterilen not. Transkript yüklüyse kaldırıldığı söylenir; bölüm ilk kez seçiliyorsa
+// (önceki yok) ve transkript de yoksa not gösterilmez.
+function packChangeNote(info, hadTranscript, hadPrevious) {
+  if (!info) return "";
+  if (hadTranscript) return `Bölüm: ${info.ad}. Yeni sohbet başladı; yüklü transkript kaldırıldı.`;
+  return hadPrevious ? `Bölüm: ${info.ad}. Yeni sohbet başladı.` : "";
+}
 const NO_PLAN_TITLE = "Bu bölümün öğretim planı henüz sistemde yok";
 
 // Seçili bölüme göre arayüz: "Hangi bölümdesiniz?" kartı (seçim yoksa), yazı kutusu ve gönder düğmesi, transkript düğmesi
 // (plan yoksa kapalı), örnek soru çipleri (ders programı / plan yoksa gizli).
 function paintPackUi() {
   const none = !Shell.pack;
-  $("pack-card").hidden = !none;
-  if (none) {
+  const failed = Shell.packsError; // /packs alınamadı: kayıtlı bölüm olsa da kart hata ve "Tekrar dene" ile görünür
+  $("pack-card").hidden = !none && !failed;
+  if (none || failed) {
     const groups = new Map();
     for (const p of Shell.packs || []) {
       const key = p.fakulte || "Diğer";
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(p);
     }
-    $("pack-opts").innerHTML = Shell.packs
+    $("pack-opts").innerHTML = Shell.packsError
+      ? `<p class="pack-error">Bölüm listesi yüklenemedi. Sunucuya ulaşılamıyor olabilir.</p>` +
+        `<button class="chip" type="button" data-retry="packs">Tekrar dene</button>`
+      : Shell.packs
       ? [...groups].map(([fak, list]) => `<h3>${escapeHtml(fak)}</h3><div class="pack-opts">` +
           list.map((p) => `<button class="chip" type="button" data-pack="${escapeHtml(p.id)}">${escapeHtml(p.ad)}</button>`).join("") + `</div>`).join("")
       : `<p>Bölüm listesi yükleniyor…</p>`;
   }
-  $("q").disabled = none;
-  $("q").placeholder = none ? "Önce bölümünüzü seçin" : QUESTION_PLACEHOLDER;
-  $("chips").hidden = none;
+  $("q").disabled = none || failed;
+  $("q").placeholder = failed ? "Bölüm listesi yüklenemedi" : none ? "Önce bölümünüzü seçin"
+    : questionPlaceholder((c) => Shell.hasCap(c));
+  $("chips").hidden = none || failed;
   $("chips").innerHTML = EXAMPLES.filter((e) => (e.gerek || []).every((c) => Shell.hasCap(c)))
     .map((e) => `<button class="chip" type="button">${escapeHtml(e.t)}</button>`).join("");
   const plan = Shell.hasCap("plan");
@@ -228,15 +250,18 @@ function paintPackUi() {
 
 // Bölüm değişince önceki bölümün geçmişi, transkripti ve teyitleri bu bölüme taşınmaz; yeni sohbet başlar.
 // "load" yalnız arayüzü tazeler (sayfa açılışında kayıtlı bölümün yeteneklerini yansıtır).
-function onPackChange(reason) {
+function onPackChange(reason, previous = null) {
   if (reason === "change") {
+    const hadTranscript = state.transcript !== null;
     state.history = [];
     state.transcript = null;
     state.confirmations = {};
+    // Süren istek eski bölümün sohbetine aittir (cevabı yalnız oraya yazılır); yeni bölümde gönderi kilitli kalmasın.
+    state.sendSeq++;
+    state.busy = false;
     newChat();
     showTranscript();
-    const info = Shell.packInfo();
-    if (info) trNote(`Bölüm: ${info.ad}. Yeni sohbet başladı; önceki bölümün transkripti kaldırıldı.`);
+    trNote(packChangeNote(Shell.packInfo(), hadTranscript, previous !== null));
   }
   paintPackUi();
   if (reason === "load" && pendingOpen) { const id = pendingOpen; pendingOpen = null; openChat(id); }
@@ -315,6 +340,7 @@ async function send(text) {
     note = "Önceki sohbet başka bir bölümdeydi; soru yeni bir sohbet olarak gönderildi.";
   }
   state.busy = true;
+  const seq = ++state.sendSeq;
   $("q").value = "";
   autoGrow();
   updateSend();
@@ -369,7 +395,7 @@ async function send(text) {
     Shell.saveChats();
     if (state.chat === chat) { typing.remove(); appendError(e.message); }
   } finally {
-    state.busy = false;
+    if (seq === state.sendSeq) state.busy = false; // bölüm değiştiyse busy zaten sıfırlandı (yeni istek olabilir)
     updateSend();
     if (state.chat === chat) {
       if (Shell.view === "sohbet") { scrollToBottom(); $("q").focus(); } else state.unread = true; // arka planda geldi
@@ -403,7 +429,11 @@ function openChat(id) {
   if (!chat) return;
   // Sohbet başka bir bölümde yapıldıysa o bölüme geçilir (seçici de güncellenir); yeni sorular o bölüme gider.
   if (!Shell.packsReady) { pendingOpen = id; return; }
-  if (chatPack(chat) !== Shell.pack && Shell.packInfo(chatPack(chat))) Shell.setPack(chatPack(chat));
+  let droppedTranscript = false;
+  if (chatPack(chat) !== Shell.pack && Shell.packInfo(chatPack(chat))) {
+    droppedTranscript = state.transcript !== null; // bölüm değişimi transkripti kaldırır (onPackChange)
+    Shell.setPack(chatPack(chat));
+  }
   state.chat = chat;
   Shell.currentId = id;
   chat.sid ||= crypto.randomUUID();
@@ -421,7 +451,7 @@ function openChat(id) {
     else if (m.r === "b") appendBot(m);
     else if (m.r === "e") appendError(m.t);
   }
-  trNote("");
+  trNote(droppedTranscript ? "Bölüm değişti, transkript kaldırıldı." : "");
   setEmpty(false);
   setTitle(chat.title);
   showTotalCost();
@@ -472,6 +502,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("pack-opts").addEventListener("click", (e) => {
     const b = e.target.closest("[data-pack]");
     if (b) Shell.setPack(b.dataset.pack);
+    if (e.target.closest("[data-retry]")) Shell.loadPacks();
   });
   Shell.onPack(onPackChange);
   paintPackUi();

@@ -136,3 +136,16 @@ def test_shell_has_department_selector_and_chat_has_pack_card(client):
     packs = client.get("/packs")
     assert packs.status_code == 200
     assert all({"id", "ad", "fakulte", "capabilities"} <= set(p) for p in packs.json())
+
+
+def test_pack_load_failure_has_error_text_and_retry():
+    shell = (STATIC / "shell.js").read_text(encoding="utf-8")
+    chat = (STATIC / "chat.js").read_text(encoding="utf-8")
+    assert "packsError" in shell and 'notifyPack("error")' in shell
+    assert "Bölüm listesi yüklenemedi" in chat and 'data-retry="packs"' in chat and "Tekrar dene" in chat
+    assert "Shell.loadPacks()" in chat
+
+
+def test_opening_chat_of_other_department_tells_transcript_was_dropped():
+    chat = (STATIC / "chat.js").read_text(encoding="utf-8")
+    assert "Bölüm değişti, transkript kaldırıldı." in chat
