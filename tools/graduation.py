@@ -12,6 +12,7 @@ import re
 import sys
 
 import config
+import packs
 
 # Yönetmelik ve yönerge kuralları (geçer notlar, 240 AKTS, GNO, Alan Dışı Seçmeli Ders...);
 # her kural kaynağını (belge + madde/fıkra) veri olarak taşır.
@@ -133,7 +134,7 @@ def _match_unplanned(courses, plan, passed, ongoing, confirmations, equivalences
 def evaluate(transcript, plan, rules=None, confirmations=None, equivalences=None):
     """Transkripti plan ve kurallarla karşılaştırır; iki senaryo: şu an ve bu dönemin dersleri geçilirse.
 
-    `rules` verilmezse yönetmelik kuralları `RULES_PATH`'ten okunur. `confirmations` kullanıcının teyit ettiği
+    `rules` verilmezse yönetmelik kuralları varsayılan paketin kural zincirinden okunur (`load_rules`). `confirmations` kullanıcının teyit ettiği
     eşlemelerdir: {plan dışı ders kodu: plan ders kodu ya da eşdeğeri yoksa None}. Eşlenen plan dışı ders,
     bütün hesaplarda plan dersinin koduyla sayılır. `equivalences` verilmezse EQUIVALENCES_PATH'ten okunur."""
     rules = rules or load_rules()
@@ -460,18 +461,16 @@ def load_plan(path=config.PLAN_PATH):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def load_rules(path=RULES_PATH, regulation_only=False):
-    """regulation_only=True: kuralların mevzuattan alıntısı ('alinti') kullanılır, mevzuatta olmayan eklemeler
-    ('plan_toplami_bagla') çıkarılır (agent_v11 ve sonrası). Varsayılan eski davranış (eski deneyler için)."""
-    rules = _load_rules(path)
-    if not regulation_only:  # eski kurallar: mevzuat dışı eklemeler kuralların içinde, ayrı kayıtlar yok
-        rules["kurallar"] = [r for r in rules["kurallar"] if not r.get("yalniz_mevzuat_modu")]
+def load_rules(path=None, regulation_only=False):
+    """path verilmezse varsayılan paketin birleşmiş kuralları (`katman` alanı çıkarılmış: LLM'e giden metin
+    değişmez); path verilirse o tek dosya okunur (eski davranış). regulation_only dönüşümü için bkz.
+    `packs.apply_regulation_only`."""
+    if path is None:
+        rules = packs.load(config.VARSAYILAN_PAKET).rules(regulation_only)
+        for r in rules["kurallar"]:
+            r.pop("katman", None)
         return rules
-    for r in rules["kurallar"]:
-        if "alinti" in r:
-            r["aciklama"] = r["alinti"]
-        r.pop("plan_toplami_bagla", None)
-    return rules
+    return packs.apply_regulation_only(_load_rules(path), regulation_only)
 
 
 def _load_rules(path):

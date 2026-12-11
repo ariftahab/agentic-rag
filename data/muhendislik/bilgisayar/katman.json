@@ -22,5 +22,6 @@
     "dosya": "ders_programi/bilgisayar_2026-2027_guz.json",
     "donem": "2026-2027 Güz"
   },
-  "personel": "personel.json"
+  "personel": "personel.json",
+  "kurallar": "kurallar.json"
 }

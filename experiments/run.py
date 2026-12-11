@@ -21,6 +21,7 @@ import time
 from datetime import date, datetime
 
 import config
+import packs
 from experiments import evaluation as ev
 from experiments import report
 
@@ -501,7 +502,8 @@ def run_agent(exp_id, exp, cfg, diff, dataset, dataset_hash, wait):
                   "duyuru_deposu": {"dosya": f"eval/{site}.json",
                                     "hash": ev.file_hash(config.ROOT / "eval" / f"{site}.json")} if site else None,
                   "personel_hash": ev.file_hash(config.STAFF_PATH),
-                  "plan_hash": ev.file_hash(config.PLAN_PATH), "kurallar_hash": ev.file_hash(graduation.RULES_PATH)},
+                  "plan_hash": ev.file_hash(config.PLAN_PATH), "kurallar_hash": ev.file_hash(graduation.RULES_PATH),
+                  "kurallar_zinciri_hash": packs.load(config.VARSAYILAN_PAKET).rules_hash()},
         "retrieval": None,
         "llm": {"tamamlandi": complete, "metrics": agent_metrics(rows), "per_question": rows,
                 "alt_kirilimlar": agent_subset_metrics(rows, items)},

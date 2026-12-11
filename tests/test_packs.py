@@ -92,3 +92,55 @@ def test_unknown_pack_fails(tmp_path):
     _agac(tmp_path)
     with pytest.raises(packs.PackError):
         packs.load("muhendislik/yok", root=tmp_path)
+
+
+# --- kural birleştirme ---
+
+def _kurallu_agac(tmp_path, genel_kurallar, bolum_kurallar):
+    _yaz(tmp_path / "genel" / "katman.json", {"ad": "Üni", "tur": "universite", "kurallar": "k.json"})
+    _yaz(tmp_path / "genel" / "k.json", {"aciklama": "genel açıklama", "kurallar": genel_kurallar})
+    _yaz(tmp_path / "fak" / "katman.json", {"ad": "Fak", "tur": "fakulte"})
+    _yaz(tmp_path / "fak" / "bol" / "katman.json", {"ad": "Bol", "tur": "bolum", "kurallar": "k.json"})
+    _yaz(tmp_path / "fak" / "bol" / "k.json", {"aciklama": "bölüm açıklama", "kurallar": bolum_kurallar})
+    return packs.load("fak/bol", root=tmp_path)
+
+
+def test_lower_layer_overrides_whole_rule(tmp_path):
+    p = _kurallu_agac(tmp_path, [{"id": "x", "deger": 1, "not": "a"}], [{"id": "x", "deger": 2}])
+    rules = p.rules()
+    assert rules["aciklama"] == "genel açıklama"
+    assert rules["kurallar"] == [{"id": "x", "deger": 2, "katman": "fak/bol"}]
+
+
+def test_new_rule_goes_before_named_rule(tmp_path):
+    p = _kurallu_agac(tmp_path, [{"id": "a"}, {"id": "b"}], [{"id": "c", "once": "b"}])
+    kurallar = p.rules()["kurallar"]
+    assert [r["id"] for r in kurallar] == ["a", "c", "b"]
+    assert all("once" not in r for r in kurallar)
+
+
+def test_new_rule_without_once_goes_last(tmp_path):
+    p = _kurallu_agac(tmp_path, [{"id": "a"}, {"id": "b"}], [{"id": "c"}])
+    assert [r["id"] for r in p.rules()["kurallar"]] == ["a", "b", "c"]
+
+
+def test_unknown_once_target_is_an_error(tmp_path):
+    p = _kurallu_agac(tmp_path, [{"id": "a"}], [{"id": "c", "once": "yok"}])
+    with pytest.raises(packs.PackError, match="yok"):
+        p.rules()
+
+
+def test_rules_hash_changes_with_rules(tmp_path):
+    a = _kurallu_agac(tmp_path / "a", [{"id": "a"}], [])
+    b = _kurallu_agac(tmp_path / "b", [{"id": "a"}], [{"id": "c"}])
+    assert len(a.rules_hash()) == 16 and a.rules_hash() != b.rules_hash()
+
+
+def test_secmeli_yuva_lives_in_department_layer():
+    rules = packs.load("muhendislik/bilgisayar").rules(regulation_only=True)["kurallar"]
+    assert next(r for r in rules if r["id"] == "secmeli_yuva")["katman"] == "muhendislik/bilgisayar"
+
+
+def test_graduation_load_rules_has_no_katman_field():
+    for flag in (False, True):
+        assert all("katman" not in r for r in graduation.load_rules(regulation_only=flag)["kurallar"])

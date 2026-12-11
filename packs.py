@@ -3,8 +3,11 @@
 Paket kimliği bölüm klasörünün yoludur ("muhendislik/bilgisayar"). Zincir klasör ağacından kurulur: önce kökteki
 `genel` katmanı, sonra paket yolunun üst klasörlerinden başlayarak `katman.json` taşıyan her klasör (üstten alta).
 Yollar manifestin klasörüne göre çözülür. Okumalar her çağrıda tazedir (önbellek yok).
-Kurallar (`kurallar` alanı) bu modülde yüklenmez; birleştirme sonraki adımdır.
+Kurallar (`kurallar` alanı) zincir boyunca birleştirilir: aynı `id` yerinde değişir, yeni `id` sona (ya da `once` ile
+bir kuralın önüne) eklenir. `tools.graduation` bu modülü içe aktarır; tersi yapılmaz.
 """
+import copy
+import hashlib
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -68,6 +71,22 @@ def _overlap(a, b):
     return (alo is None or bhi is None or alo <= bhi) and (blo is None or ahi is None or blo <= ahi)
 
 
+def apply_regulation_only(rules, regulation_only):
+    """Kural sözlüğüne regulation_only dönüşümü (rules yerinde değişir, döner).
+
+    regulation_only=True: kuralların mevzuattan alıntısı ('alinti') kullanılır, mevzuatta olmayan eklemeler
+    ('plan_toplami_bagla') çıkarılır (agent_v11 ve sonrası). False: mevzuat dışı kurallar ('yalniz_mevzuat_modu')
+    çıkarılır (eski deneyler için varsayılan davranış)."""
+    if not regulation_only:
+        rules["kurallar"] = [r for r in rules["kurallar"] if not r.get("yalniz_mevzuat_modu")]
+        return rules
+    for r in rules["kurallar"]:
+        if "alinti" in r:
+            r["aciklama"] = r["alinti"]
+        r.pop("plan_toplami_bagla", None)
+    return rules
+
+
 def _load_layer(layer_dir, layer_id):
     manifest = _read_json(layer_dir / MANIFEST, layer_id)
     for key in ("ad", "tur"):
@@ -111,7 +130,7 @@ class Pack:
     def _files(layer):
         m = layer.manifest
         files = [p["dosya"] for p in m.get("planlar") or []]
-        for key in ("esdegerlikler", "personel"):
+        for key in ("esdegerlikler", "personel", "kurallar"):
             if m.get(key):
                 files.append(m[key])
         if m.get("ders_programi"):
@@ -162,6 +181,40 @@ class Pack:
         if layer is None:
             return []
         return _read_json(layer.dir / layer.manifest["esdegerlikler"], layer.id)["esdegerlikler"]
+
+    def _merged_rules(self):
+        """Zincirdeki kural dosyalarının ham birleşimi (her kurala `katman` eklenir, `once` işlenir)."""
+        aciklama, kurallar = None, []
+        for layer in self.chain:
+            rel = layer.manifest.get("kurallar")
+            if not rel:
+                continue
+            data = _read_json(layer.dir / rel, layer.id)
+            if aciklama is None:
+                aciklama = data.get("aciklama")
+            for rule in data["kurallar"]:
+                rule = copy.deepcopy(rule)
+                once = rule.pop("once", None)
+                rule["katman"] = layer.id
+                ids = [r["id"] for r in kurallar]
+                if rule["id"] in ids:
+                    kurallar[ids.index(rule["id"])] = rule
+                elif once is None:
+                    kurallar.append(rule)
+                elif once in ids:
+                    kurallar.insert(ids.index(once), rule)
+                else:
+                    raise PackError(f"{layer.id}: '{rule['id']}' kuralının 'once' hedefi '{once}' zincirde yok")
+        return {"aciklama": aciklama, "kurallar": kurallar}
+
+    def rules(self, regulation_only=False):
+        """Birleşmiş mezuniyet kuralları (`graduation.load_rules` ile aynı biçim; her kuralda `katman` alanı)."""
+        return apply_regulation_only(self._merged_rules(), regulation_only)
+
+    def rules_hash(self):
+        """Birleşmiş ham kuralların kısa hash'i (deney sonuçlarında kural zincirinin parmak izi)."""
+        raw = json.dumps(self._merged_rules(), sort_keys=True, ensure_ascii=False)
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
     def documents(self):
         """Zincirin bütün belge adları (üstten alta, tekrarsız)."""
