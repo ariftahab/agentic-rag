@@ -39,5 +39,7 @@ def test_evaluate_private():
         pytest.skip("tests/private altında gerçek transkript PDF'i yok")
     for yol in dosyalar:
         ad = yol.stem.removeprefix("evaluate_")
+        if ad not in transkriptler:
+            continue  # snapshot var, kaynak transkript PDF'i yok: atla
         yeni = snap.evaluate_ciktilari({ad: transkriptler[ad]})[yol.stem]
         _esit(yeni, yol)

@@ -129,7 +129,7 @@ olmak için kaç kredi lazım" gibi tool calling). Belge ne kadar az o kadar iyi
 - `tools/transcript.py` — UBYS tarihsel transkript parser'ı (kişisel bilgisiz dict; `TranscriptFormatError`).
 - `tools/graduation.py` — mezuniyet değerlendirmesi (LLM'siz): `evaluate(transcript, plan)` iki senaryo (şu an / bu dönem
   geçilirse), eksik zorunlular, seçmeli yuvaları, kaynaklı kurallar; `graduation_requirements()`. Veri `data/muhendislik/bilgisayar/mufredat/`
-  (2024-2025 öğretim planı) ve `data/genel/kurallar/` (yönetmelik kuralları). `data/` katmanları: `data/README.md`. Komut: `python -m tools.graduation <pdf>`.
+  (2024-2025 öğretim planı) ve `data/genel/kurallar/` (yönetmelik kuralları); bölüm kuralları (`data/muhendislik/bilgisayar/kurallar.json`) `packs` ile birleştirilir. `data/` katmanları: `data/README.md`. Komut: `python -m tools.graduation <pdf>`.
 - `packs.py` — veri paketi yükleyici: `packs.load("muhendislik/bilgisayar")` katmanları (`genel` → fakülte → bölüm, her klasörde
   `katman.json`) zincire dizer; `plan_for(kayit_yili)`, `schedule()`, `staff()`, `equivalences()`, `documents()`, `rules()` (zincir
   boyunca birleşir), `rules_hash()`. Hata: `PackError`, `NoCatalogError`. `tools.graduation` bunu içe aktarır. Ayrıntı: `data/README.md`.

@@ -35,16 +35,21 @@ Alanlar (`ad` ve `tur` zorunlu, gerisi isteğe bağlı; yollar manifestin klasö
 - `ad`, `tur` (`universite` | `fakulte` | `bolum`), `belgeler` (belge dosya adları; `data/` altında bulunmalı).
 - `planlar`: `[{"dosya": ..., "kayit_yili": {"ilk": 2021, "son": 2023}}]`; `ilk`/`son` boş olabilir, `{}` bütün yılları kapsar.
 - `esdegerlikler`, `personel`, `kurallar` (dosya yolu), `ders_programi` (`{"dosya": ..., "donem": ...}`),
-  `transkript_bolum_adlari` (bölüm).
+  `transkript_bolum_adlari` (bölüm; kod henüz okumaz, pack-aware agent'ta (`agent_h11`) okunacak).
 
 **Zincir kuralı:** `genel` katmanı geleneksel olarak en başa eklenir; diğer katmanlar paket yolunun üst klasörlerinden
-gelir (`muhendislik` → `muhendislik/bilgisayar`), üstten alta. `plan`, `ders_programi`, `personel` ve `esdegerlikler`
+gelir (`muhendislik` → `muhendislik/bilgisayar`), üstten alta. `planlar`, `ders_programi`, `personel` ve `esdegerlikler`
 zincirde **alttan yukarı bakılıp dolu olan ilk katmandan** alınır; `belgeler` bütün katmanlardan birleşir.
 
 **Kural birleştirme:** `kurallar` dosyaları zincir boyunca üstten alta okunur. Aynı `id`'li kural **bütünüyle** değişir
-(alan alan birleşme yok); yeni `id` sona eklenir. Bir kural `"once": "<kural id>"` taşırsa o kuralın önüne eklenir
-(hedef zincirde yoksa `PackError`). Her kurala geldiği katman `katman` alanıyla yazılır; `rules_hash()` birleşik kuralların
-parmak izidir ve deney sonucuna `kurallar_zinciri_hash` olarak girer.
+(alan alan birleşme yok) ve yerinde kalır; yeni `id` sona eklenir. `"once": "<kural id>"` yalnız **yeni** `id`'ler için
+geçerlidir: kural o kuralın önüne eklenir (hedef zincirde yoksa `PackError`). `id` üst katmanda zaten varsa kural yerinde
+değiştirilir ve `once` yok sayılır. Her kurala geldiği katman `katman` alanıyla yazılır; `rules_hash()` birleşik kuralların
+fingerprint'idir ve deney sonucuna `kurallar_zinciri_hash` olarak girer. Deneyleri karşılaştırırken bunu kullan:
+`kurallar_hash` yalnız üniversite dosyasının hash'idir ve `secmeli_yuva` bölüm katmanına taşınınca değişti.
+
+**Doğrulama:** `packs.load` bütün paketi (belge adları dahil) doğrular; bozuk bir manifest ya da yinelenen belge adı
+mezuniyet tool'larını da durdurur (fail-fast, bilerek böyle).
 
 **Katalog seçimi:** `pack.plan_for(kayit_yili)` kayıt yılı aralığı uyan planı seçer; aralıklar bir katmanda çakışamaz.
 `kayit_yili` verilmezse yalnız bütün yılları kapsayan (`{}`) plan eşleşir; uyan plan yoksa `NoCatalogError`.
