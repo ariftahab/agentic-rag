@@ -105,7 +105,8 @@ bge-m3, hybrid (vector 30 + BM25 30, RRF) + bge-reranker fp16 (30 aday → 5 chu
 tek fakülte olduğu için çıkarıldı.
 **Soru setleri ve son durum (2026-10-29):** `eval/sorular_v1-v6` geliştirme sırasında yazıldı; `val_v1` (110 soru) yalnız
 ölçüm içindir, üzerinde ayar yapılmaz; `dev_v1` (53 soru) yöntem denemeleri içindir. Değerlendirme: anlamca cevap +
-gerekli tool. Çalışma branch'i `exp/haiku-agent` (agent_h6; agent_h7 = reflection loop denemesi). **Oturuma başlarken
+gerekli tool. Haiku agent çizgisi `main` (2026-12-11; eski Gemini main'i silindi). Modülerleştirme (TÜBİTAK 2209-A
+önerisi) `main`'den açılan konu branch'leriyle yürür; bu iş için branch açılır. **Oturuma başlarken
 `TODO.md`'nin en üstündeki "Kaldığımız yer" bölümünü oku.**
 **Agentic yol (2026-10-21, terminalde, production değil):** spec GitHub #1, ticket'lar #2-#12. Kullanıcılar danışman ve
 öğrenci; şimdilik yalnız Bilgisayar Mühendisliği. **Karar LLM'de, hesap kodda:** LLM tool seçer ve sonucu cümleye döker;
@@ -127,8 +128,8 @@ olmak için kaç kredi lazım" gibi tool calling). Belge ne kadar az o kadar iyi
   retrieval → Gemini.
 - `tools/transcript.py` — UBYS tarihsel transkript parser'ı (kişisel bilgisiz dict; `TranscriptFormatError`).
 - `tools/graduation.py` — mezuniyet değerlendirmesi (LLM'siz): `evaluate(transcript, plan)` iki senaryo (şu an / bu dönem
-  geçilirse), eksik zorunlular, seçmeli yuvaları, kaynaklı kurallar; `graduation_requirements()`. Veri `data/plan/`
-  (2024-2025 öğretim planı, yönetmelik kuralları). Komut: `python -m tools.graduation <pdf>`.
+  geçilirse), eksik zorunlular, seçmeli yuvaları, kaynaklı kurallar; `graduation_requirements()`. Veri `data/muhendislik/bilgisayar/mufredat/`
+  (2024-2025 öğretim planı) ve `data/genel/kurallar/` (yönetmelik kuralları). `data/` katmanları: `data/README.md`. Komut: `python -m tools.graduation <pdf>`.
 - `agent.py` — elle yazılmış agent döngüsü (`bind_tools`, LangGraph yok), tool'lar `search_regulations`,
   `analyze_transcript`, `confirm_equivalence`, `simulate_courses` (what-if), `get_course_schedule`,
   `get_offered_electives`; prompt `agent_v4` (EXP-003; v1-v3 korunur).
