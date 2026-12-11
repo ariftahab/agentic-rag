@@ -34,6 +34,14 @@
     {
       "yerel": "mufredat/eem mühendislik tamamlama müfredatı (taranmış).pdf",
       "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-elektrik-elektronik-muhendisligi-muhendislik-tamamlama-ders-mufredati.pdf"
+    },
+    {
+      "yerel": "mufredat/eem lisans müfredatı.md",
+      "kaynak": "taranmış PDF'ten elle yazıya döküldü (2026-12-11)"
+    },
+    {
+      "yerel": "mufredat/eem mühendislik tamamlama müfredatı.md",
+      "kaynak": "taranmış PDF'ten elle yazıya döküldü (2026-12-11)"
     }
   ],
   "personel": "personel.json",
@@ -41,7 +49,7 @@
     "https://muhendislik.ibu.edu.tr/elektrik-elektronik-muhendisligi-bolumu/tum-duyurular/"
   ],
   "notlar": [
-    "Müfredat PDF'leri taranmış (metin yok, OCR gerekir).",
+    "Müfredat PDF'leri taranmış; metinleri elle yazıya döküldü (aynı klasörde .md). Lisans planı 2013 tarihli; Seçmeli VII-VIII için alan seçimi kuralı var (bir ya da iki alanın bütün dersleri).",
     "Sitedeki en güncel ders programı 2025-2026 güz (dosya adı \"bahar\" yazsa da içerik güz).",
     "Mevzuatlar sayfası boş."
   ]

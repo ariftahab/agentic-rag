@@ -34,10 +34,6 @@
     {
       "yerel": "mevzuat/inşaat müh bitirme çalışması usul ve esasları.pdf",
       "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-baibu-insaat-bitirme-calismasi-usul-esaslari.pdf"
-    },
-    {
-      "yerel": "mevzuat/inşaat müh staj yönetmeliği (taranmış).pdf",
-      "kaynak": "https://muhendislik.ibu.edu.tr/wp-content/uploads/2026/10/mf-fix-yonetmelik-yeni-19.08-ikincikez.pdf"
     }
   ],
   "personel": "personel.json",
@@ -47,7 +43,7 @@
   ],
   "notlar": [
     "Ders programı sayfalarında dosya yok.",
-    "Staj yönetmeliği PDF'i taranmış (metin yok, OCR gerekir).",
-    "Sınav uygulama usul ve esasları fakülte geneli olduğu için muhendislik/mevzuat altında."
+    "Sınav uygulama usul ve esasları fakülte geneli olduğu için muhendislik/mevzuat altında.",
+    "Staj Yönetmeliği sayfasındaki taranmış PDF (mf-fix-yonetmelik-yeni-19.08-ikincikez.pdf) Mühendislik Fakültesi Staj Yönergesi'nin (2026) kopyası çıktı; alınmadı, fakültedeki belge geçerli."
   ]
 }
