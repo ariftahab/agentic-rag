@@ -310,14 +310,16 @@ _H11_TOOL_LINES = {
     "get_course_schedule": (_h11_line("- Bir dersin hangi gün"),),
     "search_course_schedule": (_h11_line("- Bir dersin hangi gün"),),
     "plan_course_sections": (_h11_line("- Şube seçimi"),),
+    "get_transcript_average": (_h11_line("- Transkriptin bir kısmının ortalaması"),),
 }
 # agent_h11'de tool'un açılması için paketin taşıması gereken veri (packs.Pack.capabilities; spec §4). Listede olmayan
-# tool'lar (mevzuat, madde gezinme, duyurular, transkript ortalaması, kod) her pakette açık.
+# tool'lar (mevzuat, madde gezinme, duyurular, kod) her pakette açık.
 TOOL_CAPABILITIES = {"analyze_transcript": {"plan"}, "confirm_equivalence": {"plan"}, "simulate_courses": {"plan"},
                      "get_graduation_requirements": {"plan"}, "simulate_grades": {"plan"},
                      "get_offered_electives": {"plan", "schedule"}, "get_course_schedule": {"schedule"},
                      "search_course_schedule": {"schedule"}, "plan_course_sections": {"schedule"},
-                     "get_academic_staff": {"staff"}}
+                     "get_academic_staff": {"staff"},
+                     "get_transcript_average": {"plan"}}
 
 AGENT_PROMPTS = {"agent_v1": _AGENT_V1_SYSTEM, "agent_v2": _AGENT_V2_SYSTEM, "agent_v3": _AGENT_V3_SYSTEM,
                  "agent_v4": _AGENT_V4_SYSTEM, "agent_v5": _AGENT_V5_SYSTEM,
@@ -799,7 +801,7 @@ def make_tools(retriever, plan, transcript, confirmations, today, with_requireme
         search = announcements.search_staff_by_unit if staff_by_unit else announcements.search_staff
         if pack_mode:  # agent_h11: paketin personel listesi ve kaynağı
             return announcements.staff_text(search(staff, sorgu), sorgu, department=f"{department_name} Bölümü",
-                                            source=staff.get("kaynak", config.STAFF_URL))
+                                            source=staff.get("kaynak"))  # kaynak yoksa başka bölümün URL'si yazılmaz
         return announcements.staff_text(search(announcements.load_staff(), sorgu), sorgu)
 
     def get_transcript_average(dersler: list[str] | None = None, yil_sayisi: int = 0,

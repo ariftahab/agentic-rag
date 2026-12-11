@@ -8,6 +8,7 @@ from datetime import date
 
 import pytest
 
+import config
 import packs
 from agent import (AdvisorAgent, TRANSCRIPT_NO_CATALOG, TRANSCRIPT_NO_PLAN, TRANSCRIPT_OTHER_DEPARTMENT)
 from experiments import evaluation as ev
@@ -75,6 +76,24 @@ def test_h11_department_without_plan():
     result = _tool(agent, "get_academic_staff").invoke({"sorgu": first})
     assert first in result and "Kimya Mühendisliği" in result
     assert "Bilgisayar" not in result
+    # transkript ortalaması da plana bağlı: tool ve kural satırı birlikte çıkar (bölüm için transkript yüklenemez)
+    assert "get_transcript_average" not in specs
+    assert "Transkriptin bir kısmının ortalaması" not in text
+    assert "get_transcript_average" in {s["name"] for s in _h11("muhendislik/bilgisayar").tool_specs(None, TODAY)}
+
+
+def test_h11_staff_source_never_falls_back_to_other_department_url(tmp_path):
+    import shutil
+    root = tmp_path / "data"
+    shutil.copytree(config.DATA_DIR, root)
+    staff_path = root / "muhendislik" / "kimya" / "personel.json"
+    staff = json.loads(staff_path.read_text(encoding="utf-8"))
+    staff.pop("kaynak")
+    staff_path.write_text(json.dumps(staff, ensure_ascii=False), encoding="utf-8")
+    agent = _h11("muhendislik/kimya", root=root)
+    result = _tool(agent, "get_academic_staff").invoke({"sorgu": staff["personel"][0]["ad"]})
+    assert "Kimya Mühendisliği" in result
+    assert "bilgisayar" not in result.lower() and "http" not in result
 
 
 def test_h11_rejects_transcript_of_other_department():

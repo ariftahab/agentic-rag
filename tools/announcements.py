@@ -207,8 +207,9 @@ def staff_text(people, sorgu="", department="Bilgisayar Mühendisliği Bölümü
     """department ve source (agent_h11): seçilen bölümün adı ve personel listesinin kaynağı (paketin personel dosyası)."""
     if not people:
         return (f'"{sorgu}" ile eşleşen öğretim elemanı bulunamadı. Liste yalnız {department} '
-                f"akademik personelini içerir ({source}).")
-    lines = [f"Kaynak: {source} ({department} akademik personeli)"]
+                f"akademik personelini içerir{f' ({source})' if source else ''}.")
+    lines = [f"Kaynak: {source} ({department} akademik personeli)" if source
+             else f"{department} akademik personeli"]
     for p in people:
         contact = [f"e-posta: {p['eposta'] or 'kayıtlı değil'}"]
         if p["dahili"]:

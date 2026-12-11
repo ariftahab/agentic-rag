@@ -37,7 +37,7 @@ const TOOL_CARDS = [
   { names: ["simulate_grades"], gerek: ["plan"], grup: "Transkript ve hesaplar", ad: "Not senaryosu", rozet: "code",
     aciklama: "Vize ve final puanlarından harf notunu, hedef not ortalaması için gereken en düşük notu hesaplar.",
     ornek: "Ortalamam 2,50 olsun diye finalden kaç almalıyım?" },
-  { names: ["get_transcript_average"], grup: "Transkript ve hesaplar", ad: "Transkript ortalaması", rozet: "code", transkript: true,
+  { names: ["get_transcript_average"], gerek: ["plan"], grup: "Transkript ve hesaplar", ad: "Transkript ortalaması", rozet: "code", transkript: true,
     aciklama: "Transkriptin bir kısmının (belirli dersler, ilk yıllar, Erasmus hariç) not ortalamasını yönetmelikteki tabloyla hesaplar.",
     ornek: "Birinci sınıfın sonundaki ortalamam neydi?" },
 
