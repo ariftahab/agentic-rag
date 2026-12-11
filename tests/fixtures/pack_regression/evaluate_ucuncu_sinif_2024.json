@@ -1,0 +1,658 @@
+{
+ "gecilen_akts": 117,
+ "devam_edenler_gecilirse_akts": 152,
+ "eksik_zorunlu": [
+  {
+   "kod": "1906002092015",
+   "ad": "Diferansiyel Denklemler",
+   "yariyil": 3,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Differential Equations",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "devam_ediyor"
+  },
+  {
+   "kod": "1906003012015",
+   "ad": "Mikroişlemciler",
+   "yariyil": 5,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Microprocessors",
+   "ad_en_kaynak": "çeviri",
+   "durum": "devam_ediyor"
+  },
+  {
+   "kod": "1906003032015",
+   "ad": "Algoritma Analizi",
+   "yariyil": 5,
+   "kredi": 4,
+   "akts": 6,
+   "ad_en": "Algorithm Analysis",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "devam_ediyor"
+  },
+  {
+   "kod": "1906003052015",
+   "ad": "İşletim Sistemleri I",
+   "yariyil": 5,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Operating Systems I",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "devam_ediyor"
+  },
+  {
+   "kod": "1906003072015",
+   "ad": "Bilgisayar Mimarisi I",
+   "yariyil": 5,
+   "kredi": 3,
+   "akts": 5,
+   "ad_en": "Computer Architecture I",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "devam_ediyor"
+  },
+  {
+   "kod": "1906003092015",
+   "ad": "Staj I",
+   "yariyil": 5,
+   "kredi": 0,
+   "akts": 5,
+   "ad_en": "Internship I",
+   "ad_en_kaynak": "çeviri",
+   "durum": "devam_ediyor"
+  },
+  {
+   "kod": "1906003022015",
+   "ad": "Veritabanı Yönetim Sistemleri",
+   "yariyil": 6,
+   "kredi": 4,
+   "akts": 6,
+   "ad_en": "Database Management Systems",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003042015",
+   "ad": "Sistem Programlama",
+   "yariyil": 6,
+   "kredi": 4,
+   "akts": 6,
+   "ad_en": "System Programming",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003062015",
+   "ad": "Gömülü Sistemler",
+   "yariyil": 6,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Embedded Systems",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003082015",
+   "ad": "Yazılım Mühendisliği",
+   "yariyil": 6,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Software Engineering",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003102015",
+   "ad": "Sinyaller ve Sistemler",
+   "yariyil": 6,
+   "kredi": 3,
+   "akts": 4,
+   "ad_en": "Signals and Systems",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906004012015",
+   "ad": "Bitirme Projesi I",
+   "yariyil": 7,
+   "kredi": 3,
+   "akts": 5,
+   "ad_en": "Engineering Project I",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906004032015",
+   "ad": "Staj II",
+   "yariyil": 7,
+   "kredi": 0,
+   "akts": 5,
+   "ad_en": "Internship II",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906004022015",
+   "ad": "Veri İletişimi ve Bilgisayar Ağları",
+   "yariyil": 8,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Data Communication and Computer Networks",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906004042015",
+   "ad": "Bitirme Projesi II",
+   "yariyil": 8,
+   "kredi": 3,
+   "akts": 5,
+   "ad_en": "Engineering Project II",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  }
+ ],
+ "siniflandirma": [
+  {
+   "kod": "1906001012015",
+   "ad": "Bilgisayar Mühendisliğine Giriş",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001032015",
+   "ad": "Fizik I",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001052015",
+   "ad": "Kimya",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001072015",
+   "ad": "Matematik I",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001092015",
+   "ad": "Atatürk İlkeleri ve Inkilap Tarihi I",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001112015",
+   "ad": "Türk Dili I",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001132015",
+   "ad": "Yabancı Dil I",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001172019",
+   "ad": "Kariyer Planlama",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "REKL001",
+   "ad": "Girişimcilik",
+   "sinif": "secmeli",
+   "yuvalar": [
+    "Rek. Seçmeli I",
+    "Rek. Seçmeli II"
+   ]
+  },
+  {
+   "kod": "1906001022015",
+   "ad": "C Programlama",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001042015",
+   "ad": "Fizik II",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001062015",
+   "ad": "Lineer Cebir",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001082015",
+   "ad": "Matematik II",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001102015",
+   "ad": "Atatürk İlkeleri ve Inkilap Tarihi II",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001122015",
+   "ad": "Türk Dili II",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001142015",
+   "ad": "Yabancı Dil II",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "BESY0002",
+   "ad": "Spor Bilgisi ve Kültürü",
+   "sinif": "secmeli",
+   "yuvalar": [
+    "Rek. Seçmeli I",
+    "Rek. Seçmeli II"
+   ]
+  },
+  {
+   "kod": "1906002012015",
+   "ad": "Nesne Tabanlı Programlama",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906002032015",
+   "ad": "Ayrık Matematik",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906002052015",
+   "ad": "Veri Yapıları",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906002072015",
+   "ad": "Mesleki İngilizce",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906002092015",
+   "ad": "Diferansiyel Denklemler",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906002112015",
+   "ad": "Elektrik Devreleri",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906002192023",
+   "ad": "Web Programlama",
+   "sinif": "secmeli",
+   "yuvalar": [
+    "Seçmeli III"
+   ]
+  },
+  {
+   "kod": "1906002022015",
+   "ad": "Simulasyon Sistemleri",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906002042015",
+   "ad": "Otomata Teorisi",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906002062015",
+   "ad": "Olasılık ve İstatistik",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906002082015",
+   "ad": "Sayısal Elektronik",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906002102015",
+   "ad": "Proje Planlama ve Yönetimi",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906002212023",
+   "ad": "Python Programlamaya Giriş",
+   "sinif": "secmeli",
+   "yuvalar": [
+    "Seçmeli IV"
+   ]
+  },
+  {
+   "kod": "1906003012015",
+   "ad": "Mikroişlemciler",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906003032015",
+   "ad": "Algoritma Analizi",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906003052015",
+   "ad": "İşletim Sistemleri I",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906003072015",
+   "ad": "Bilgisayar Mimarisi I",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906003092015",
+   "ad": "Staj I",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906003212026",
+   "ad": "Makine Öğrenmesine Giriş",
+   "sinif": "secmeli",
+   "yuvalar": [
+    "Seçmeli V"
+   ]
+  }
+ ],
+ "eslesmeler": [],
+ "eslesmeyen": [],
+ "secmeli": {
+  "gereken_akts": 64,
+  "gecilen_akts": 16,
+  "acik_akts": 48,
+  "devam_edenler_gecilirse_akts": 20,
+  "devam_edenler_gecilirse_acik_akts": 44,
+  "fazla_akts": 0,
+  "yuvalar": [
+   {
+    "ad": "Rek. Seçmeli I",
+    "yariyil": 1,
+    "akts": 4,
+    "tur": "rektorluk",
+    "zorunlu": true,
+    "dersler": [
+     "Girişimcilik"
+    ],
+    "doldu": true,
+    "devam_edenler_gecilirse_dersler": [
+     "Girişimcilik"
+    ],
+    "devam_edenler_gecilirse_doldu": true
+   },
+   {
+    "ad": "Rek. Seçmeli II",
+    "yariyil": 2,
+    "akts": 4,
+    "tur": "rektorluk",
+    "zorunlu": true,
+    "dersler": [
+     "Spor Bilgisi ve Kültürü"
+    ],
+    "doldu": true,
+    "devam_edenler_gecilirse_dersler": [
+     "Spor Bilgisi ve Kültürü"
+    ],
+    "devam_edenler_gecilirse_doldu": true
+   },
+   {
+    "ad": "Seçmeli III",
+    "yariyil": 3,
+    "akts": 4,
+    "tur": "bolum",
+    "zorunlu": true,
+    "dersler": [
+     "Web Programlama"
+    ],
+    "doldu": true,
+    "devam_edenler_gecilirse_dersler": [
+     "Web Programlama"
+    ],
+    "devam_edenler_gecilirse_doldu": true
+   },
+   {
+    "ad": "Seçmeli IV",
+    "yariyil": 4,
+    "akts": 4,
+    "tur": "bolum",
+    "zorunlu": true,
+    "dersler": [
+     "Python Programlamaya Giriş"
+    ],
+    "doldu": true,
+    "devam_edenler_gecilirse_dersler": [
+     "Python Programlamaya Giriş"
+    ],
+    "devam_edenler_gecilirse_doldu": true
+   },
+   {
+    "ad": "Seçmeli V",
+    "yariyil": 5,
+    "akts": 4,
+    "tur": "bolum",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [
+     "Makine Öğrenmesine Giriş"
+    ],
+    "devam_edenler_gecilirse_doldu": true
+   },
+   {
+    "ad": "Seçmeli VI",
+    "yariyil": 6,
+    "akts": 4,
+    "tur": "bolum",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [],
+    "devam_edenler_gecilirse_doldu": false
+   },
+   {
+    "ad": "Alan Dışı Seçmeli Ders",
+    "yariyil": 6,
+    "akts": 2,
+    "tur": "alan_disi",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [],
+    "devam_edenler_gecilirse_doldu": false
+   },
+   {
+    "ad": "Seçmeli VII",
+    "yariyil": 7,
+    "akts": 20,
+    "tur": "bolum",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [],
+    "devam_edenler_gecilirse_doldu": false
+   },
+   {
+    "ad": "Seçmeli VIII",
+    "yariyil": 8,
+    "akts": 20,
+    "tur": "bolum",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [],
+    "devam_edenler_gecilirse_doldu": false
+   }
+  ]
+ },
+ "bu_donem": [
+  {
+   "ad": "Diferansiyel Denklemler",
+   "kod": "1906002092015",
+   "akts": 5
+  },
+  {
+   "ad": "Mikroişlemciler",
+   "kod": "1906003012015",
+   "akts": 5
+  },
+  {
+   "ad": "Algoritma Analizi",
+   "kod": "1906003032015",
+   "akts": 6
+  },
+  {
+   "ad": "İşletim Sistemleri I",
+   "kod": "1906003052015",
+   "akts": 5
+  },
+  {
+   "ad": "Bilgisayar Mimarisi I",
+   "kod": "1906003072015",
+   "akts": 5
+  },
+  {
+   "ad": "Staj I",
+   "kod": "1906003092015",
+   "akts": 5
+  },
+  {
+   "ad": "Makine Öğrenmesine Giriş",
+   "kod": "1906003212026",
+   "akts": 4
+  }
+ ],
+ "gno": 3.08,
+ "kayit_yili": 2024,
+ "kurallar": [
+  {
+   "id": "toplam_akts",
+   "aciklama": "Lisans programlarında mezuniyet için en az 240 AKTS tamamlanır; öğretim planının toplamı daha büyükse bağlayıcı olan plandır.",
+   "kaynak": [
+    {
+     "belge": "BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği",
+     "madde": "Madde 22, fıkra 1"
+    },
+    {
+     "belge": "BAİBÜ Bilgisayar Mühendisliği Programının Öğretim Planı, 2024-2025 (data/öğretim planı.pdf)",
+     "madde": "yarıyıl toplamları"
+    }
+   ],
+   "gereken": 244,
+   "mevcut": 117,
+   "devam_edenler_gecilirse": 152,
+   "karsilandi": false,
+   "devam_edenler_gecilirse_karsilandi": false
+  },
+  {
+   "id": "zorunlu_dersler",
+   "aciklama": "Öğrenci kayıtlı olduğu bölümün öğretim planındaki bütün zorunlu dersleri (stajlar dahil) başarır.",
+   "kaynak": [
+    {
+     "belge": "BAİBÜ Bilgisayar Mühendisliği Programının Öğretim Planı, 2024-2025 (data/öğretim planı.pdf)",
+     "madde": "yarıyıl tablolarındaki zorunlu dersler"
+    },
+    {
+     "belge": "BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği",
+     "madde": "Madde 20, fıkra 2"
+    },
+    {
+     "belge": "BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği",
+     "madde": "Madde 35, fıkra 1, bent a"
+    }
+   ],
+   "gereken": 40,
+   "mevcut": 25,
+   "devam_edenler_gecilirse": 31,
+   "karsilandi": false,
+   "devam_edenler_gecilirse_karsilandi": false
+  },
+  {
+   "id": "secmeli_akts",
+   "aciklama": "Öğretim planının seçmeli dersler için öngördüğü AKTS, zorunlu derslerden ayrı olarak tamamlanır; her seçmeli yuvası kendi havuzundaki derslerle, yuvanın AKTS'si kadar dolar (bir yuvadaki fazla AKTS başka yuvaya sayılmaz).",
+   "kaynak": [
+    {
+     "belge": "BAİBÜ Bilgisayar Mühendisliği Programının Öğretim Planı, 2024-2025 (data/öğretim planı.pdf)",
+     "madde": "seçmeli ders yuvaları ve havuzları"
+    },
+    {
+     "belge": "BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği",
+     "madde": "Madde 35, fıkra 1, bent a"
+    },
+    {
+     "belge": "BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği",
+     "madde": "Madde 35, fıkra 2"
+    }
+   ],
+   "gereken": 64,
+   "mevcut": 16,
+   "devam_edenler_gecilirse": 20,
+   "karsilandi": false,
+   "devam_edenler_gecilirse_karsilandi": false
+  },
+  {
+   "id": "alan_disi_secmeli",
+   "aciklama": "Öğrenci eğitim süresi boyunca öğretim planındaki Alan Dışı Seçmeli Ders yuvasından en az bir ders alır.",
+   "kaynak": [
+    {
+     "belge": "BAİBÜ Alan Dışı Seçmeli Ders Yönergesi",
+     "madde": "Madde 7, fıkra 3"
+    },
+    {
+     "belge": "BAİBÜ Bilgisayar Mühendisliği Programının Öğretim Planı, 2024-2025 (data/öğretim planı.pdf)",
+     "madde": "Alan Dışı Seçmeli Ders yuvası"
+    }
+   ],
+   "gereken": 1,
+   "mevcut": 0,
+   "devam_edenler_gecilirse": 0,
+   "karsilandi": false,
+   "devam_edenler_gecilirse_karsilandi": false,
+   "zorunlu": true
+  },
+  {
+   "id": "gno_alt_siniri",
+   "aciklama": "Mezuniyet için genel ağırlıklı not ortalaması (GNO) en az 2,00 olur.",
+   "kaynak": [
+    {
+     "belge": "BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği",
+     "madde": "Madde 35, fıkra 1, bent b"
+    }
+   ],
+   "gereken": 2.0,
+   "mevcut": 3.08,
+   "devam_edenler_gecilirse": 3.08,
+   "karsilandi": true,
+   "devam_edenler_gecilirse_karsilandi": true
+  }
+ ],
+ "tum_sartlar_karsilandi": false,
+ "devam_edenler_gecilirse_tum_sartlar_karsilandi": false
+}

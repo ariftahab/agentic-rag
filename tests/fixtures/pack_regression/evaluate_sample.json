@@ -1,0 +1,698 @@
+{
+ "gecilen_akts": 10,
+ "devam_edenler_gecilirse_akts": 19,
+ "eksik_zorunlu": [
+  {
+   "kod": "1906001012015",
+   "ad": "Bilgisayar Mühendisliğine Giriş",
+   "yariyil": 1,
+   "kredi": 2,
+   "akts": 2,
+   "ad_en": "Introduction to Computer Engineering",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906001032015",
+   "ad": "Fizik I",
+   "yariyil": 1,
+   "kredi": 4,
+   "akts": 6,
+   "ad_en": "Physics I",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "basarisiz"
+  },
+  {
+   "kod": "1906001052015",
+   "ad": "Kimya",
+   "yariyil": 1,
+   "kredi": 4,
+   "akts": 6,
+   "ad_en": "Chemistry",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906001092015",
+   "ad": "Atatürk İlkeleri ve Inkilap Tarihi I",
+   "yariyil": 1,
+   "kredi": 2,
+   "akts": 2,
+   "ad_en": "Principles of Atatürk and History of Turkish Revolution I",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906001112015",
+   "ad": "Türk Dili I",
+   "yariyil": 1,
+   "kredi": 2,
+   "akts": 2,
+   "ad_en": "Turkish Language I",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906001132015",
+   "ad": "Yabancı Dil I",
+   "yariyil": 1,
+   "kredi": 2,
+   "akts": 2,
+   "ad_en": "Foreign Language I",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906001172019",
+   "ad": "Kariyer Planlama",
+   "yariyil": 1,
+   "kredi": 1,
+   "akts": 2,
+   "ad_en": "Career planning",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906001022015",
+   "ad": "C Programlama",
+   "yariyil": 2,
+   "kredi": 3,
+   "akts": 4,
+   "ad_en": "C Programming",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906001042015",
+   "ad": "Fizik II",
+   "yariyil": 2,
+   "kredi": 4,
+   "akts": 6,
+   "ad_en": "Physics II",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906001062015",
+   "ad": "Lineer Cebir",
+   "yariyil": 2,
+   "kredi": 3,
+   "akts": 4,
+   "ad_en": "Linear Algebra",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906001082015",
+   "ad": "Matematik II",
+   "yariyil": 2,
+   "kredi": 4,
+   "akts": 6,
+   "ad_en": "Mathematics II",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906001102015",
+   "ad": "Atatürk İlkeleri ve Inkilap Tarihi II",
+   "yariyil": 2,
+   "kredi": 2,
+   "akts": 2,
+   "ad_en": "Principles of Atatürk and History of Turkish Revolution II",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906001122015",
+   "ad": "Türk Dili II",
+   "yariyil": 2,
+   "kredi": 2,
+   "akts": 2,
+   "ad_en": "Turkish Language II",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906001142015",
+   "ad": "Yabancı Dil II",
+   "yariyil": 2,
+   "kredi": 2,
+   "akts": 2,
+   "ad_en": "Foreign Language II",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906002012015",
+   "ad": "Nesne Tabanlı Programlama",
+   "yariyil": 3,
+   "kredi": 4,
+   "akts": 6,
+   "ad_en": "Object Oriented Programming",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906002032015",
+   "ad": "Ayrık Matematik",
+   "yariyil": 3,
+   "kredi": 3,
+   "akts": 3,
+   "ad_en": "Discrete Mathematics",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906002072015",
+   "ad": "Mesleki İngilizce",
+   "yariyil": 3,
+   "kredi": 3,
+   "akts": 3,
+   "ad_en": "Professional English",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906002092015",
+   "ad": "Diferansiyel Denklemler",
+   "yariyil": 3,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Differential Equations",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906002112015",
+   "ad": "Elektrik Devreleri",
+   "yariyil": 3,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Electric circuits",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906002022015",
+   "ad": "Simulasyon Sistemleri",
+   "yariyil": 4,
+   "kredi": 4,
+   "akts": 7,
+   "ad_en": "Simulation Systems",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906002042015",
+   "ad": "Otomata Teorisi",
+   "yariyil": 4,
+   "kredi": 3,
+   "akts": 7,
+   "ad_en": "Automata Theory",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906002062015",
+   "ad": "Olasılık ve İstatistik",
+   "yariyil": 4,
+   "kredi": 3,
+   "akts": 4,
+   "ad_en": "Probability and Statistics",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906002082015",
+   "ad": "Sayısal Elektronik",
+   "yariyil": 4,
+   "kredi": 4,
+   "akts": 4,
+   "ad_en": "Digital Electronics",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906002102015",
+   "ad": "Proje Planlama ve Yönetimi",
+   "yariyil": 4,
+   "kredi": 3,
+   "akts": 4,
+   "ad_en": "Projects Planning and Management",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003012015",
+   "ad": "Mikroişlemciler",
+   "yariyil": 5,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Microprocessors",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003032015",
+   "ad": "Algoritma Analizi",
+   "yariyil": 5,
+   "kredi": 4,
+   "akts": 6,
+   "ad_en": "Algorithm Analysis",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003052015",
+   "ad": "İşletim Sistemleri I",
+   "yariyil": 5,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Operating Systems I",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003072015",
+   "ad": "Bilgisayar Mimarisi I",
+   "yariyil": 5,
+   "kredi": 3,
+   "akts": 5,
+   "ad_en": "Computer Architecture I",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003092015",
+   "ad": "Staj I",
+   "yariyil": 5,
+   "kredi": 0,
+   "akts": 5,
+   "ad_en": "Internship I",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003022015",
+   "ad": "Veritabanı Yönetim Sistemleri",
+   "yariyil": 6,
+   "kredi": 4,
+   "akts": 6,
+   "ad_en": "Database Management Systems",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003042015",
+   "ad": "Sistem Programlama",
+   "yariyil": 6,
+   "kredi": 4,
+   "akts": 6,
+   "ad_en": "System Programming",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003062015",
+   "ad": "Gömülü Sistemler",
+   "yariyil": 6,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Embedded Systems",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003082015",
+   "ad": "Yazılım Mühendisliği",
+   "yariyil": 6,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Software Engineering",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906003102015",
+   "ad": "Sinyaller ve Sistemler",
+   "yariyil": 6,
+   "kredi": 3,
+   "akts": 4,
+   "ad_en": "Signals and Systems",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906004012015",
+   "ad": "Bitirme Projesi I",
+   "yariyil": 7,
+   "kredi": 3,
+   "akts": 5,
+   "ad_en": "Engineering Project I",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "devam_ediyor"
+  },
+  {
+   "kod": "1906004032015",
+   "ad": "Staj II",
+   "yariyil": 7,
+   "kredi": 0,
+   "akts": 5,
+   "ad_en": "Internship II",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906004022015",
+   "ad": "Veri İletişimi ve Bilgisayar Ağları",
+   "yariyil": 8,
+   "kredi": 4,
+   "akts": 5,
+   "ad_en": "Data Communication and Computer Networks",
+   "ad_en_kaynak": "BAİBÜ Bilgisayar Mühendisliği 2021 ECTS uyumlu müfredat ve ders içerikleri (data/BILG_2021.pdf)",
+   "durum": "alinmadi"
+  },
+  {
+   "kod": "1906004042015",
+   "ad": "Bitirme Projesi II",
+   "yariyil": 8,
+   "kredi": 3,
+   "akts": 5,
+   "ad_en": "Engineering Project II",
+   "ad_en_kaynak": "çeviri",
+   "durum": "alinmadi"
+  }
+ ],
+ "siniflandirma": [
+  {
+   "kod": "1906001072015",
+   "ad": "Matematik I",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906001032015",
+   "ad": "Fizik I",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906002052015",
+   "ad": "Veri Yapıları",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906004012015",
+   "ad": "Bitirme Projesi I",
+   "sinif": "zorunlu",
+   "yuvalar": []
+  },
+  {
+   "kod": "1906004112015",
+   "ad": "Yapay Zeka",
+   "sinif": "secmeli",
+   "yuvalar": [
+    "Seçmeli VII"
+   ]
+  }
+ ],
+ "eslesmeler": [
+  {
+   "kod": "Z1",
+   "ad": "Matematik I",
+   "akts": 6,
+   "durum": "gecti",
+   "plan_kod": "1906001072015",
+   "plan_ad": "Matematik I",
+   "yontem": "otomatik",
+   "benzerlik": 1.0
+  },
+  {
+   "kod": "Z2",
+   "ad": "Fizik I",
+   "akts": 6,
+   "durum": "basarisiz",
+   "plan_kod": "1906001032015",
+   "plan_ad": "Fizik I",
+   "yontem": "otomatik",
+   "benzerlik": 1.0
+  },
+  {
+   "kod": "Z3",
+   "ad": "Veri Yapıları",
+   "akts": 4,
+   "durum": "gecti",
+   "plan_kod": "1906002052015",
+   "plan_ad": "Veri Yapıları",
+   "yontem": "otomatik",
+   "benzerlik": 1.0
+  },
+  {
+   "kod": "Z4",
+   "ad": "Bitirme Projesi I",
+   "akts": 5,
+   "durum": "devam_ediyor",
+   "plan_kod": "1906004012015",
+   "plan_ad": "Bitirme Projesi I",
+   "yontem": "otomatik",
+   "benzerlik": 1.0
+  },
+  {
+   "kod": "S1",
+   "ad": "Yapay Zeka",
+   "akts": 4,
+   "durum": "devam_ediyor",
+   "plan_kod": "1906004112015",
+   "plan_ad": "Yapay Zeka",
+   "yontem": "otomatik",
+   "benzerlik": 1.0
+  }
+ ],
+ "eslesmeyen": [],
+ "secmeli": {
+  "gereken_akts": 64,
+  "gecilen_akts": 0,
+  "acik_akts": 64,
+  "devam_edenler_gecilirse_akts": 4,
+  "devam_edenler_gecilirse_acik_akts": 60,
+  "fazla_akts": 0,
+  "yuvalar": [
+   {
+    "ad": "Rek. Seçmeli I",
+    "yariyil": 1,
+    "akts": 4,
+    "tur": "rektorluk",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [],
+    "devam_edenler_gecilirse_doldu": false
+   },
+   {
+    "ad": "Rek. Seçmeli II",
+    "yariyil": 2,
+    "akts": 4,
+    "tur": "rektorluk",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [],
+    "devam_edenler_gecilirse_doldu": false
+   },
+   {
+    "ad": "Seçmeli III",
+    "yariyil": 3,
+    "akts": 4,
+    "tur": "bolum",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [],
+    "devam_edenler_gecilirse_doldu": false
+   },
+   {
+    "ad": "Seçmeli IV",
+    "yariyil": 4,
+    "akts": 4,
+    "tur": "bolum",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [],
+    "devam_edenler_gecilirse_doldu": false
+   },
+   {
+    "ad": "Seçmeli V",
+    "yariyil": 5,
+    "akts": 4,
+    "tur": "bolum",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [],
+    "devam_edenler_gecilirse_doldu": false
+   },
+   {
+    "ad": "Seçmeli VI",
+    "yariyil": 6,
+    "akts": 4,
+    "tur": "bolum",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [],
+    "devam_edenler_gecilirse_doldu": false
+   },
+   {
+    "ad": "Alan Dışı Seçmeli Ders",
+    "yariyil": 6,
+    "akts": 2,
+    "tur": "alan_disi",
+    "zorunlu": false,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [],
+    "devam_edenler_gecilirse_doldu": false
+   },
+   {
+    "ad": "Seçmeli VII",
+    "yariyil": 7,
+    "akts": 20,
+    "tur": "bolum",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [
+     "Yapay Zeka"
+    ],
+    "devam_edenler_gecilirse_doldu": false
+   },
+   {
+    "ad": "Seçmeli VIII",
+    "yariyil": 8,
+    "akts": 20,
+    "tur": "bolum",
+    "zorunlu": true,
+    "dersler": [],
+    "doldu": false,
+    "devam_edenler_gecilirse_dersler": [],
+    "devam_edenler_gecilirse_doldu": false
+   }
+  ]
+ },
+ "bu_donem": [
+  {
+   "ad": "Bitirme Projesi I",
+   "kod": "1906004012015",
+   "akts": 5
+  },
+  {
+   "ad": "Yapay Zeka",
+   "kod": "1906004112015",
+   "akts": 4
+  }
+ ],
+ "gno": 3.0,
+ "kayit_yili": 2023,
+ "kurallar": [
+  {
+   "id": "toplam_akts",
+   "aciklama": "Lisans programlarında mezuniyet için en az 240 AKTS tamamlanır; öğretim planının toplamı daha büyükse bağlayıcı olan plandır.",
+   "kaynak": [
+    {
+     "belge": "BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği",
+     "madde": "Madde 22, fıkra 1"
+    },
+    {
+     "belge": "BAİBÜ Bilgisayar Mühendisliği Programının Öğretim Planı, 2024-2025 (data/öğretim planı.pdf)",
+     "madde": "yarıyıl toplamları"
+    }
+   ],
+   "gereken": 242,
+   "mevcut": 10,
+   "devam_edenler_gecilirse": 19,
+   "karsilandi": false,
+   "devam_edenler_gecilirse_karsilandi": false
+  },
+  {
+   "id": "zorunlu_dersler",
+   "aciklama": "Öğrenci kayıtlı olduğu bölümün öğretim planındaki bütün zorunlu dersleri (stajlar dahil) başarır.",
+   "kaynak": [
+    {
+     "belge": "BAİBÜ Bilgisayar Mühendisliği Programının Öğretim Planı, 2024-2025 (data/öğretim planı.pdf)",
+     "madde": "yarıyıl tablolarındaki zorunlu dersler"
+    },
+    {
+     "belge": "BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği",
+     "madde": "Madde 20, fıkra 2"
+    },
+    {
+     "belge": "BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği",
+     "madde": "Madde 35, fıkra 1, bent a"
+    }
+   ],
+   "gereken": 40,
+   "mevcut": 2,
+   "devam_edenler_gecilirse": 3,
+   "karsilandi": false,
+   "devam_edenler_gecilirse_karsilandi": false
+  },
+  {
+   "id": "secmeli_akts",
+   "aciklama": "Öğretim planının seçmeli dersler için öngördüğü AKTS, zorunlu derslerden ayrı olarak tamamlanır; her seçmeli yuvası kendi havuzundaki derslerle, yuvanın AKTS'si kadar dolar (bir yuvadaki fazla AKTS başka yuvaya sayılmaz).",
+   "kaynak": [
+    {
+     "belge": "BAİBÜ Bilgisayar Mühendisliği Programının Öğretim Planı, 2024-2025 (data/öğretim planı.pdf)",
+     "madde": "seçmeli ders yuvaları ve havuzları"
+    },
+    {
+     "belge": "BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği",
+     "madde": "Madde 35, fıkra 1, bent a"
+    },
+    {
+     "belge": "BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği",
+     "madde": "Madde 35, fıkra 2"
+    }
+   ],
+   "gereken": 64,
+   "mevcut": 0,
+   "devam_edenler_gecilirse": 4,
+   "karsilandi": false,
+   "devam_edenler_gecilirse_karsilandi": false
+  },
+  {
+   "id": "alan_disi_secmeli",
+   "aciklama": "2023-2024 eğitim-öğretim yılı ve öncesinde kaydolan öğrenciler için Alan Dışı Seçmeli Derslere kayıtlanmak isteğe bağlıdır.",
+   "kaynak": [
+    {
+     "belge": "BAİBÜ Alan Dışı Seçmeli Ders Yönergesi",
+     "madde": "Geçici Madde 1, fıkra 1"
+    }
+   ],
+   "gereken": 0,
+   "mevcut": 0,
+   "devam_edenler_gecilirse": 0,
+   "karsilandi": true,
+   "devam_edenler_gecilirse_karsilandi": true,
+   "zorunlu": false
+  },
+  {
+   "id": "gno_alt_siniri",
+   "aciklama": "Mezuniyet için genel ağırlıklı not ortalaması (GNO) en az 2,00 olur.",
+   "kaynak": [
+    {
+     "belge": "BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği",
+     "madde": "Madde 35, fıkra 1, bent b"
+    }
+   ],
+   "gereken": 2.0,
+   "mevcut": 3.0,
+   "devam_edenler_gecilirse": 3.0,
+   "karsilandi": true,
+   "devam_edenler_gecilirse_karsilandi": true
+  }
+ ],
+ "tum_sartlar_karsilandi": false,
+ "devam_edenler_gecilirse_tum_sartlar_karsilandi": false
+}
