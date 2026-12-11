@@ -143,7 +143,7 @@ olmak için kaç kredi lazım" gibi tool calling). Belge ne kadar az o kadar iyi
   pakette verisi olana göre açılır; Bilgisayar için h10 ile aynı isteği gönderir (regression testi).
   **Bölüm seçimi:** `/agent/ask` `paket` alır (geçersizse 422), `GET /packs`, bölüm başına ayrı agent, `paket` `logs/agent.jsonl`'da;
   arayüzde bölüm seçici (bölüm değişince yeni sohbet, chip/transkript/Araçlar yeteneğe göre). Veri olan bölümler: Bilgisayar
-  (tam) ve Gıda (plan, ders programı, kurallar); diğer 6 mühendislik bölümünün manifesti var, verisi yok.
+  (tam) ve Gıda (plan, ders programı, kurallar, personel); diğer 6 mühendislik bölümünün manifesti ve personel listesi (`get_academic_staff`) var, plan ve ders programı verisi yok.
 - `tools/schedule.py` — bu dönemin ders programı; günün dersleri ve yuva etiketlerinden açılan seçmeliler.
 - `tools/` ayrıca `gpa.py` (not ortalaması), `announcements.py` (duyuru ve personel sorguları), `codeact.py` (anlık tool).
   `scripts/scrape_site.py` — gece duyuru taraması (`python -m scripts.scrape_site`).

@@ -6,7 +6,7 @@
       "once": "fazla_basarisiz_secmeli",
       "aciklama": "Her seçmeli yuvası kendi havuzundaki derslerle, yuvanın AKTS'si kadar dolar; bir yuvadaki fazla AKTS başka yuvaya sayılmaz.",
       "yalniz_mevzuat_modu": true,
-      "not": "Mevzuat kuralı değil: öğretim planının yuva yapısına dayanan bölüm uygulaması (kullanıcı kararı 2026-10-22). Eski kurallarda secmeli_akts'in içinde Madde 35/1-a'ya atfediliyordu; yalnız regulation_only modunda yüklenir.",
+      "not": "Mevzuat kuralı değil: öğretim planının yuva yapısına dayanan bölüm uygulaması; Bilgisayar Mühendisliği'ndeki kuralın aynısı (2026-12-11). Önlisans ve Lisans Eğitim-Öğretim Yönetmeliği'nin 35. maddesi genel AKTS şartını verir, yuva ayrımını vermez; bu kural yalnız regulation_only modunda yüklenir.",
       "kaynak": [
         {
           "belge": "BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025 (data/muhendislik/gida/mufredat/gıda müfredat 2024-2025.pdf)",
