@@ -212,3 +212,16 @@ def test_h11_department_units_are_computed_once_per_root(monkeypatch):
     _h11("muhendislik/bilgisayar")
     # ilk agent kök için bütün bölümleri yükler (9 = kendi paketi + 8 bölüm); sonrakiler yalnız kendi paketini (+1 +1)
     assert first == 9 and len(calls) == first + 2
+
+
+def test_pack_with_non_pack_prompt_is_rejected():
+    with pytest.raises(ValueError, match="bölüm paketiyle çalışmaz"):
+        AdvisorAgent(FakeRetriever(), llm=None, plan=None, prompt_version="agent_h10",
+                     pack=packs.load_department("muhendislik/bilgisayar"))
+
+
+def test_status_first_is_on_for_h10_and_h11_only():
+    # h11 = h10 testi bu bayrağın ikisinde birden ters dönmesini yakalayamaz; bayrak ayrıca sabitlenir.
+    assert _h10().status_first and _h11("muhendislik/gida").status_first
+    old = AdvisorAgent(FakeRetriever(), llm=None, plan=graduation.load_plan(), prompt_version="agent_h6")
+    assert not old.status_first

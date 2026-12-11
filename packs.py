@@ -297,7 +297,7 @@ def load(pack_id, root=config.DATA_DIR):
         layer_dir = root.joinpath(*parts[:i])
         if (layer_dir / MANIFEST).is_file() and layer_id != GENEL:
             chain.append(_load_layer(layer_dir, layer_id))
-    if chain[-1].dir != pack_dir:
+    if not chain or chain[-1].dir != pack_dir:  # "genel" tek başına paket değildir: zincir boş kalır
         raise PackError(f"{pack_id}: paket klasörünün manifesti okunamadı")
     return Pack(pack_id, chain, root)
 

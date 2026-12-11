@@ -446,3 +446,38 @@ def test_files_still_work_after_a_real_pack_agent_exists(tmp_path):
     before = client.get(f"/files/{source}").status_code
     assert client.post("/agent/ask", json={"question": QUESTION, "paket": pid}).status_code == 200
     assert (before, client.get(f"/files/{source}").status_code) == (200, 200)
+
+
+# --- Mutasyon testinde yakalanmayan durumlar ---
+
+def test_packs_endpoint_names_the_faculty_not_the_university(tmp_path):
+    for p in make_client(tmp_path).get("/packs").json():
+        assert p["fakulte"] == "Mühendislik Fakültesi", p
+
+
+def test_quota_error_is_recognised_from_the_message_alone():
+    from app.api import _llm_error
+    assert "kotası" in _llm_error(RuntimeError("429 Too Many Requests")).detail
+    assert "kotası" in _llm_error(type("ResourceExhausted", (Exception,), {})("x")).detail
+
+
+def test_logs_keep_turkish_characters_readable(tmp_path):
+    client = make_client(tmp_path, [AIMessage(ANSWER)])
+    client.post("/agent/ask", json={"question": QUESTION})
+    assert QUESTION in log_text(tmp_path)
+
+
+def test_service_without_factory_cannot_build_other_department_agents(tmp_path):
+    make_client(tmp_path)
+    service = app.dependency_overrides[get_service]()
+    with pytest.raises(RuntimeError, match="Agent kurulmamış"):
+        service.agent_for("muhendislik/gida")
+
+
+def test_injected_agent_documents_are_served(tmp_path, monkeypatch):
+    import config
+    make_client(tmp_path)
+    service = app.dependency_overrides[get_service]()
+    service.agent.documents = {"yalniz-agent.pdf": "Agent belgesi"}
+    monkeypatch.setattr(config, "data_file", lambda name: Path("data") / name)
+    assert service.pdf_path("yalniz-agent.pdf") == Path("data") / "yalniz-agent.pdf"
