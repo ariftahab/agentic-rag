@@ -226,6 +226,6 @@ def test_all_departments_load():
     assert len(ids) == 8
     for pid in ids:
         p = packs.load_department(pid)
-        expected = {"plan", "schedule", "staff"} if pid.endswith("/bilgisayar") else {"plan", "staff"} if pid.endswith("/gida") else {"staff"}
+        expected = {"plan", "schedule", "staff"} if pid.endswith("/bilgisayar") else {"plan", "schedule", "staff"} if pid.endswith("/gida") else {"staff"}
         assert set(p.capabilities) == expected, pid
         assert p.staff()["personel"], pid

@@ -14,7 +14,10 @@
       "kayit_yili": {}
     }
   ],
-  "ders_programi": null,
+  "ders_programi": {
+    "dosya": "ders_programi/gida_2026-2027_guz.json",
+    "donem": "2026-2027 Güz"
+  },
   "personel": "personel.json",
   "kurallar": "kurallar.json"
 }

@@ -39,3 +39,21 @@ def test_evaluate_runs_on_synthetic_gida_transcript():
     assert eksik["Kimya"] == "basarisiz"
     assert eksik["Matematik II"] == "alinmadi"
     assert "Matematik I" not in eksik
+
+
+def test_gida_schedule():
+    from tools import schedule
+    pack = _pack()
+    assert set(pack.capabilities) == {"plan", "schedule", "staff"}
+    data = pack.schedule()
+    assert data["dersler"]
+    codes = {c["kod"] for c in graduation.plan_courses(pack.plan_for(None))}
+    for b in data["dersler"]:
+        assert b["gun"] in schedule.DAYS[:5] and b["sinif"] in (1, 2, 3, 4)
+        assert b["kod"] is None or b["kod"] in codes
+    tbt = [b for b in data["dersler"] if b["ders"] == "Temel Bilişim Teknolojileri"]
+    assert tbt and tbt[0]["gun"] == "Pazartesi" and tbt[0]["sinif"] == 1
+    assert tbt[0]["saatler"][0].startswith("08:30")
+    assert not any("ATALAY" in json.dumps(b, ensure_ascii=False) for b in data["dersler"])
+    offered = schedule.offered_electives(data, pack.plan_for(None))
+    assert offered["yuvalar"]
