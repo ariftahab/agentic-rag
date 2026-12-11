@@ -29,6 +29,7 @@ from datetime import datetime
 
 
 import config
+import packs
 from tools import graduation
 from tools import transcript as transcript_parser
 from tools import codeact
@@ -39,7 +40,8 @@ from agent import AdvisorAgent
 # agent_h4 = h3 + personel araması birimi de arar (EXP-014). Klasik RAG (RagBot) production config'iyle aynı kalır.
 # agent_h6 = h5 + transkriptten alt küme ortalaması, bütün haftada program araması, şube planı (EXP-015).
 # agent_h10 = h6 + madde gezinme tool'ları, belge düzeyi ve çelişki kuralı, ders programında günün durumu (EXP-021).
-WEB_AGENT_PROMPT_VERSION = "agent_h10"
+# agent_h11 = h10 + bölüm paketi: agent seçilen bölümün paketini okur (Bilgisayar için h10 ile aynı prompt gider).
+WEB_AGENT_PROMPT_VERSION = "agent_h11"
 from rag import RagBot, source_label
 
 LOG_DIR = config.ROOT / "logs"
@@ -99,10 +101,13 @@ def experiment_runs(experiments_dir=None):
 
 
 class ChatService:
-    def __init__(self, bot, experiment_id, log_dir=LOG_DIR, agent=None):
+    def __init__(self, bot, experiment_id, log_dir=LOG_DIR, agent=None, agent_factory=None):
         # bot ve agent dışarıdan verilir (dependency injection): testlerde gerçek modeller yerine sahteleri verilebilir.
+        # `agent` varsayılan paketin agent'ıdır; diğer paketler için `agent_factory(pack_id)` tembelce kurar.
         self.bot = bot
         self.agent = agent
+        self._agent_factory = agent_factory
+        self._agents = {config.VARSAYILAN_PAKET: agent} if agent is not None else {}
         self.experiment_id = experiment_id
         self.log_dir = log_dir
         self.log_dir.mkdir(parents=True, exist_ok=True)
@@ -136,9 +141,24 @@ class ChatService:
         """RagBot'u ve agent'ı kurar. Agent RagBot'un Retriever'ını paylaşır: index, bge-m3 ve reranker GPU'ya
         bir kez yüklenir (6 GB GPU'da ikinci kopya sığmaz, sığsa da aynı modeli iki kez tutmanın anlamı yok)."""
         bot = RagBot.from_config(cfg)
-        agent = AdvisorAgent(bot.retriever, None, graduation.load_plan(), prompt_version=WEB_AGENT_PROMPT_VERSION,
-                             code_runner=codeact.CodeRunner())
-        return cls(bot, experiment_id, agent=agent)
+        code_runner = codeact.CodeRunner()
+
+        def build(pack_id):
+            # Her paket kendi agent'ını alır; hepsi aynı retriever'ı paylaşır (GPU'da tek kopya).
+            return AdvisorAgent(bot.retriever, None, None, prompt_version=WEB_AGENT_PROMPT_VERSION,
+                                code_runner=code_runner, pack=packs.load_department(pack_id))
+
+        return cls(bot, experiment_id, agent_factory=build)
+
+    def agent_for(self, pack_id):
+        """Paketin agent'ı; ilk istekte kurulur, sonra önbellekten gelir. Geçersiz paket packs.PackError."""
+        with self._lock:
+            if pack_id not in self._agents:
+                if self._agent_factory is None:
+                    raise RuntimeError("Agent kurulmamış")
+                self._agents[pack_id] = self._agent_factory(pack_id)
+                self.agent = self.agent or self._agents[pack_id]
+            return self._agents[pack_id]
 
     # --- Kayıt yardımcıları ---
 
@@ -234,7 +254,8 @@ class ChatService:
             raise transcript_parser.TranscriptFormatError(
                 "Dosya PDF olarak okunamadı. " + transcript_parser.ASK_FOR_HISTORICAL) from e
 
-    def ask_agent(self, question, history=None, transcript=None, confirmations=None, session_id=None):
+    def ask_agent(self, question, history=None, transcript=None, confirmations=None, session_id=None,
+                  pack_id=None):
         """Agent'a sorar. `confirmations` yerinde güncellenir (confirm_equivalence); sunucu saklamaz, istemciye döner.
 
         Log'a soru, cevap ve tool çağrıları (argümanlarıyla) yazılır: geliştirme aşamasında cevap kalitesi ve
@@ -242,8 +263,7 @@ class ChatService:
         (ad, numara, TC) parser'da ayıklandığı için cevaplarda yok, ama cevaplar GNO ve ders listesi içerir.
         Yayına almadan önce bu kayıt yeniden düşünülecek (TODO). Hata yalnız türüyle tutulur.
         """
-        if self.agent is None:
-            raise RuntimeError("Agent kurulmamış")
+        pack_id = pack_id or config.VARSAYILAN_PAKET
         confirmations = {} if confirmations is None else confirmations
         record = {
             "id": uuid.uuid4().hex,
@@ -255,6 +275,7 @@ class ChatService:
             "gecmis_uzunlugu": len(history or []),
             "tool_lar": [],
             "tur": None,
+            "paket": pack_id,
             "config": self.experiment_id,
             "commit": self.commit,
             "latency_ms": None,
@@ -262,7 +283,7 @@ class ChatService:
         }
         started = time.perf_counter()
         try:
-            result = self.agent.ask(question, history, transcript=transcript, confirmations=confirmations)
+            result = self.agent_for(pack_id).ask(question, history, transcript=transcript, confirmations=confirmations)
             record["tool_lar"] = [c["name"] for c in result["tool_calls"]]
             record["tool_cagrilari"] = result["tool_calls"]
             record["cevap"] = result["answer"]
@@ -334,8 +355,8 @@ class ChatService:
         (whitelist). Böylece "../.env" gibi bir adla data/ dışındaki dosyalara ulaşılamaz (path traversal).
         """
         allowed = {c.metadata["source"] for c in self._chunks.values()}
-        if self.agent is not None:  # agent'ın kaynak gösterdiği corpus dışı belgeler (öğretim planı, ders programı)
-            allowed |= set(self.agent.documents)
+        for agent in list(self._agents.values()):  # agent'ların kaynak gösterdiği corpus dışı belgeler (plan, program)
+            allowed |= set(agent.documents)
         if source not in allowed:
             raise KeyError(source)
         return config.data_file(source)
@@ -385,7 +406,8 @@ class ChatService:
         """Agent kaydını klasik kaydın alanlarına çevirir (yönetici sayfası ikisini tek listede gösterir)."""
         return {"id": r["id"], "zaman": r["zaman"], "oturum": r["oturum"], "soru": r["soru"], "rewritten_query": None,
                 "cevap": r["cevap"], "kaynaklar": r.get("kaynaklar", []), "config": r["config"], "commit": r["commit"],
-                "latency_ms": r["latency_ms"], "hata": r["hata"], "tur": "agent", "tool_lar": r["tool_lar"]}
+                "latency_ms": r["latency_ms"], "hata": r["hata"], "tur": "agent", "tool_lar": r["tool_lar"],
+                "paket": r.get("paket")}
 
     def _complete_sources(self, record):
         """Kaynaklara source/title/page/madde eklenmeden önce yazılmış kayıtları gösterim için tamamlar.

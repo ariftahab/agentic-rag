@@ -341,3 +341,71 @@ def test_admin_skips_early_agent_records_without_question(tmp_path):
     make_client(tmp_path)
     service = app.dependency_overrides[get_service]()
     assert service.records() == [] and service.summary()["toplam"] == 0
+
+
+# --- Bölüm paketi (paket) ---
+
+import config  # noqa: E402
+
+
+class SpyFactory:
+    """agent_factory yerine: hangi paketler için kaç agent kurulduğunu sayar; her agent hazır cevap verir."""
+
+    def __init__(self):
+        self.built = []
+
+    def __call__(self, pack_id):
+        self.built.append(pack_id)
+        return AdvisorAgent(llm=ScriptedChatModel([AIMessage(content="paket cevabı")] * 5), plan=PLAN, retriever=None)
+
+
+def pack_client(tmp_path):
+    factory = SpyFactory()
+    service = ChatService(FakeBot(), "EXP-TEST", log_dir=tmp_path, agent_factory=factory)
+    app.dependency_overrides[get_service] = lambda: service
+    return TestClient(app), factory
+
+
+def test_packs_lists_eight_departments_sorted_with_capabilities(tmp_path):
+    res = make_client(tmp_path).get("/packs")
+    assert res.status_code == 200
+    rows = res.json()
+    assert len(rows) == 8
+    assert [r["id"] for r in rows] == sorted(r["id"] for r in rows)
+    bilgisayar = next(r for r in rows if r["id"] == config.VARSAYILAN_PAKET)
+    assert bilgisayar["ad"] and bilgisayar["fakulte"]
+    assert bilgisayar["capabilities"] == ["plan", "schedule", "staff"]
+
+
+@pytest.mark.parametrize("paket", ["genel", "../genel", "muhendislik", "muhendislik/yok"])
+def test_invalid_pack_is_rejected_with_422(tmp_path, paket):
+    client, factory = pack_client(tmp_path)
+    res = client.post("/agent/ask", json={"question": QUESTION, "paket": paket})
+    assert res.status_code == 422
+    assert factory.built == []
+
+
+def test_request_without_pack_goes_to_default_pack_and_is_logged(tmp_path):
+    client, factory = pack_client(tmp_path)
+    assert client.post("/agent/ask", json={"question": QUESTION}).status_code == 200
+    assert factory.built == [config.VARSAYILAN_PAKET]
+    record = json.loads((tmp_path / "agent.jsonl").read_text(encoding="utf-8"))
+    assert record["paket"] == config.VARSAYILAN_PAKET
+
+
+def test_one_agent_per_pack_is_cached_and_logged(tmp_path):
+    client, factory = pack_client(tmp_path)
+    other = next(p for p in client.get("/packs").json() if p["id"] != config.VARSAYILAN_PAKET)["id"]
+    for paket in (other, other, config.VARSAYILAN_PAKET):
+        assert client.post("/agent/ask", json={"question": QUESTION, "paket": paket}).status_code == 200
+    assert factory.built == [other, config.VARSAYILAN_PAKET]
+    lines = (tmp_path / "agent.jsonl").read_text(encoding="utf-8").splitlines()
+    assert [json.loads(l)["paket"] for l in lines] == [other, other, config.VARSAYILAN_PAKET]
+
+
+def test_admin_records_carry_the_pack(tmp_path, monkeypatch):
+    monkeypatch.setenv("ADMIN_PASSWORD", "x")
+    client, _ = pack_client(tmp_path)
+    client.post("/agent/ask", json={"question": QUESTION})
+    rows = client.get("/admin/records", auth=("admin", "x")).json()
+    assert rows[0]["pack"] == config.VARSAYILAN_PAKET

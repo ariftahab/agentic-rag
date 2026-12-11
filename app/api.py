@@ -15,7 +15,10 @@ from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+import config
+import packs
 
 from app.service import MAX_TRANSCRIPT_BYTES, ChatService, experiment_runs
 from tools.transcript import ASK_FOR_HISTORICAL, TranscriptFormatError
@@ -64,6 +67,23 @@ class TranscriptResponse(BaseModel):
     course_count: int
 
 
+_PACK_IDS = None  # packs.available() her çağrıda manifestleri okur; bir kez önbelleğe alınır
+
+
+def pack_ids():
+    global _PACK_IDS
+    if _PACK_IDS is None:
+        _PACK_IDS = frozenset(packs.available())
+    return _PACK_IDS
+
+
+class PackInfo(BaseModel):
+    id: str
+    ad: str
+    fakulte: str | None
+    capabilities: list[str]
+
+
 class AgentAskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000, examples=["Mezun olmak için neyim eksik?"])
     history: list[Message] = Field(default_factory=list, description="Önceki mesajlar (stateless: istemci tutar)")
@@ -71,6 +91,14 @@ class AgentAskRequest(BaseModel):
     transcript: dict[str, Any] | None = Field(default=None, description="POST /transcript'in döndürdüğü transkript")
     confirmations: dict[str, str | None] = Field(
         default_factory=dict, description="Eşdeğerlik teyitleri: {plan dışı ders kodu: plan ders kodu | null}")
+    paket: str = Field(default=config.VARSAYILAN_PAKET, description="Bölüm paketi kimliği (GET /packs)")
+
+    @field_validator("paket")
+    @classmethod
+    def _known_pack(cls, v):
+        if v not in pack_ids():
+            raise ValueError(f"Bilinmeyen bölüm paketi: {v}")
+        return v
 
 
 class ToolCall(BaseModel):
@@ -148,6 +176,7 @@ class RecordOut(BaseModel):
     error: str | None
     feedback: int | None = Field(description="Son 👍 (1) / 👎 (-1); yoksa null")
     evaluation: Evaluation | None
+    pack: str | None = Field(default=None, description="Agent kaydında bölüm paketi; eski kayıtlarda ve klasikte null")
 
 
 class ExperimentRun(BaseModel):
@@ -257,10 +286,22 @@ def agent_ask(req: AgentAskRequest, service: ChatService = Depends(get_service))
     güncel teyitler cevapta döner. Soru, cevap, tool çağrıları ve kaynaklar logs/agent.jsonl'e yazılır."""
     try:
         result = service.ask_agent(req.question, [m.model_dump() for m in req.history], transcript=req.transcript,
-                                   confirmations=dict(req.confirmations), session_id=req.session_id)
+                                   confirmations=dict(req.confirmations), session_id=req.session_id,
+                                   pack_id=req.paket)
     except Exception as e:
         raise _llm_error(e)
     return AgentAskResponse(**{**result, "sources": [_source(s) for s in result["sources"]]})
+
+
+@app.get("/packs", response_model=list[PackInfo], tags=["danışmanlık"])
+def list_packs():
+    """Seçilebilir bölüm paketleri (id sırasıyla)."""
+    out = []
+    for pid in sorted(pack_ids()):
+        p = packs.load_department(pid)
+        faculty = next((layer.name for layer in p.chain if layer.kind == "fakulte"), None)
+        out.append(PackInfo(id=p.id, ad=p.name, fakulte=faculty, capabilities=sorted(p.capabilities)))
+    return out
 
 
 def _llm_error(e):
@@ -349,7 +390,7 @@ def _record(r):
         id=r["id"], kind=r["tur"], tool_calls=r["tool_lar"], time=r["zaman"], session_id=r["oturum"], question=r["soru"],
         rewritten_query=r["rewritten_query"], answer=r["cevap"], sources=[_source(s) for s in r["kaynaklar"]],
         experiment=r["config"], commit=r["commit"], latency_ms=r["latency_ms"], error=r["hata"],
-        feedback=r["geri_bildirim"],
+        feedback=r["geri_bildirim"], pack=r.get("paket"),
         evaluation=Evaluation(answer_label=e["cevap_etiketi"], source_ok=e["kaynak_dogru"],
                               error_stage=e["hata_asamasi"], note=e["not"], time=e["zaman"]) if e else None,
     )
