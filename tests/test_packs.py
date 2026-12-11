@@ -144,3 +144,78 @@ def test_secmeli_yuva_lives_in_department_layer():
 def test_graduation_load_rules_has_no_katman_field():
     for flag in (False, True):
         assert all("katman" not in r for r in graduation.load_rules(regulation_only=flag)["kurallar"])
+
+
+# --- bölüm kimliği doğrulaması, katı manifest, yeni alanlar ---
+
+@pytest.mark.parametrize("bad", ["genel", "muhendislik", "fak", "../genel", "fak/../genel", "fak/yok", "C:/Windows"])
+def test_load_department_rejects_non_departments(tmp_path, bad):
+    _agac(tmp_path)
+    with pytest.raises(packs.PackError):
+        packs.load_department(bad, root=tmp_path)
+    assert packs.load_department("fak/bol", root=tmp_path).id == "fak/bol"
+
+
+def test_load_department_rejects_absolute_path(tmp_path):
+    _agac(tmp_path)
+    with pytest.raises(packs.PackError):
+        packs.load_department(str(tmp_path / "fak" / "bol"), root=tmp_path)
+
+
+def test_available_raises_on_broken_manifest(tmp_path):
+    _agac(tmp_path)
+    (tmp_path / "fak" / "bol2").mkdir()
+    (tmp_path / "fak" / "bol2" / "katman.json").write_text("{bozuk", encoding="utf-8")
+    with pytest.raises(packs.PackError, match="bol2"):
+        packs.available(tmp_path)
+
+
+def test_missing_plan_file_key_is_pack_error(tmp_path):
+    _agac(tmp_path, {"ad": "Bol", "tur": "bolum", "planlar": [{"kayit_yili": {}}]})
+    with pytest.raises(packs.PackError, match="fak/bol.*dosya"):
+        packs.load("fak/bol", root=tmp_path)
+
+
+def test_missing_schedule_file_key_is_pack_error(tmp_path):
+    _agac(tmp_path, {"ad": "Bol", "tur": "bolum", "ders_programi": {"donem": "x"}})
+    with pytest.raises(packs.PackError, match="fak/bol.*dosya"):
+        packs.load("fak/bol", root=tmp_path)
+
+
+def test_non_dict_kayit_yili_is_pack_error(tmp_path):
+    _yaz(tmp_path / "p.json", {})
+    _agac(tmp_path, {"ad": "Bol", "tur": "bolum", "planlar": [{"dosya": "p.json", "kayit_yili": 2020}]})
+    with pytest.raises(packs.PackError, match="fak/bol.*kayit_yili"):
+        packs.load("fak/bol", root=tmp_path)
+
+
+def test_non_int_kayit_yili_bound_is_pack_error(tmp_path):
+    _yaz(tmp_path / "fak" / "bol" / "p.json", {})
+    _agac(tmp_path, {"ad": "Bol", "tur": "bolum",
+                     "planlar": [{"dosya": "p.json", "kayit_yili": {"ilk": "2020"}}]})
+    with pytest.raises(packs.PackError, match="fak/bol.*kayit_yili"):
+        packs.load("fak/bol", root=tmp_path)
+
+
+def test_prompt_supplement_concatenates_chain(tmp_path):
+    _agac(tmp_path)
+    assert packs.load("fak/bol", root=tmp_path).prompt_supplement() == ""
+    (tmp_path / "fak" / "ek.md").write_text("A", encoding="utf-8")
+    (tmp_path / "fak" / "bol" / "ek.md").write_text("B", encoding="utf-8")
+    _yaz(tmp_path / "fak" / "katman.json", {"ad": "Fak", "tur": "fakulte", "prompt_eki": "ek.md"})
+    _yaz(tmp_path / "fak" / "bol" / "katman.json", {"ad": "Bol", "tur": "bolum", "prompt_eki": "ek.md"})
+    assert packs.load("fak/bol", root=tmp_path).prompt_supplement() == "A\n\nB"
+
+
+def test_announcement_unit_and_transcript_names(tmp_path):
+    _agac(tmp_path)
+    p = packs.load("fak/bol", root=tmp_path)
+    assert p.announcement_unit is None and p.transcript_department_names == []
+    _yaz(tmp_path / "fak" / "katman.json", {"ad": "Fak", "tur": "fakulte", "duyuru_birimi": "Fakülte"})
+    _yaz(tmp_path / "fak" / "bol" / "katman.json",
+         {"ad": "Bol", "tur": "bolum", "transkript_bolum_adlari": ["Bol Müh"]})
+    p = packs.load("fak/bol", root=tmp_path)
+    assert p.announcement_unit == "Fakülte"
+    assert p.transcript_department_names == ["Bol Müh"]
+    _yaz(tmp_path / "fak" / "bol" / "katman.json", {"ad": "Bol", "tur": "bolum", "duyuru_birimi": "Bölüm"})
+    assert packs.load("fak/bol", root=tmp_path).announcement_unit == "Bölüm"
