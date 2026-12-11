@@ -133,10 +133,17 @@ olmak için kaç kredi lazım" gibi tool calling). Belge ne kadar az o kadar iyi
   (2024-2025 öğretim planı) ve `data/genel/kurallar/` (yönetmelik kuralları); bölüm kuralları (`data/muhendislik/bilgisayar/kurallar.json`) `packs` ile birleştirilir. `data/` katmanları: `data/README.md`. Komut: `python -m tools.graduation <pdf>`.
 - `packs.py` — veri paketi yükleyici: `packs.load("muhendislik/bilgisayar")` katmanları (`genel` → fakülte → bölüm, her klasörde
   `katman.json`) zincire dizer; `plan_for(kayit_yili)`, `schedule()`, `staff()`, `equivalences()`, `documents()`, `rules()` (zincir
-  boyunca birleşir), `rules_hash()`. Hata: `PackError`, `NoCatalogError`. `tools.graduation` bunu içe aktarır. Ayrıntı: `data/README.md`.
+  boyunca birleşir), `rules_hash()`; ayrıca `load_department()`, `available()` (bozuk manifestte hata verir), `prompt_supplement()`
+  (manifestteki `prompt_eki`), `announcement_unit` (`duyuru_birimi`), `transcript_department_names` (`transkript_bolum_adlari`;
+  başka bölümün transkripti reddedilir). Hata: `PackError`, `NoCatalogError`. `tools.graduation` bunu içe aktarır. Ayrıntı: `data/README.md`.
 - `agent.py` — elle yazılmış agent döngüsü (`bind_tools`, LangGraph yok), tool'lar `search_regulations`,
   `analyze_transcript`, `confirm_equivalence`, `simulate_courses` (what-if), `get_course_schedule`,
-  `get_offered_electives`; prompt `agent_v4` (EXP-003; v1-v3 korunur).
+  `get_offered_electives`; prompt `agent_v4` (EXP-003; v1-v3 korunur). **Web agent'ı `agent_h11`** (2026-12-11, h10 şablonu +
+  `{bolum_adi}`/`{bolum_eki}`): `AdvisorAgent(pack=...)` seçilen bölümün paketini okur, tool'lar `TOOL_CAPABILITIES` ile
+  pakette verisi olana göre açılır; Bilgisayar için h10 ile aynı isteği gönderir (regression testi).
+  **Bölüm seçimi:** `/agent/ask` `paket` alır (geçersizse 422), `GET /packs`, bölüm başına ayrı agent, `paket` `logs/agent.jsonl`'da;
+  arayüzde bölüm seçici (bölüm değişince yeni sohbet, chip/transkript/Araçlar yeteneğe göre). Veri olan bölümler: Bilgisayar
+  (tam) ve Gıda (plan, ders programı, kurallar); diğer 6 mühendislik bölümünün manifesti var, verisi yok.
 - `tools/schedule.py` — bu dönemin ders programı; günün dersleri ve yuva etiketlerinden açılan seçmeliler.
 - `tools/` ayrıca `gpa.py` (not ortalaması), `announcements.py` (duyuru ve personel sorguları), `codeact.py` (anlık tool).
   `scripts/scrape_site.py` — gece duyuru taraması (`python -m scripts.scrape_site`).
