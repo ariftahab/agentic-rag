@@ -1,6 +1,6 @@
 # Bölüm belgelerini index'e alma — deney planı (taslak, onay bekliyor)
 
-**Durum:** taslak. CLAUDE.md deney disiplini gereği config yazılmadı, kod değişmedi, deney koşulmadı; kullanıcı onayı bekleniyor.
+**Durum:** uygulandı (2026-12-11), deney koşulmadan. Kullanıcı kararı: seçenek A doğrudan production'a (EXP-022); Makine bitirme belgesi süzgeçle yalnız Makine'ye görünür. Aşağıdaki deney planı (soru seti, EXP-022/023/024) istenirse ileride koşulur; config numarası EXP-022 production'a verildi.
 
 ## Neden
 

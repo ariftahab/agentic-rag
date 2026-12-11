@@ -98,7 +98,7 @@ her değişiklik "kod iyileştirmesi" olarak değil, **deney** olarak yapılır:
 - Windows'ta Türkçe çıktı için `PYTHONIOENCODING=utf-8` gerekebilir.
 
 ## Mimari
-**Güncel durum (2026-10-23):** production **EXP-007** = EXP-001 (campus-chatbot EXP-038'in retrieval hattı) + 3.5-flash-lite: corpus **v1**
+**Güncel durum (2026-12-11):** production **EXP-022** = EXP-007 + corpus **v2** (v1 + 9 fakülte ve bölüm mevzuatı; agent_h11 her bölüme yalnız zincirindeki belgeleri gösterir, `Pack.visible_documents`). EXP-007 = EXP-001 (campus-chatbot EXP-038'in retrieval hattı) + 3.5-flash-lite: corpus **v1**
 (24 belge: Mühendislik Fakültesi öğrencisinin danışmanlığında gereken mevzuat + lisansüstü), pdfplumber, `structural_v2`,
 bge-m3, hybrid (vector 30 + BM25 30, RRF) + bge-reranker fp16 (30 aday → 5 chunk), `gemini-3.5-flash-lite`, tek prompt
 `v1`, sabit cevap `summer_v1` (yaz okulu). Kapsam mekanizmaları (netleştirme, kapsam tamamlama, staj sabit cevabı)

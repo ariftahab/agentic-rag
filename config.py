@@ -36,7 +36,7 @@ STAFF_PATH = BOLUM_DIR / "personel.json"
 ANNOUNCEMENT_SUMMARY_MODEL = "claude-haiku-5-5"
 
 # Sohbet uygulamasının kullandığı deney. Yeni bir deney üretime alınacaksa burası değişir.
-PRODUCTION_EXPERIMENT = "EXP-007"  # EXP-001 (campus-chatbot EXP-038 hattı, corpus v1) + gemini-3.5-flash-lite (EXP-006)
+PRODUCTION_EXPERIMENT = "EXP-022"  # EXP-007 + corpus v2 (fakülte ve bölüm mevzuatı; agent_h11 bölüm süzgeciyle)
 VARSAYILAN_PAKET = "muhendislik/bilgisayar"  # veri paketi kimliği (packs.load); klasör yolu data/ altında
 
 # Belge adları kaynak gösteriminde ve parçaların başlığında kullanılır.
