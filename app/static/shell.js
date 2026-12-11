@@ -50,6 +50,8 @@ const Shell = {
   packsReady: false, // GET /packs geldi ve kayıtlı bölüm doğrulandı; o zamana dek soru gönderilmez
   packsError: false, // GET /packs alınamadı: arayüz hata metni ve "Tekrar dene" düğmesi gösterir (loadPacks yeniden dener)
   packs: null,       // GET /packs sonucu [{id, ad, fakulte, capabilities}] ya da null (yüklenmedi / alınamadı)
+  faculty: null,     // kenar çubuğundaki fakülte seçicisinin gösterdiği fakülte
+  modalFaculty: null, // ilk açılış penceresinde solda seçili fakülte
   packListeners: [], // fn(neden, önceki): neden "load" (liste geldi), "loading" / "error" (liste isteniyor / alınamadı) ya da
                      // "change" (kullanıcı bölümü değiştirdi; önceki: bir önceki bölüm kimliği ya da null)
 
@@ -68,8 +70,8 @@ const Shell = {
     const previous = this.pack;
     this.pack = id || null;
     if (id) storageSet(this.PACK_KEY, id);
-    const sel = document.getElementById("pack-select");
-    if (sel) sel.value = this.pack || "";
+    this.renderPackSelect();
+    this.paintPackModal();
     this.notifyPack(reason, previous);
   },
 
@@ -78,20 +80,77 @@ const Shell = {
     this.paintToolCount();
   },
 
-  // Bölümler fakülteye göre <optgroup>'ta; seçim yoksa "Bölüm seçin" yer tutucusu görünür.
-  renderPackSelect() {
-    const sel = document.getElementById("pack-select");
-    if (!sel) return;
+  // Fakülte adı -> o fakültenin bölümleri (GET /packs sırasıyla).
+  facultyGroups() {
     const groups = new Map();
     for (const p of this.packs || []) {
       const key = p.fakulte || "Diğer";
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(p);
     }
-    sel.innerHTML = `<option value=""${this.pack ? " hidden" : ""} disabled>Bölüm seçin</option>` +
-      [...groups].map(([fak, list]) => `<optgroup label="${escapeHtml(fak)}">` +
-        list.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.ad)}</option>`).join("") + `</optgroup>`).join("");
-    sel.value = this.pack || "";
+    return groups;
+  },
+
+  // Kenar çubuğunda iki açılır menü: fakülte ve o fakültenin bölümleri. Fakülte değişince bölüm henüz seçilmemiş sayılır
+  // ("Bölüm seçin") ve bölüm menüsü açılır; paket ancak bir bölüm seçilince değişir. this.faculty yalnız kenar çubuğunun
+  // gösterdiği fakültedir.
+  renderPackSelect() {
+    if (!this.packs) return;
+    const groups = this.facultyGroups();
+    const current = this.packInfo();
+    if (current) this.faculty = current.fakulte || "Diğer";
+    if (!groups.has(this.faculty)) this.faculty = groups.keys().next().value || null;
+    const list = groups.get(this.faculty) || [];
+    const inFaculty = current && list.includes(current);
+    this.paintDropdown("faculty", this.faculty || "Fakülte seçin",
+      [...groups.keys()].map((f) => ({ value: f, label: f, on: f === this.faculty })));
+    this.paintDropdown("pack", inFaculty ? current.ad : "Bölüm seçin",
+      list.map((p) => ({ value: p.id, label: p.ad, on: inFaculty && p === current })), !inFaculty);
+  },
+
+  paintDropdown(name, label, options, placeholder = false) {
+    const dd = document.querySelector(`.dd[data-dd="${name}"]`);
+    if (!dd) return;
+    const val = dd.querySelector(".dd-val");
+    val.textContent = label;
+    val.classList.toggle("placeholder", placeholder);
+    dd.querySelector(".dd-menu").innerHTML = options.map((o) =>
+      `<button class="dd-opt${o.on ? " on" : ""}" type="button" role="option" aria-selected="${o.on}" data-value="${escapeHtml(o.value)}">` +
+      `<span>${escapeHtml(o.label)}</span><svg class="ico"><use href="#i-check"/></svg></button>`).join("");
+  },
+
+  // Tek seferde yalnız bir menü açık; name null ise hepsi kapanır.
+  toggleDropdown(name) {
+    for (const dd of document.querySelectorAll(".dd")) {
+      const open = dd.dataset.dd === name && dd.querySelector(".dd-menu").hidden;
+      dd.querySelector(".dd-menu").hidden = !open;
+      dd.querySelector(".dd-btn").setAttribute("aria-expanded", String(open));
+      dd.classList.toggle("open", open);
+    }
+  },
+
+  // İlk açılış penceresi: bölüm seçilmemişse (ya da liste alınamadıysa) açık. Solda fakülteler, sağda seçili fakültenin
+  // bölümleri; bir bölüme tıklanınca seçim yapılır ve pencere kapanır.
+  paintPackModal() {
+    const modal = document.getElementById("pack-modal");
+    if (!modal) return;
+    const open = this.packsError || (this.packsReady && !this.pack);
+    modal.hidden = !open;
+    if (!open) return;
+    const facs = document.getElementById("pack-faculties");
+    const deps = document.getElementById("pack-departments");
+    if (this.packsError) {
+      facs.innerHTML = `<p class="pack-error">Bölüm listesi yüklenemedi. Sunucuya ulaşılamıyor olabilir.</p>` +
+        `<button class="pack-item" type="button" data-retry="packs">Tekrar dene</button>`;
+      deps.innerHTML = "";
+      return;
+    }
+    const groups = this.facultyGroups();
+    if (!groups.has(this.modalFaculty)) this.modalFaculty = groups.keys().next().value || null;
+    facs.innerHTML = [...groups.keys()].map((f) => `<button class="pack-item${f === this.modalFaculty ? " on" : ""}" type="button" ` +
+      `data-faculty="${escapeHtml(f)}">${escapeHtml(f)}<svg class="ico"><use href="#i-chev"/></svg></button>`).join("");
+    deps.innerHTML = (groups.get(this.modalFaculty) || []).map((p) =>
+      `<button class="pack-item" type="button" data-pack="${escapeHtml(p.id)}">${escapeHtml(p.ad)}</button>`).join("");
   },
 
   async loadPacks() {
@@ -102,8 +161,9 @@ const Shell = {
     } catch {
       this.packs = null;
       this.packsError = true;
-      const sel = document.getElementById("pack-select");
-      if (sel) sel.innerHTML = `<option value="">Bölümler yüklenemedi</option>`;
+      this.paintDropdown("faculty", "Fakülteler yüklenemedi", [], true);
+      this.paintDropdown("pack", "Bölümler yüklenemedi", [], true);
+      this.paintPackModal();
       this.notifyPack("error");
       return;
     }
@@ -111,6 +171,7 @@ const Shell = {
     if (this.pack && !this.packInfo()) { this.pack = null; try { localStorage.removeItem(this.PACK_KEY); } catch {} }
     this.renderPackSelect();
     this.packsReady = true;
+    this.paintPackModal();
     this.notifyPack("load");
   },
 
@@ -268,11 +329,33 @@ const Shell = {
     }
 
     this.pack = storageGet(this.PACK_KEY) || null;
-    const sel = $("pack-select");
-    if (sel) {
-      this.renderPackSelect();
-      sel.addEventListener("change", () => this.setPack(sel.value));
+    for (const dd of document.querySelectorAll(".dd")) {
+      dd.querySelector(".dd-btn").addEventListener("click", (e) => { e.stopPropagation(); if (this.packs) this.toggleDropdown(dd.dataset.dd); });
+      dd.querySelector(".dd-menu").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const opt = e.target.closest(".dd-opt");
+        if (!opt) return;
+        if (dd.dataset.dd === "faculty") {
+          const changed = opt.dataset.value !== this.faculty;
+          this.faculty = opt.dataset.value;
+          this.renderPackSelect();
+          this.toggleDropdown(changed ? "pack" : null); // yeni fakültede sıradaki adım bölüm seçmek
+        } else {
+          this.toggleDropdown(null);
+          this.setPack(opt.dataset.value);
+        }
+      });
     }
+    document.addEventListener("click", () => this.toggleDropdown(null));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") this.toggleDropdown(null); });
+    const modal = $("pack-modal");
+    if (modal) modal.addEventListener("click", (e) => {
+      const f = e.target.closest("[data-faculty]");
+      if (f) { this.modalFaculty = f.dataset.faculty; this.paintPackModal(); return; }
+      const b = e.target.closest("[data-pack]");
+      if (b) this.setPack(b.dataset.pack);
+      if (e.target.closest("[data-retry]")) this.loadPacks();
+    });
     this.paintToolCount();
     this.loadStatus();
     this.loadPacks();

@@ -215,27 +215,11 @@ function packChangeNote(info, hadTranscript, hadPrevious) {
 }
 const NO_PLAN_TITLE = "Bu bölümün öğretim planı henüz sistemde yok";
 
-// Seçili bölüme göre arayüz: "Hangi bölümdesiniz?" kartı (seçim yoksa), yazı kutusu ve gönder düğmesi, transkript düğmesi
+// Seçili bölüme göre arayüz (bölüm seçimi penceresi shell.js'te): yazı kutusu ve gönder düğmesi, transkript düğmesi
 // (plan yoksa kapalı), örnek soru çipleri (ders programı / plan yoksa gizli).
 function paintPackUi() {
   const none = !Shell.pack;
   const failed = Shell.packsError; // /packs alınamadı: kayıtlı bölüm olsa da kart hata ve "Tekrar dene" ile görünür
-  $("pack-card").hidden = !none && !failed;
-  if (none || failed) {
-    const groups = new Map();
-    for (const p of Shell.packs || []) {
-      const key = p.fakulte || "Diğer";
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(p);
-    }
-    $("pack-opts").innerHTML = Shell.packsError
-      ? `<p class="pack-error">Bölüm listesi yüklenemedi. Sunucuya ulaşılamıyor olabilir.</p>` +
-        `<button class="chip" type="button" data-retry="packs">Tekrar dene</button>`
-      : Shell.packs
-      ? [...groups].map(([fak, list]) => `<h3>${escapeHtml(fak)}</h3><div class="pack-opts">` +
-          list.map((p) => `<button class="chip" type="button" data-pack="${escapeHtml(p.id)}">${escapeHtml(p.ad)}</button>`).join("") + `</div>`).join("")
-      : `<p>Bölüm listesi yükleniyor…</p>`;
-  }
   $("q").disabled = none || failed;
   $("q").placeholder = failed ? "Bölüm listesi yüklenemedi" : none ? "Önce bölümünüzü seçin"
     : questionPlaceholder((c) => Shell.hasCap(c));
@@ -499,11 +483,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("chips").addEventListener("click", (e) => { if (e.target.classList.contains("chip")) send(e.target.textContent); });
 
-  $("pack-opts").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-pack]");
-    if (b) Shell.setPack(b.dataset.pack);
-    if (e.target.closest("[data-retry]")) Shell.loadPacks();
-  });
   Shell.onPack(onPackChange);
   paintPackUi();
 
