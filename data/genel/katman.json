@@ -1,0 +1,29 @@
+{
+  "ad": "Bolu Abant İzzet Baysal Üniversitesi",
+  "tur": "universite",
+  "belgeler": [
+    "alan dışı seçmeli ders yönergesi.pdf",
+    "engelli öğrenciler danışma ve koordinasyon.pdf",
+    "engelli öğrenciler için eğitim ve ölçme değerlendirme yönergesi.pdf",
+    "intibak yönergesi.pdf",
+    "kurumlar arası kredi transferi.pdf",
+    "lisansüstü eğitim enst müdürlüğü lisansüstü tez benzerlik.pdf",
+    "lisansüstü eğitim yönetmeliği.pdf",
+    "lisansüstü eğitim öğretim.pdf",
+    "mezun ogrenci verilecek belgelerin duzenlenmesi yonergesi.pdf",
+    "ogrenci-kayıt-yonerge.pdf",
+    "ogrenci_danismanligi.pdf",
+    "Ogrenci_disiplin_Isleri.pdf",
+    "uygulamali-egitimler-yonergesi.pdf",
+    "uzaktan eğitim.pdf",
+    "uzaktan-ogretime-iliskin-usul-esas.pdf",
+    "yandal programı.pdf",
+    "yatay-gecis-yonergesi.pdf",
+    "çift anadal program yönergesi.pdf",
+    "önlisans lisans eğitim öğretim.pdf",
+    "önlisans mezunu lisans öğrenimine devam.pdf",
+    "öğrenci sağlık işleri ve sağlık raporları.pdf",
+    "akademik-takvim-2026-2027.pdf"
+  ],
+  "kurallar": "kurallar/yonetmelik_kurallari.json"
+}

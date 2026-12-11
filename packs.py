@@ -1,0 +1,205 @@
+"""Veri paketi yükleyici: data/ altındaki katmanları (üniversite -> fakülte -> bölüm) zincire dizer.
+
+Paket kimliği bölüm klasörünün yoludur ("muhendislik/bilgisayar"). Zincir klasör ağacından kurulur: önce kökteki
+`genel` katmanı, sonra paket yolunun üst klasörlerinden başlayarak `katman.json` taşıyan her klasör (üstten alta).
+Yollar manifestin klasörüne göre çözülür. Okumalar her çağrıda tazedir (önbellek yok).
+Kurallar (`kurallar` alanı) bu modülde yüklenmez; birleştirme sonraki adımdır.
+"""
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import config
+
+MANIFEST = "katman.json"
+KINDS = ("universite", "fakulte", "bolum")
+GENEL = "genel"
+
+
+class PackError(Exception):
+    """Manifest, zincir ya da dosya hatası; mesajda katman kimliği bulunur."""
+
+
+class NoCatalogError(PackError):
+    """Kayıt yılına uyan öğretim planı (katalog) yok."""
+
+
+@dataclass
+class Layer:
+    id: str
+    name: str
+    kind: str
+    dir: Path
+    manifest: dict = field(default_factory=dict)
+
+
+def _read_json(path, layer_id):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise PackError(f"{layer_id}: {path.name} okunamadı: {e}")
+
+
+def _document_index(root):
+    """root altındaki belge dosyalarının ad -> yol sözlüğü (config.data_file ile aynı tekillik kuralı)."""
+    index = {}
+    for path in Path(root).rglob("*"):
+        if path.is_file() and path.suffix.lower() in config.DOCUMENT_SUFFIXES:
+            if path.name in index:
+                raise PackError(f"{root} altında aynı adlı iki belge var: {index[path.name]} ve {path}")
+            index[path.name] = path
+    return index
+
+
+def _range(entry, layer_id):
+    r = entry.get("kayit_yili", {})
+    lo, hi = r.get("ilk"), r.get("son")
+    if lo is not None and hi is not None and lo > hi:
+        raise PackError(f"{layer_id}: kayit_yili aralığı ters: {r}")
+    return lo, hi
+
+
+def _contains(lo, hi, year):
+    return (lo is None or lo <= year) and (hi is None or year <= hi)
+
+
+def _overlap(a, b):
+    (alo, ahi), (blo, bhi) = a, b
+    return (alo is None or bhi is None or alo <= bhi) and (blo is None or ahi is None or blo <= ahi)
+
+
+def _load_layer(layer_dir, layer_id):
+    manifest = _read_json(layer_dir / MANIFEST, layer_id)
+    for key in ("ad", "tur"):
+        if key not in manifest:
+            raise PackError(f"{layer_id}: katman.json'da zorunlu '{key}' alanı yok")
+    if manifest["tur"] not in KINDS:
+        raise PackError(f"{layer_id}: bilinmeyen tur '{manifest['tur']}'")
+    return Layer(layer_id, manifest["ad"], manifest["tur"], layer_dir, manifest)
+
+
+class Pack:
+    def __init__(self, pack_id, chain, root):
+        self.id = pack_id
+        self.chain = chain
+        self.name = chain[-1].name
+        self._root = Path(root)
+        self._validate()
+
+    # --- doğrulama ---
+
+    def _validate(self):
+        index = None
+        for layer in self.chain:
+            m = layer.manifest
+            belgeler = m.get("belgeler") or []
+            if belgeler:
+                index = index if index is not None else _document_index(self._root)
+                for name in belgeler:
+                    if name not in index:
+                        raise PackError(f"{layer.id}: 'belgeler' içindeki '{name}' {self._root} altında yok")
+            ranges = [_range(p, layer.id) for p in m.get("planlar") or []]
+            for i, a in enumerate(ranges):
+                for b in ranges[i + 1:]:
+                    if _overlap(a, b):
+                        raise PackError(f"{layer.id}: çakışan kayit_yili aralıkları: {a} ve {b}")
+            for rel in self._files(layer):
+                if not (layer.dir / rel).is_file():
+                    raise PackError(f"{layer.id}: manifestte geçen dosya yok: {rel}")
+
+    @staticmethod
+    def _files(layer):
+        m = layer.manifest
+        files = [p["dosya"] for p in m.get("planlar") or []]
+        for key in ("esdegerlikler", "personel"):
+            if m.get(key):
+                files.append(m[key])
+        if m.get("ders_programi"):
+            files.append(m["ders_programi"]["dosya"])
+        return files
+
+    # --- yardımcılar ---
+
+    def _nearest(self, key):
+        """Zincirde alttan yukarı bakıp `key` alanı dolu olan ilk katman (yoksa None)."""
+        for layer in reversed(self.chain):
+            if layer.manifest.get(key):
+                return layer
+        return None
+
+    # --- veri erişimi ---
+
+    @property
+    def capabilities(self):
+        caps = set()
+        for key, cap in (("planlar", "plan"), ("ders_programi", "schedule"), ("personel", "staff")):
+            if self._nearest(key):
+                caps.add(cap)
+        return caps
+
+    def plan_for(self, kayit_yili):
+        """Kayıt yılına uyan öğretim planı. `kayit_yili` None ise yalnız bütün yılları kapsayan ({}) plan eşleşir."""
+        layer = self._nearest("planlar")
+        if layer is None:
+            raise NoCatalogError(f"{self.id}: pakette öğretim planı yok")
+        for entry in layer.manifest["planlar"]:
+            lo, hi = _range(entry, layer.id)
+            hit = (lo is None and hi is None) if kayit_yili is None else _contains(lo, hi, kayit_yili)
+            if hit:
+                return _read_json(layer.dir / entry["dosya"], layer.id)
+        raise NoCatalogError(f"{self.id}: {kayit_yili} kayıt yılı için öğretim planı yok")
+
+    def schedule(self):
+        layer = self._nearest("ders_programi")
+        return _read_json(layer.dir / layer.manifest["ders_programi"]["dosya"], layer.id) if layer else None
+
+    def staff(self):
+        layer = self._nearest("personel")
+        return _read_json(layer.dir / layer.manifest["personel"], layer.id) if layer else None
+
+    def equivalences(self):
+        layer = self._nearest("esdegerlikler")
+        if layer is None:
+            return []
+        return _read_json(layer.dir / layer.manifest["esdegerlikler"], layer.id)["esdegerlikler"]
+
+    def documents(self):
+        """Zincirin bütün belge adları (üstten alta, tekrarsız)."""
+        names = []
+        for layer in self.chain:
+            for name in layer.manifest.get("belgeler") or []:
+                if name not in names:
+                    names.append(name)
+        return names
+
+
+def load(pack_id, root=config.DATA_DIR):
+    root = Path(root)
+    pack_dir = root / pack_id
+    if not (pack_dir / MANIFEST).is_file():
+        raise PackError(f"{pack_id}: paket yok ({MANIFEST} bulunamadı)")
+    chain = []
+    if pack_id != GENEL and (root / GENEL / MANIFEST).is_file():
+        chain.append(_load_layer(root / GENEL, GENEL))
+    parts = Path(pack_id).parts
+    for i in range(1, len(parts) + 1):
+        layer_id = "/".join(parts[:i])
+        layer_dir = root.joinpath(*parts[:i])
+        if (layer_dir / MANIFEST).is_file() and layer_id != GENEL:
+            chain.append(_load_layer(layer_dir, layer_id))
+    if chain[-1].dir != pack_dir:
+        raise PackError(f"{pack_id}: paket klasörünün manifesti okunamadı")
+    return Pack(pack_id, chain, root)
+
+
+def available(root=config.DATA_DIR):
+    """`tur == "bolum"` olan bütün paketlerin kimlikleri (sıralı)."""
+    root = Path(root)
+    ids = []
+    for path in root.rglob(MANIFEST):
+        try:
+            if json.loads(path.read_text(encoding="utf-8")).get("tur") == "bolum":
+                ids.append(path.parent.relative_to(root).as_posix())
+        except (OSError, ValueError):
+            continue
+    return sorted(ids)

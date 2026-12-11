@@ -1,0 +1,26 @@
+{
+  "ad": "Bilgisayar Mühendisliği",
+  "tur": "bolum",
+  "transkript_bolum_adlari": [
+    "Bilgisayar Mühendisliği"
+  ],
+  "belgeler": [
+    "bilgisayar müh lisans yatay geçiş yönetmeliği.pdf",
+    "bilgisayar müh staj uygulama esasları.pdf",
+    "öğretim planı.pdf",
+    "BILG_2021.pdf",
+    "2026_27_Güz_Lisans_v2.pdf"
+  ],
+  "planlar": [
+    {
+      "dosya": "mufredat/bilgisayar_2024-2025.json",
+      "kayit_yili": {}
+    }
+  ],
+  "esdegerlikler": "mufredat/esdegerlikler.json",
+  "ders_programi": {
+    "dosya": "ders_programi/bilgisayar_2026-2027_guz.json",
+    "donem": "2026-2027 Güz"
+  },
+  "personel": "personel.json"
+}
