@@ -10,6 +10,11 @@ manifestleri, kural birleştirme; regression snapshot'ları ve 472 test PASS, fi
 `feat/gida-pack`. Tasarım: `docs/superpowers/specs/2026-12-11-veri-paketi-design.md`; plan:
 `docs/superpowers/plans/2026-12-11-pack-loader.md`.
 
+Son incelemeden sonraki branch'lere taşınanlar:
+- `feat/gida-pack`: manifestte eksik anahtar (`planlar[].dosya`, `ders_programi.dosya`) `KeyError` yerine `PackError` versin.
+- `feat/pack-aware-agent` (API `paket` alanı gelince): paket kimliği doğrulansın (yalnız `tur: bolum`, `..` ve `genel`
+  reddedilsin); `packs.available()` bozuk manifesti sessizce atlamasın, hata versin.
+
 ## Eski: Kaldığımız yer (2026-10-29 akşam)
 
 Çalışma branch'i `exp/haiku-agent` (main şimdilik önemli değil; kod branch'te, deney kayıtları ve soru setleri iki
