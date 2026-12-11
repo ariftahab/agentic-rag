@@ -179,7 +179,6 @@ class ChatService:
         built = self._agent_factory(pack_id)  # saniyeler sürebilir: kilit dışında kurulur (log yazımını bekletmesin)
         with self._lock:
             agent = self._agents.setdefault(pack_id, built)
-            self.agent = self.agent or agent
         return agent
 
     # --- Kayıt yardımcıları ---

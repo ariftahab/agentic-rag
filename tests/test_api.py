@@ -377,7 +377,7 @@ def test_packs_lists_eight_departments_sorted_with_capabilities(tmp_path):
     assert bilgisayar["capabilities"] == ["plan", "schedule", "staff"]
 
 
-@pytest.mark.parametrize("paket", ["genel", "../genel", "muhendislik", "muhendislik/yok"])
+@pytest.mark.parametrize("paket", ["genel", "../genel", "muhendislik", "muhendislik/yok", "C:/x"])
 def test_invalid_pack_is_rejected_with_422(tmp_path, paket):
     client, factory = pack_client(tmp_path)
     res = client.post("/agent/ask", json={"question": QUESTION, "paket": paket})
