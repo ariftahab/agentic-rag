@@ -24,7 +24,7 @@ from tools.schedule import DAYS, SCHEDULE_PATH, load_schedule
 PLAN_PATH = config.DATA_DIR / "muhendislik" / "gida" / "mufredat" / "gida_2024-2025.json"  # pack manifestinden bağımsız (manifest bu çıktıyı bekler)
 PDF_PATH = config.DATA_DIR / "muhendislik" / "gida" / "ders_programi" / "gıda 2026-2027 güz ders programı.pdf"
 OUT_PATH = config.DATA_DIR / "muhendislik" / "gida" / "ders_programi" / "gida_2026-2027_guz.json"
-SOURCE = "BAİBÜ Gıda Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı (gıda 2026-2027 güz ders programı.pdf)"
+SOURCE = "BAİBÜ Gıda Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı (data/gıda 2026-2027 güz ders programı.pdf)"
 COLUMNS = {1: (2, 4), 2: (5, 7), 3: (8, 10), 4: (11, 13)}  # sınıf -> (ders adı, derslik) sütunu
 ALIASES = {"Gıda İş Etiği": "Gıda ve İş Etiği", "A.İ.İ.T. I": "Atatürk İlkeleri ve İnkılap Tarihi I"}
 SUFFIX_RE = re.compile(r"\s*\([^)]*\)\s*$")
