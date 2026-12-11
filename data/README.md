@@ -35,7 +35,14 @@ Alanlar (`ad` ve `tur` zorunlu, gerisi isteğe bağlı; yollar manifestin klasö
 - `ad`, `tur` (`universite` | `fakulte` | `bolum`), `belgeler` (belge dosya adları; `data/` altında bulunmalı).
 - `planlar`: `[{"dosya": ..., "kayit_yili": {"ilk": 2021, "son": 2023}}]`; `ilk`/`son` boş olabilir, `{}` bütün yılları kapsar.
 - `esdegerlikler`, `personel`, `kurallar` (dosya yolu), `ders_programi` (`{"dosya": ..., "donem": ...}`),
-  `transkript_bolum_adlari` (bölüm; kod henüz okumaz, pack-aware agent'ta (`agent_h11`) okunacak).
+  `transkript_bolum_adlari` (bölüm; `agent_h11` okur: transkriptteki bölüm adı listede yoksa transkript reddedilir),
+  `duyuru_birimi` (bölüm; duyuru biriminin adı, başka bölümlerin duyurularını dışlayan filtreyi yönetir; personel sorguları bölüm adını kullanır), `duyuru_sayfasi` (en yakın katman; bölümün duyuru listesi URL'si, "duyuru bulunamadı" metninde yazılır; tarayıcı listesi `scripts/scrape_site.py` `SOURCES` aynı URL'yi ayrıca tutar ve ayrıca güncellenir), `prompt_eki` (katman başına bir dosya; agent
+  prompt'una `{bolum_eki}` olarak eklenir, yoksa ek yok).
+
+**Yeni bölüm eklemek** yalnız manifest işidir: `data/muhendislik/<bölüm>/katman.json` doldurulur (kod değişmez); verisi
+olmayan yetenekler (plan, ders programı, personel) için agent ilgili tool'u açmaz; kurallar hiçbir tool'u açıp kapatmaz. Gıda'nın ders programı
+`python -m scripts.schedule_gida` dönüştürücüsüyle üretilir; Gıda'da tek katalog (2024-2025) bütün öğrencilere uygulanır
+(`kayit_yili: {}`).
 
 **Zincir kuralı:** `genel` katmanı geleneksel olarak en başa eklenir; diğer katmanlar paket yolunun üst klasörlerinden
 gelir (`muhendislik` → `muhendislik/bilgisayar`), üstten alta. `planlar`, `ders_programi`, `personel` ve `esdegerlikler`

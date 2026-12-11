@@ -341,3 +341,143 @@ def test_admin_skips_early_agent_records_without_question(tmp_path):
     make_client(tmp_path)
     service = app.dependency_overrides[get_service]()
     assert service.records() == [] and service.summary()["toplam"] == 0
+
+
+# --- Bölüm paketi (paket) ---
+
+import config  # noqa: E402
+
+
+class SpyFactory:
+    """agent_factory yerine: hangi paketler için kaç agent kurulduğunu sayar; her agent hazır cevap verir."""
+
+    def __init__(self):
+        self.built = []
+
+    def __call__(self, pack_id):
+        self.built.append(pack_id)
+        return AdvisorAgent(llm=ScriptedChatModel([AIMessage(content="paket cevabı")] * 5), plan=PLAN, retriever=None)
+
+
+def pack_client(tmp_path):
+    factory = SpyFactory()
+    service = ChatService(FakeBot(), "EXP-TEST", log_dir=tmp_path, agent_factory=factory)
+    app.dependency_overrides[get_service] = lambda: service
+    return TestClient(app), factory
+
+
+def test_packs_lists_eight_departments_sorted_with_capabilities(tmp_path):
+    res = make_client(tmp_path).get("/packs")
+    assert res.status_code == 200
+    rows = res.json()
+    assert len(rows) == 8
+    assert [r["id"] for r in rows] == sorted(r["id"] for r in rows)
+    bilgisayar = next(r for r in rows if r["id"] == config.VARSAYILAN_PAKET)
+    assert bilgisayar["ad"] and bilgisayar["fakulte"]
+    assert bilgisayar["capabilities"] == ["plan", "schedule", "staff"]
+
+
+@pytest.mark.parametrize("paket", ["genel", "../genel", "muhendislik", "muhendislik/yok", "C:/x"])
+def test_invalid_pack_is_rejected_with_422(tmp_path, paket):
+    client, factory = pack_client(tmp_path)
+    res = client.post("/agent/ask", json={"question": QUESTION, "paket": paket})
+    assert res.status_code == 422
+    assert factory.built == []
+
+
+def test_request_without_pack_goes_to_default_pack_and_is_logged(tmp_path):
+    client, factory = pack_client(tmp_path)
+    assert client.post("/agent/ask", json={"question": QUESTION}).status_code == 200
+    assert factory.built == [config.VARSAYILAN_PAKET]
+    record = json.loads((tmp_path / "agent.jsonl").read_text(encoding="utf-8"))
+    assert record["paket"] == config.VARSAYILAN_PAKET
+
+
+def test_one_agent_per_pack_is_cached_and_logged(tmp_path):
+    client, factory = pack_client(tmp_path)
+    other = next(p for p in client.get("/packs").json() if p["id"] != config.VARSAYILAN_PAKET)["id"]
+    for paket in (other, other, config.VARSAYILAN_PAKET):
+        assert client.post("/agent/ask", json={"question": QUESTION, "paket": paket}).status_code == 200
+    assert factory.built == [other, config.VARSAYILAN_PAKET]
+    lines = (tmp_path / "agent.jsonl").read_text(encoding="utf-8").splitlines()
+    assert [json.loads(l)["paket"] for l in lines] == [other, other, config.VARSAYILAN_PAKET]
+
+
+def test_admin_records_carry_the_pack(tmp_path, monkeypatch):
+    monkeypatch.setenv("ADMIN_PASSWORD", "x")
+    client, _ = pack_client(tmp_path)
+    client.post("/agent/ask", json={"question": QUESTION})
+    rows = client.get("/admin/records", auth=("admin", "x")).json()
+    assert rows[0]["pack"] == config.VARSAYILAN_PAKET
+
+
+# --- /files/: paket belgeleri agent kurulmadan sunulur ---
+
+def test_pack_documents_are_served_without_building_their_agents(tmp_path):
+    from app.service import pack_documents
+    client, factory = pack_client(tmp_path)
+    docs = pack_documents()
+    gida = [d for d in docs if "gida" in d.lower() or "gıda" in d.lower()]
+    assert gida
+    for source in docs:
+        if (config.DATA_DIR / source).is_file():
+            assert client.get(f"/files/{source}").status_code == 200
+    assert factory.built == []
+
+
+class HandoffRunner:
+    """agent_h11 cevabı kod çalıştırıcıya devreder; sahte çalıştırıcı hazır cevap döner."""
+
+    def handoff(self, system, messages, tools, execute, files, **kwargs):
+        return {"answer": "cevap", "steps": [], "requests": 1, "duration_ms": 1, "tokens": {}, "stop_reason": "end_turn",
+                "review": None}
+
+
+def test_files_still_work_after_a_real_pack_agent_exists(tmp_path):
+    import packs
+    from app.service import pack_documents
+    pid = config.VARSAYILAN_PAKET
+    service = ChatService(FakeBot(), "EXP-TEST", log_dir=tmp_path, agent_factory=lambda p: AdvisorAgent(
+        llm=ScriptedChatModel([AIMessage(content="x")]), plan=None, retriever=None, prompt_version="agent_h11",
+        pack=packs.load_department(p), code_runner=HandoffRunner()))
+    app.dependency_overrides[get_service] = lambda: service
+    client = TestClient(app)
+    source = next(s for s in pack_documents() if (config.DATA_DIR / s).is_file())
+    before = client.get(f"/files/{source}").status_code
+    assert client.post("/agent/ask", json={"question": QUESTION, "paket": pid}).status_code == 200
+    assert (before, client.get(f"/files/{source}").status_code) == (200, 200)
+
+
+# --- Mutasyon testinde yakalanmayan durumlar ---
+
+def test_packs_endpoint_names_the_faculty_not_the_university(tmp_path):
+    for p in make_client(tmp_path).get("/packs").json():
+        assert p["fakulte"] == "Mühendislik Fakültesi", p
+
+
+def test_quota_error_is_recognised_from_the_message_alone():
+    from app.api import _llm_error
+    assert "kotası" in _llm_error(RuntimeError("429 Too Many Requests")).detail
+    assert "kotası" in _llm_error(type("ResourceExhausted", (Exception,), {})("x")).detail
+
+
+def test_logs_keep_turkish_characters_readable(tmp_path):
+    client = make_client(tmp_path, [AIMessage(ANSWER)])
+    client.post("/agent/ask", json={"question": QUESTION})
+    assert QUESTION in log_text(tmp_path)
+
+
+def test_service_without_factory_cannot_build_other_department_agents(tmp_path):
+    make_client(tmp_path)
+    service = app.dependency_overrides[get_service]()
+    with pytest.raises(RuntimeError, match="Agent kurulmamış"):
+        service.agent_for("muhendislik/gida")
+
+
+def test_injected_agent_documents_are_served(tmp_path, monkeypatch):
+    import config
+    make_client(tmp_path)
+    service = app.dependency_overrides[get_service]()
+    service.agent.documents = {"yalniz-agent.pdf": "Agent belgesi"}
+    monkeypatch.setattr(config, "data_file", lambda name: Path("data") / name)
+    assert service.pdf_path("yalniz-agent.pdf") == Path("data") / "yalniz-agent.pdf"

@@ -98,7 +98,7 @@ her değişiklik "kod iyileştirmesi" olarak değil, **deney** olarak yapılır:
 - Windows'ta Türkçe çıktı için `PYTHONIOENCODING=utf-8` gerekebilir.
 
 ## Mimari
-**Güncel durum (2026-10-23):** production **EXP-007** = EXP-001 (campus-chatbot EXP-038'in retrieval hattı) + 3.5-flash-lite: corpus **v1**
+**Güncel durum (2026-12-11):** production **EXP-022** = EXP-007 + corpus **v2** (v1 + 9 fakülte ve bölüm mevzuatı; agent_h11 her bölüme yalnız zincirindeki belgeleri gösterir, `Pack.visible_documents`). EXP-007 = EXP-001 (campus-chatbot EXP-038'in retrieval hattı) + 3.5-flash-lite: corpus **v1**
 (24 belge: Mühendislik Fakültesi öğrencisinin danışmanlığında gereken mevzuat + lisansüstü), pdfplumber, `structural_v2`,
 bge-m3, hybrid (vector 30 + BM25 30, RRF) + bge-reranker fp16 (30 aday → 5 chunk), `gemini-3.5-flash-lite`, tek prompt
 `v1`, sabit cevap `summer_v1` (yaz okulu). Kapsam mekanizmaları (netleştirme, kapsam tamamlama, staj sabit cevabı)
@@ -133,10 +133,17 @@ olmak için kaç kredi lazım" gibi tool calling). Belge ne kadar az o kadar iyi
   (2024-2025 öğretim planı) ve `data/genel/kurallar/` (yönetmelik kuralları); bölüm kuralları (`data/muhendislik/bilgisayar/kurallar.json`) `packs` ile birleştirilir. `data/` katmanları: `data/README.md`. Komut: `python -m tools.graduation <pdf>`.
 - `packs.py` — veri paketi yükleyici: `packs.load("muhendislik/bilgisayar")` katmanları (`genel` → fakülte → bölüm, her klasörde
   `katman.json`) zincire dizer; `plan_for(kayit_yili)`, `schedule()`, `staff()`, `equivalences()`, `documents()`, `rules()` (zincir
-  boyunca birleşir), `rules_hash()`. Hata: `PackError`, `NoCatalogError`. `tools.graduation` bunu içe aktarır. Ayrıntı: `data/README.md`.
+  boyunca birleşir), `rules_hash()`; ayrıca `load_department()`, `available()` (bozuk manifestte hata verir), `prompt_supplement()`
+  (manifestteki `prompt_eki`), `announcement_unit` (`duyuru_birimi`), `transcript_department_names` (`transkript_bolum_adlari`;
+  başka bölümün transkripti reddedilir). Hata: `PackError`, `NoCatalogError`. `tools.graduation` bunu içe aktarır. Ayrıntı: `data/README.md`.
 - `agent.py` — elle yazılmış agent döngüsü (`bind_tools`, LangGraph yok), tool'lar `search_regulations`,
   `analyze_transcript`, `confirm_equivalence`, `simulate_courses` (what-if), `get_course_schedule`,
-  `get_offered_electives`; prompt `agent_v4` (EXP-003; v1-v3 korunur).
+  `get_offered_electives`; prompt `agent_v4` (EXP-003; v1-v3 korunur). **Web agent'ı `agent_h11`** (2026-12-11, h10 şablonu +
+  `{bolum_adi}`/`{bolum_eki}`): `AdvisorAgent(pack=...)` seçilen bölümün paketini okur, tool'lar `TOOL_CAPABILITIES` ile
+  pakette verisi olana göre açılır; Bilgisayar için h10 ile aynı isteği gönderir (regression testi).
+  **Bölüm seçimi:** `/agent/ask` `paket` alır (geçersizse 422), `GET /packs`, bölüm başına ayrı agent, `paket` `logs/agent.jsonl`'da;
+  arayüzde bölüm seçici (bölüm değişince yeni sohbet, chip/transkript/Araçlar yeteneğe göre). Veri olan bölümler: Bilgisayar
+  (tam) ve Gıda (plan, ders programı, kurallar, personel); diğer 6 mühendislik bölümünün manifesti ve personel listesi (`get_academic_staff`) var, plan ve ders programı verisi yok.
 - `tools/schedule.py` — bu dönemin ders programı; günün dersleri ve yuva etiketlerinden açılan seçmeliler.
 - `tools/` ayrıca `gpa.py` (not ortalaması), `announcements.py` (duyuru ve personel sorguları), `codeact.py` (anlık tool).
   `scripts/scrape_site.py` — gece duyuru taraması (`python -m scripts.scrape_site`).

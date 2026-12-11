@@ -115,3 +115,7 @@ a.source-chip { display: inline-block; text-decoration: none; }
   /* iOS Safari, 16px'ten küçük yazı alanına odaklanınca sayfayı otomatik yakınlaştırır. */
   .composer textarea { font-size: 16px; }
 }
+
+.tool-btn:disabled { opacity: .55; cursor: not-allowed; }
+.tool-btn:disabled:hover { color: var(--muted); border-color: var(--border); }
+.chip[hidden], .chips[hidden] { display: none; }

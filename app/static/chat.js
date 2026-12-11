@@ -5,6 +5,7 @@ const state = {
   history: [],                     // API'ye giden sade geçmiş: [{role, content}], kaynak listesi yok
   sessionId: crypto.randomUUID(),  // log'da bu sohbetin sorularını gruplar
   busy: false,
+  sendSeq: 0,                      // her gönderide artar; bölüm değişince de artar, eski isteğin busy'yi geri açmasını önler
   chat: null,                      // açık sohbet (Shell.chats içindeki nesne); ilk soruyla oluşur
   // Transkript ve eşdeğerlik teyitleri yalnız bu değişkende durur (localStorage/sessionStorage yok): sayfa
   // yenilenince ya da kapanınca kaybolur. Sunucu da saklamaz; her /agent/ask isteğine eklenir.
@@ -19,11 +20,12 @@ Shell.onShow("sohbet", () => {
   if (state.unread) { state.unread = false; scrollToBottom(); }
 });
 
+// gerek: örneğin çalışması için bölüm paketinde olması gereken yetenekler (shell.js hasCap); yoksa her bölümde gösterilir.
 const EXAMPLES = [
-  "Yatay geçiş başvurusu için not ortalaması şartı nedir?",
-  "Bugün hangi dersler var?",
-  "Bu dönem hangi seçmeli dersler açılıyor?",
-  "Mezun olmak için kaç AKTS eksiğim var?",
+  { t: "Yatay geçiş başvurusu için not ortalaması şartı nedir?" },
+  { t: "Bugün hangi dersler var?", gerek: ["schedule"] },
+  { t: "Bu dönem hangi seçmeli dersler açılıyor?", gerek: ["plan", "schedule"] },
+  { t: "Mezun olmak için kaç AKTS eksiğim var?", gerek: ["plan"] },
 ];
 
 // --- Token maliyeti ---
@@ -76,7 +78,7 @@ function setTitle(title) {
 }
 
 function updateSend() {
-  $("send").disabled = state.busy || !$("q").value.trim();
+  $("send").disabled = state.busy || !Shell.packsReady || !Shell.pack || !$("q").value.trim();
 }
 
 // Metin kutusu yazdıkça uzar (en fazla CSS'teki max-height kadar).
@@ -186,6 +188,69 @@ async function sendFeedback(btn, msgEl) {
   }
 }
 
+// --- Bölüm seçimi ---
+
+// Bölüm alanı olmayan eski sohbetler bu bölümle yapılmıştı.
+const DEFAULT_PACK = "muhendislik/bilgisayar";
+let pendingOpen = null; // /packs gelmeden istenen sohbet (ör. /?sohbet=<id>): liste gelince açılır
+
+function chatPack(chat) { return chat.pack || DEFAULT_PACK; }
+
+// Yazı kutusu ipucu bölümün yeteneklerine göre: mezuniyet durumu plana, ders programı ders programına bağlıdır.
+// hasCap: (yetenek) => bool. Mevzuat her bölümde vardır.
+function questionPlaceholder(hasCap) {
+  const topics = ["Mevzuat"];
+  if (hasCap("plan")) topics.push("mezuniyet durumu");
+  if (hasCap("schedule")) topics.push("ders programı");
+  const list = topics.length > 1 ? `${topics.slice(0, -1).join(", ")} veya ${topics[topics.length - 1]}` : topics[0];
+  return `${list} hakkında sorun…`;
+}
+
+// Bölüm değişince sohbet alanında gösterilen not. Transkript yüklüyse kaldırıldığı söylenir; bölüm ilk kez seçiliyorsa
+// (önceki yok) ve transkript de yoksa not gösterilmez.
+function packChangeNote(info, hadTranscript, hadPrevious) {
+  if (!info) return "";
+  if (hadTranscript) return `Bölüm: ${info.ad}. Yeni sohbet başladı; yüklü transkript kaldırıldı.`;
+  return hadPrevious ? `Bölüm: ${info.ad}. Yeni sohbet başladı.` : "";
+}
+const NO_PLAN_TITLE = "Bu bölümün öğretim planı henüz sistemde yok";
+
+// Seçili bölüme göre arayüz (bölüm seçimi penceresi shell.js'te): yazı kutusu ve gönder düğmesi, transkript düğmesi
+// (plan yoksa kapalı), örnek soru çipleri (ders programı / plan yoksa gizli).
+function paintPackUi() {
+  const none = !Shell.pack;
+  const failed = Shell.packsError; // /packs alınamadı: kayıtlı bölüm olsa da kart hata ve "Tekrar dene" ile görünür
+  $("q").disabled = none || failed;
+  $("q").placeholder = failed ? "Bölüm listesi yüklenemedi" : none ? "Önce bölümünüzü seçin"
+    : questionPlaceholder((c) => Shell.hasCap(c));
+  $("chips").hidden = none || failed;
+  $("chips").innerHTML = EXAMPLES.filter((e) => (e.gerek || []).every((c) => Shell.hasCap(c)))
+    .map((e) => `<button class="chip" type="button">${escapeHtml(e.t)}</button>`).join("");
+  const plan = Shell.hasCap("plan");
+  $("tr-btn").disabled = !plan;
+  $("tr-btn").title = plan ? $("tr-btn").dataset.title : NO_PLAN_TITLE;
+  updateSend();
+}
+
+// Bölüm değişince önceki bölümün geçmişi, transkripti ve teyitleri bu bölüme taşınmaz; yeni sohbet başlar.
+// "load" yalnız arayüzü tazeler (sayfa açılışında kayıtlı bölümün yeteneklerini yansıtır).
+function onPackChange(reason, previous = null) {
+  if (reason === "change") {
+    const hadTranscript = state.transcript !== null;
+    state.history = [];
+    state.transcript = null;
+    state.confirmations = {};
+    // Süren istek eski bölümün sohbetine aittir (cevabı yalnız oraya yazılır); yeni bölümde gönderi kilitli kalmasın.
+    state.sendSeq++;
+    state.busy = false;
+    newChat();
+    showTranscript();
+    trNote(packChangeNote(Shell.packInfo(), hadTranscript, previous !== null));
+  }
+  paintPackUi();
+  if (reason === "load" && pendingOpen) { const id = pendingOpen; pendingOpen = null; openChat(id); }
+}
+
 // --- Transkript ---
 
 function showTranscript() {
@@ -251,18 +316,26 @@ function storedAnswer(body) {
 
 async function send(text) {
   const question = (typeof text === "string" ? text : $("q").value).trim();
-  if (!question || state.busy) return;
+  if (!question || state.busy || !Shell.packsReady || !Shell.pack) return;
+  // Açık sohbet başka bir bölümde yapıldıysa geçmişi bu bölümün paketiyle gitmesin: yeni sohbet başlar.
+  let note = "";
+  if (state.chat && chatPack(state.chat) !== Shell.pack) {
+    newChat();
+    note = "Önceki sohbet başka bir bölümdeydi; soru yeni bir sohbet olarak gönderildi.";
+  }
   state.busy = true;
+  const seq = ++state.sendSeq;
   $("q").value = "";
   autoGrow();
   updateSend();
-  trNote("");
+  trNote(note);
   setEmpty(false);
 
   if (!state.chat) {
     state.chat = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(),
                    title: question.length > 48 ? `${question.slice(0, 48)}…` : question,
-                   sid: state.sessionId, transcript: false, msgs: [] };
+                   sid: state.sessionId, transcript: false, msgs: [],
+                   pack: Shell.pack, packAd: (Shell.packInfo() || {}).ad || null };
     Shell.chats.unshift(state.chat);
     Shell.currentId = state.chat.id;
     setTitle(state.chat.title);
@@ -284,7 +357,7 @@ async function send(text) {
     const body = await api("/agent/ask", {
       method: "POST",
       body: { question, history: state.history, session_id: chat.sid,
-              transcript: state.transcript, confirmations: state.confirmations },
+              transcript: state.transcript, confirmations: state.confirmations, paket: Shell.pack },
     });
     chat.msgs.push(storedAnswer(body));
     Shell.saveChats();
@@ -306,7 +379,7 @@ async function send(text) {
     Shell.saveChats();
     if (state.chat === chat) { typing.remove(); appendError(e.message); }
   } finally {
-    state.busy = false;
+    if (seq === state.sendSeq) state.busy = false; // bölüm değiştiyse busy zaten sıfırlandı (yeni istek olabilir)
     updateSend();
     if (state.chat === chat) {
       if (Shell.view === "sohbet") { scrollToBottom(); $("q").focus(); } else state.unread = true; // arka planda geldi
@@ -338,6 +411,13 @@ function sumCost(chat) {
 function openChat(id) {
   const chat = Shell.chats.find((c) => c.id === id);
   if (!chat) return;
+  // Sohbet başka bir bölümde yapıldıysa o bölüme geçilir (seçici de güncellenir); yeni sorular o bölüme gider.
+  if (!Shell.packsReady) { pendingOpen = id; return; }
+  let droppedTranscript = false;
+  if (chatPack(chat) !== Shell.pack && Shell.packInfo(chatPack(chat))) {
+    droppedTranscript = state.transcript !== null; // bölüm değişimi transkripti kaldırır (onPackChange)
+    Shell.setPack(chatPack(chat));
+  }
   state.chat = chat;
   Shell.currentId = id;
   chat.sid ||= crypto.randomUUID();
@@ -355,7 +435,7 @@ function openChat(id) {
     else if (m.r === "b") appendBot(m);
     else if (m.r === "e") appendError(m.t);
   }
-  trNote("");
+  trNote(droppedTranscript ? "Bölüm değişti, transkript kaldırıldı." : "");
   setEmpty(false);
   setTitle(chat.title);
   showTotalCost();
@@ -401,8 +481,10 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("tr-remove").addEventListener("click", removeTranscript);
 
-  $("chips").innerHTML = EXAMPLES.map((t) => `<button class="chip" type="button">${escapeHtml(t)}</button>`).join("");
   $("chips").addEventListener("click", (e) => { if (e.target.classList.contains("chip")) send(e.target.textContent); });
+
+  Shell.onPack(onPackChange);
+  paintPackUi();
 
   $("msgs").addEventListener("click", (e) => {
     const btn = e.target.closest(".rate button[data-rating]");

@@ -104,7 +104,7 @@ from tools.articles import document_line, load_document_info  # noqa: E402
 def test_document_info_covers_every_regulation_in_the_corpus():
     import config
     info = load_document_info()
-    regulations = [p.name for p in config.corpus_paths("v1") if "takvim" not in p.name]
+    regulations = [p.name for p in config.corpus_paths("v2") if "takvim" not in p.name]  # v2, v1'in üst kümesi
     assert sorted(info) == sorted(regulations)
     assert all(1 <= d["duzey_sira"] <= 4 for d in info.values())
     assert all(d.get("kabul") or d.get("son_degisiklik") or d.get("tarih_notu") for d in info.values())

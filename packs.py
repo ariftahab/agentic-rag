@@ -7,6 +7,7 @@ Kurallar (`kurallar` alanı) zincir boyunca birleştirilir: aynı `id` yerinde d
 bir kuralın önüne) eklenir. `tools.graduation` bu modülü içe aktarır; tersi yapılmaz.
 """
 import copy
+import functools
 import hashlib
 import json
 from dataclasses import dataclass, field
@@ -43,6 +44,14 @@ def _read_json(path, layer_id):
         raise PackError(f"{layer_id}: {path.name} okunamadı: {e}")
 
 
+def _read_manifest(path, layer_id):
+    """`katman.json` okur; sözlük değilse katmanı adlandıran PackError."""
+    data = _read_json(path, layer_id)
+    if not isinstance(data, dict):
+        raise PackError(f"{layer_id}: {path.name} bir sözlük olmalı, {type(data).__name__} bulundu")
+    return data
+
+
 def _document_index(root):
     """root altındaki belge dosyalarının ad -> yol sözlüğü (config.data_file ile aynı tekillik kuralı)."""
     index = {}
@@ -55,8 +64,15 @@ def _document_index(root):
 
 
 def _range(entry, layer_id):
+    if not isinstance(entry, dict):
+        raise PackError(f"{layer_id}: 'planlar' öğesi sözlük olmalı: {entry!r}")
     r = entry.get("kayit_yili", {})
+    if not isinstance(r, dict):
+        raise PackError(f"{layer_id}: kayit_yili sözlük olmalı: {r!r}")
     lo, hi = r.get("ilk"), r.get("son")
+    for bound in (lo, hi):
+        if bound is not None and (not isinstance(bound, int) or isinstance(bound, bool)):
+            raise PackError(f"{layer_id}: kayit_yili uçları int ya da null olmalı: {r}")
     if lo is not None and hi is not None and lo > hi:
         raise PackError(f"{layer_id}: kayit_yili aralığı ters: {r}")
     return lo, hi
@@ -88,7 +104,7 @@ def apply_regulation_only(rules, regulation_only):
 
 
 def _load_layer(layer_dir, layer_id):
-    manifest = _read_json(layer_dir / MANIFEST, layer_id)
+    manifest = _read_manifest(layer_dir / MANIFEST, layer_id)
     for key in ("ad", "tur"):
         if key not in manifest:
             raise PackError(f"{layer_id}: katman.json'da zorunlu '{key}' alanı yok")
@@ -129,12 +145,20 @@ class Pack:
     @staticmethod
     def _files(layer):
         m = layer.manifest
-        files = [p["dosya"] for p in m.get("planlar") or []]
+        files = []
+        for p in m.get("planlar") or []:
+            if not isinstance(p, dict) or "dosya" not in p:
+                raise PackError(f"{layer.id}: 'planlar' öğesinde 'dosya' alanı yok: {p!r}")
+            files.append(p["dosya"])
         for key in ("esdegerlikler", "personel", "kurallar"):
             if m.get(key):
                 files.append(m[key])
         if m.get("ders_programi"):
+            if not isinstance(m["ders_programi"], dict) or "dosya" not in m["ders_programi"]:
+                raise PackError(f"{layer.id}: 'ders_programi' içinde 'dosya' alanı yok")
             files.append(m["ders_programi"]["dosya"])
+        if m.get("prompt_eki"):
+            files.append(m["prompt_eki"])
         return files
 
     # --- yardımcılar ---
@@ -147,6 +171,11 @@ class Pack:
         return None
 
     # --- veri erişimi ---
+
+    @property
+    def root(self):
+        """Paketin yüklendiği data kökü (aynı kökteki diğer paketler için: `available(pack.root)`)."""
+        return self._root
 
     @property
     def capabilities(self):
@@ -216,6 +245,35 @@ class Pack:
         raw = json.dumps(self._merged_rules(), sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
+    def prompt_supplement(self):
+        """Zincirin `prompt_eki` dosyalarının metni (üstten alta, aralarında boş satır; yoksa "")."""
+        parts = []
+        for layer in self.chain:
+            rel = layer.manifest.get("prompt_eki")
+            if rel:
+                try:
+                    parts.append((layer.dir / rel).read_text(encoding="utf-8").strip())
+                except (OSError, ValueError) as e:  # UnicodeDecodeError ValueError'dır
+                    raise PackError(f"{layer.id}: {rel} okunamadı: {e}")
+        return "\n\n".join(parts)
+
+    @property
+    def announcement_unit(self):
+        """En yakın katmanın `duyuru_birimi` alanı (yoksa None)."""
+        layer = self._nearest("duyuru_birimi")
+        return layer.manifest["duyuru_birimi"] if layer else None
+
+    @property
+    def announcement_page(self):
+        """En yakın katmanın `duyuru_sayfasi` alanı: duyuru listesinin URL'si (yoksa None)."""
+        layer = self._nearest("duyuru_sayfasi")
+        return layer.manifest["duyuru_sayfasi"] if layer else None
+
+    @property
+    def transcript_department_names(self):
+        """Bölüm katmanının `transkript_bolum_adlari` alanı (yoksa [])."""
+        return list(self.chain[-1].manifest.get("transkript_bolum_adlari") or [])
+
     def documents(self):
         """Zincirin bütün belge adları (üstten alta, tekrarsız)."""
         names = []
@@ -224,6 +282,22 @@ class Pack:
                 if name not in names:
                     names.append(name)
         return names
+
+    def visible_documents(self, names):
+        """`names` içinden bu bölümün görebileceği belgeler (agent_h11'in retrieval süzgeci): zincirindeki katmanların
+        belgeleri ve hiçbir katmanın sahiplenmediği belgeler. Başka bölümün manifestindeki belge görünmez."""
+        own = set(self.documents())
+        claimed = _claimed_documents(str(self.root))
+        return {n for n in names if n in own or n not in claimed}
+
+
+@functools.lru_cache(maxsize=None)
+def _claimed_documents(root):
+    """Kökteki bütün katman manifestlerinin `belgeler` listelerinin birleşimi."""
+    claimed = set()
+    for path in Path(root).rglob(MANIFEST):
+        claimed.update(_read_manifest(path, str(path.parent.relative_to(root))).get("belgeler") or [])
+    return frozenset(claimed)
 
 
 def load(pack_id, root=config.DATA_DIR):
@@ -240,19 +314,24 @@ def load(pack_id, root=config.DATA_DIR):
         layer_dir = root.joinpath(*parts[:i])
         if (layer_dir / MANIFEST).is_file() and layer_id != GENEL:
             chain.append(_load_layer(layer_dir, layer_id))
-    if chain[-1].dir != pack_dir:
+    if not chain or chain[-1].dir != pack_dir:  # "genel" tek başına paket değildir: zincir boş kalır
         raise PackError(f"{pack_id}: paket klasörünün manifesti okunamadı")
     return Pack(pack_id, chain, root)
 
 
 def available(root=config.DATA_DIR):
-    """`tur == "bolum"` olan bütün paketlerin kimlikleri (sıralı)."""
+    """`tur == "bolum"` olan bütün paketlerin kimlikleri (sıralı). Bozuk manifest `PackError` verir."""
     root = Path(root)
     ids = []
     for path in root.rglob(MANIFEST):
-        try:
-            if json.loads(path.read_text(encoding="utf-8")).get("tur") == "bolum":
-                ids.append(path.parent.relative_to(root).as_posix())
-        except (OSError, ValueError):
-            continue
+        layer_id = path.parent.relative_to(root).as_posix()
+        if _read_manifest(path, layer_id).get("tur") == "bolum":
+            ids.append(layer_id)
     return sorted(ids)
+
+
+def load_department(pack_id, root=config.DATA_DIR):
+    """`load` ile aynı, ama yalnız `available(root)` içindeki bölüm kimliklerini kabul eder (kullanıcı girdisi için)."""
+    if not isinstance(pack_id, str) or pack_id not in available(root):
+        raise PackError(f"{pack_id!r}: geçerli bir bölüm kimliği değil")
+    return load(pack_id, root)

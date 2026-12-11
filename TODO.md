@@ -3,7 +3,23 @@
 Yalnız açık işler, sırasıyla. Yapılanların sonuçları config `notlar` alanlarında, `experiments/experiment_log.md`'de;
 tarihçe git'te. Agentic yolun işleri GitHub issue'larında (spec #1; açık ticket'lar #15, #19).
 
-## Kaldığımız yer (2026-12-11) — ÖNCE BUNU OKU
+## Kaldığımız yer (2026-12-11, akşam) — ÖNCE BUNU OKU
+
+`feat/pack-aware-agent` bitti (`moduler`'e alınmayı bekliyor): bölüm seçimi web'de. `agent_h11` web agent'ı
+(`WEB_AGENT_PROMPT_VERSION`), paket kimliği doğrulaması, `packs.available()` hata veriyor, 8 mühendislik bölümünün
+manifesti, Gıda planı/ders programı/kuralları, `paket` API alanı ve arayüz bölüm seçici. 513 test PASS, fingerprint
+`8b0b767916784604` değişmedi, regression skip yok. Tarayıcıda 4 gerçek soru doğru: Bilgisayar'da devamsızlık sorusu
+(`search_regulations`, %70/%80 devam, DZ) ve bölüm başkanı (`get_academic_staff`); Gıda'ya geçip (yeni sohbet, geçmiş
+taşınmadı) 3. sınıfın çarşamba dersleri (`get_course_schedule`, JSON ile aynı) ve bölüm başkanı (Gıda personeli).
+
+Sıradaki:
+- Diğer bölümler için soru seti ve deney (Gıda'dan başlayarak; mevcut val/dev yalnız Bilgisayar'ı ölçer).
+- Bölüm belgelerinin index'e alınması **deney** olarak (hipotez, onay, EXP config; bugün belgeler yalnız manifestte).
+- (Yapıldı) Duyuru sayfası manifestte (`duyuru_sayfasi`, `Pack.announcement_page`); `UNIT_URLS` yalnız paketsiz eski yol için
+  kaldı. Yeni bölüme duyuru sayfası eklenirse tarayıcının `SOURCES` listesi (`scripts/scrape_site.py`) ayrıca güncellenir.
+- Açık küçükler: verisi olmayan 6 bölümün plan ve ders programı verisi doldurulsun (şimdilik yalnız personel listeleri var).
+
+## Eski: Kaldığımız yer (2026-12-11)
 
 Modülerleştirme `moduler` branch'inde toplanıyor (`main` ana proje olarak kalıyor; konu branch'leri `moduler`'den açılır). `refactor/pack-loader` bitti (`packs.py`, katman
 manifestleri, kural birleştirme; regression snapshot'ları ve 472 test PASS, fingerprint değişmedi). Sıradaki:

@@ -42,6 +42,144 @@ const Shell = {
   chatScroll: 0,
   hooks: {},       // görünüm adı -> [{fn, once, done}]
 
+  // --- Bölüm (paket) seçimi ---
+  // Seçim localStorage["paket"]'te durur (bölüm kimliği, ör. "muhendislik/bilgisayar"); sunucuya her /agent/ask
+  // isteğinde `paket` olarak gider. GET /packs listesi yüklenene kadar capability'ler bilinmez: o sürece her şey açık sayılır.
+  PACK_KEY: "paket",
+  pack: null,        // seçili bölüm kimliği ya da null (henüz seçilmedi)
+  packsReady: false, // GET /packs geldi ve kayıtlı bölüm doğrulandı; o zamana dek soru gönderilmez
+  packsError: false, // GET /packs alınamadı: arayüz hata metni ve "Tekrar dene" düğmesi gösterir (loadPacks yeniden dener)
+  packs: null,       // GET /packs sonucu [{id, ad, fakulte, capabilities}] ya da null (yüklenmedi / alınamadı)
+  faculty: null,     // kenar çubuğundaki fakülte seçicisinin gösterdiği fakülte
+  modalFaculty: null, // ilk açılış penceresinde solda seçili fakülte
+  packListeners: [], // fn(neden, önceki): neden "load" (liste geldi), "loading" / "error" (liste isteniyor / alınamadı) ya da
+                     // "change" (kullanıcı bölümü değiştirdi; önceki: bir önceki bölüm kimliği ya da null)
+
+  onPack(fn) { this.packListeners.push(fn); },
+
+  packInfo(id = this.pack) { return (this.packs || []).find((p) => p.id === id) || null; },
+
+  // Seçili bölüm bu yeteneğe ("plan", "schedule", "staff") sahip mi? Bilinmiyorsa true (kısıtlama uygulanmaz).
+  hasCap(cap) {
+    const info = this.packInfo();
+    return info ? info.capabilities.includes(cap) : true;
+  },
+
+  setPack(id, reason = "change") {
+    if (id === this.pack) return;
+    const previous = this.pack;
+    this.pack = id || null;
+    if (id) storageSet(this.PACK_KEY, id);
+    this.renderPackSelect();
+    this.paintPackModal();
+    this.notifyPack(reason, previous);
+  },
+
+  notifyPack(reason, previous = null) {
+    for (const fn of this.packListeners) fn(reason, previous);
+    this.paintToolCount();
+  },
+
+  // Fakülte adı -> o fakültenin bölümleri (GET /packs sırasıyla).
+  facultyGroups() {
+    const groups = new Map();
+    for (const p of this.packs || []) {
+      const key = p.fakulte || "Diğer";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(p);
+    }
+    return groups;
+  },
+
+  // Kenar çubuğunda iki açılır menü: fakülte ve o fakültenin bölümleri. Fakülte değişince bölüm henüz seçilmemiş sayılır
+  // ("Bölüm seçin") ve bölüm menüsü açılır; paket ancak bir bölüm seçilince değişir. this.faculty yalnız kenar çubuğunun
+  // gösterdiği fakültedir.
+  renderPackSelect() {
+    if (!this.packs) return;
+    const groups = this.facultyGroups();
+    const current = this.packInfo();
+    if (current) this.faculty = current.fakulte || "Diğer";
+    if (!groups.has(this.faculty)) this.faculty = groups.keys().next().value || null;
+    const list = groups.get(this.faculty) || [];
+    const inFaculty = current && list.includes(current);
+    this.paintDropdown("faculty", this.faculty || "Fakülte seçin",
+      [...groups.keys()].map((f) => ({ value: f, label: f, on: f === this.faculty })));
+    this.paintDropdown("pack", inFaculty ? current.ad : "Bölüm seçin",
+      list.map((p) => ({ value: p.id, label: p.ad, on: inFaculty && p === current })), !inFaculty);
+  },
+
+  paintDropdown(name, label, options, placeholder = false) {
+    const dd = document.querySelector(`.dd[data-dd="${name}"]`);
+    if (!dd) return;
+    const val = dd.querySelector(".dd-val");
+    val.textContent = label;
+    val.classList.toggle("placeholder", placeholder);
+    dd.querySelector(".dd-menu").innerHTML = options.map((o) =>
+      `<button class="dd-opt${o.on ? " on" : ""}" type="button" role="option" aria-selected="${o.on}" data-value="${escapeHtml(o.value)}">` +
+      `<span>${escapeHtml(o.label)}</span><svg class="ico"><use href="#i-check"/></svg></button>`).join("");
+  },
+
+  // Tek seferde yalnız bir menü açık; name null ise hepsi kapanır.
+  toggleDropdown(name) {
+    for (const dd of document.querySelectorAll(".dd")) {
+      const open = dd.dataset.dd === name && dd.querySelector(".dd-menu").hidden;
+      dd.querySelector(".dd-menu").hidden = !open;
+      dd.querySelector(".dd-btn").setAttribute("aria-expanded", String(open));
+      dd.classList.toggle("open", open);
+    }
+  },
+
+  // İlk açılış penceresi: bölüm seçilmemişse (ya da liste alınamadıysa) açık. Solda fakülteler, sağda seçili fakültenin
+  // bölümleri; bir bölüme tıklanınca seçim yapılır ve pencere kapanır.
+  paintPackModal() {
+    const modal = document.getElementById("pack-modal");
+    if (!modal) return;
+    const open = this.packsError || (this.packsReady && !this.pack);
+    modal.hidden = !open;
+    if (!open) return;
+    const facs = document.getElementById("pack-faculties");
+    const deps = document.getElementById("pack-departments");
+    if (this.packsError) {
+      facs.innerHTML = `<p class="pack-error">Bölüm listesi yüklenemedi. Sunucuya ulaşılamıyor olabilir.</p>` +
+        `<button class="pack-item" type="button" data-retry="packs">Tekrar dene</button>`;
+      deps.innerHTML = "";
+      return;
+    }
+    const groups = this.facultyGroups();
+    if (!groups.has(this.modalFaculty)) this.modalFaculty = groups.keys().next().value || null;
+    facs.innerHTML = [...groups.keys()].map((f) => `<button class="pack-item${f === this.modalFaculty ? " on" : ""}" type="button" ` +
+      `data-faculty="${escapeHtml(f)}">${escapeHtml(f)}<svg class="ico"><use href="#i-chev"/></svg></button>`).join("");
+    deps.innerHTML = (groups.get(this.modalFaculty) || []).map((p) =>
+      `<button class="pack-item" type="button" data-pack="${escapeHtml(p.id)}">${escapeHtml(p.ad)}</button>`).join("");
+  },
+
+  async loadPacks() {
+    this.packsError = false;
+    this.notifyPack("loading");
+    try {
+      this.packs = await api("/packs");
+    } catch {
+      this.packs = null;
+      this.packsError = true;
+      this.paintDropdown("faculty", "Fakülteler yüklenemedi", [], true);
+      this.paintDropdown("pack", "Bölümler yüklenemedi", [], true);
+      this.paintPackModal();
+      this.notifyPack("error");
+      return;
+    }
+    // Kayıtlı bölüm artık listede yoksa seçim geçersizdir.
+    if (this.pack && !this.packInfo()) { this.pack = null; try { localStorage.removeItem(this.PACK_KEY); } catch {} }
+    this.renderPackSelect();
+    this.packsReady = true;
+    this.paintPackModal();
+    this.notifyPack("load");
+  },
+
+  paintToolCount() {
+    const el = document.getElementById("tool-count");
+    if (el && typeof TOOL_CARDS !== "undefined") el.textContent = TOOL_CARDS.filter(toolAvailable).length;
+  },
+
   // Görünüm gösterilince çalışacak iş: once=true ise yalnız ilk gösterimde (belgeler/araçlar verisi böyle lazy yüklenir).
   onShow(view, fn, once = false) {
     (this.hooks[view] ||= []).push({ fn, once, done: false });
@@ -129,7 +267,8 @@ const Shell = {
     const list = this.chats.filter((c) => c.title.toLocaleLowerCase("tr").includes(term));
     document.getElementById("recents").innerHTML = list.length
       ? list.map((c) => `<div class="rc${c.id === this.currentId ? " on" : ""}" data-id="${escapeHtml(c.id)}">` +
-          `<button class="open" type="button" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}</button>` +
+          `<button class="open" type="button" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}` +
+          (c.packAd ? `<small>${escapeHtml(c.packAd)}</small>` : "") + `</button>` +
           `<button class="del" type="button" title="Sohbeti sil" aria-label="Sohbeti sil"><svg class="ico"><use href="#i-x"/></svg></button></div>`).join("")
       : `<div class="none">${this.chats.length ? "Sonuç yok" : "Henüz sohbet yok"}</div>`;
   },
@@ -189,8 +328,37 @@ const Shell = {
       this.show(first);
     }
 
-    if (typeof TOOL_CARDS !== "undefined") $("tool-count").textContent = TOOL_CARDS.length;
+    this.pack = storageGet(this.PACK_KEY) || null;
+    for (const dd of document.querySelectorAll(".dd")) {
+      dd.querySelector(".dd-btn").addEventListener("click", (e) => { e.stopPropagation(); if (this.packs) this.toggleDropdown(dd.dataset.dd); });
+      dd.querySelector(".dd-menu").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const opt = e.target.closest(".dd-opt");
+        if (!opt) return;
+        if (dd.dataset.dd === "faculty") {
+          const changed = opt.dataset.value !== this.faculty;
+          this.faculty = opt.dataset.value;
+          this.renderPackSelect();
+          this.toggleDropdown(changed ? "pack" : null); // yeni fakültede sıradaki adım bölüm seçmek
+        } else {
+          this.toggleDropdown(null);
+          this.setPack(opt.dataset.value);
+        }
+      });
+    }
+    document.addEventListener("click", () => this.toggleDropdown(null));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") this.toggleDropdown(null); });
+    const modal = $("pack-modal");
+    if (modal) modal.addEventListener("click", (e) => {
+      const f = e.target.closest("[data-faculty]");
+      if (f) { this.modalFaculty = f.dataset.faculty; this.paintPackModal(); return; }
+      const b = e.target.closest("[data-pack]");
+      if (b) this.setPack(b.dataset.pack);
+      if (e.target.closest("[data-retry]")) this.loadPacks();
+    });
+    this.paintToolCount();
     this.loadStatus();
+    this.loadPacks();
   },
 
   // Sunucu durumu: alt satırda "deney · commit · belge sayısı"; belge sayısı gezinmedeki sayıya da yazılır.

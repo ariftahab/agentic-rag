@@ -207,7 +207,7 @@ def _resolve_plan_courses(names, plan):
     return resolved
 
 
-def simulate(transcript, plan, courses, rules=None, confirmations=None):
+def simulate(transcript, plan, courses, rules=None, confirmations=None, equivalences=None):
     """What-if: `courses` (plan ders adları ya da kodları) bu dönemin dersleriyle birlikte geçilmiş varsayılır.
 
     Varsayımsal dersler transkriptin en son dönemine notsuz eklenir; böylece `evaluate`'in ikinci senaryosu
@@ -216,12 +216,12 @@ def simulate(transcript, plan, courses, rules=None, confirmations=None):
     Zaten geçilmiş ya da bu dönem alınan ders bir kez sayılır.
 
     Dönüş: `evaluate` raporu + "varsayimsal": [{kod, ad, akts, durum: "yeni" | "gecti" | "devam_ediyor"}].
-    Plan dışı ad → UnknownCourseError."""
+    Plan dışı ad → UnknownCourseError. `equivalences` `evaluate`'e geçer (None: varsayılan dosya)."""
     rules = rules or load_rules()
     targets = _resolve_plan_courses(courses, plan)
     taken = transcript["dersler"]
     latest = max(taken, key=_term_key) if taken else {"yil": transcript.get("kayit_yili") or 0, "donem": "Güz"}
-    base = evaluate(transcript, plan, rules, confirmations)
+    base = evaluate(transcript, plan, rules, confirmations, equivalences)
     # Varsayımsal dersin şu anki durumu: eşlemeler (Erasmus) uygulanmış transkriptte geçilmiş mi, bu dönem mi alınıyor?
     target_of = {m["kod"]: m["plan_kod"] for m in base["eslesmeler"]}
     mapped = [{**c, "kod": target_of.get(c["kod"], c["kod"])} for c in taken]
@@ -229,7 +229,7 @@ def simulate(transcript, plan, courses, rules=None, confirmations=None):
     state = {**{c["kod"]: "devam_ediyor" for c in ongoing}, **{c["kod"]: "gecti" for c in passed}}
     hypothetical = [{"yil": latest["yil"], "donem": latest["donem"], "kod": c["kod"], "ad": c["ad"],
                      "kredi": c.get("kredi"), "akts": c["akts"], "not": None, "erasmus": False} for c in targets]
-    report = evaluate({**transcript, "dersler": taken + hypothetical}, plan, rules, confirmations)
+    report = evaluate({**transcript, "dersler": taken + hypothetical}, plan, rules, confirmations, equivalences)
     report["varsayimsal"] = [{"kod": c["kod"], "ad": c["ad"], "akts": c["akts"], "durum": state.get(c["kod"], "yeni")}
                              for c in targets]
     return report

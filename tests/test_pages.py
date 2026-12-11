@@ -111,3 +111,41 @@ def test_tool_cards_cover_every_agent_tool():
     agent_tools = {n for n in re.findall(r"[a-z]+(?:_[a-z]+)+", block) if re.search(rf"def {n}\(", agent_src)}
     assert len(agent_tools) >= 15
     assert agent_tools <= mapped, agent_tools - mapped
+
+
+def test_tool_card_requirements_match_agent_capabilities():
+    """arac_bilgisi.js'teki `gerek` alanları agent.TOOL_CAPABILITIES ile aynı kuralı taşır."""
+    import agent
+    js = (STATIC / "arac_bilgisi.js").read_text(encoding="utf-8")
+    cards = re.findall(r'names: \[([^\]]*)\](?:, gerek: \[([^\]]*)\])?', js)
+    js_caps = {}
+    for names, gerek in cards:
+        need = set(re.findall(r'"(\w+)"', gerek))
+        for n in re.findall(r'"(\w+)"', names):
+            js_caps[n] = need
+    for tool, need in agent.TOOL_CAPABILITIES.items():
+        assert js_caps.get(tool) == set(need), tool
+    assert all(not need for n, need in js_caps.items() if n not in agent.TOOL_CAPABILITIES)
+
+
+def test_shell_has_faculty_and_department_selectors_and_modal(client):
+    html = client.get("/").text
+    assert 'id="faculty-select"' in html and 'id="pack-select"' in html
+    assert 'id="pack-modal"' in html and "Hangi bölümdesiniz?" in html
+    assert 'id="tr-btn"' in html
+    packs = client.get("/packs")
+    assert packs.status_code == 200
+    assert all({"id", "ad", "fakulte", "capabilities"} <= set(p) for p in packs.json())
+
+
+def test_pack_load_failure_has_error_text_and_retry():
+    shell = (STATIC / "shell.js").read_text(encoding="utf-8")
+    chat = (STATIC / "chat.js").read_text(encoding="utf-8")
+    assert "packsError" in shell and 'notifyPack("error")' in shell
+    assert "Bölüm listesi yüklenemedi" in shell and 'data-retry="packs"' in shell and "Tekrar dene" in shell
+    assert "this.loadPacks()" in shell
+
+
+def test_opening_chat_of_other_department_tells_transcript_was_dropped():
+    chat = (STATIC / "chat.js").read_text(encoding="utf-8")
+    assert "Bölüm değişti, transkript kaldırıldı." in chat

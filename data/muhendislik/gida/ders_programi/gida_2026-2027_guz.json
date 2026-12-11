@@ -1,0 +1,668 @@
+{
+  "kaynak": "BAİBÜ Gıda Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı (data/gıda 2026-2027 güz ders programı.pdf)",
+  "donem": "2026-2027 Güz",
+  "ders_baslangic": "2026-09-21",
+  "ders_bitis": "2026-12-25",
+  "takvim_kaynak": "BAİBÜ 2026-2027 Eğitim-Öğretim Yılı Akademik Takvimi (data/akademik-takvim-2026-2027.pdf)",
+  "tatiller": [
+    {
+      "tarih": "2026-10-28",
+      "baslangic": "13:00",
+      "aciklama": "Cumhuriyet Bayramı arifesi (13.00'ten sonra)",
+      "kaynak": "2429 sayılı Ulusal Bayram ve Genel Tatiller Hakkında Kanun, Madde 1"
+    },
+    {
+      "tarih": "2026-10-29",
+      "aciklama": "Cumhuriyet Bayramı",
+      "kaynak": "2429 sayılı Ulusal Bayram ve Genel Tatiller Hakkında Kanun, Madde 1"
+    }
+  ],
+  "derslikler": {},
+  "dersler": [
+    {
+      "gun": "Pazartesi",
+      "sinif": 1,
+      "ders": "Temel Bilişim Teknolojileri",
+      "kod": "1901001392021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "212",
+      "saatler": [
+        "08:30-09:15",
+        "09:30-10:15",
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Pazartesi",
+      "sinif": 2,
+      "ders": "Kütle ve Enerji Denklikleri",
+      "kod": "1901002252011",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "148",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Pazartesi",
+      "sinif": 3,
+      "ders": "Mesleki Yabancı Dil I",
+      "kod": "1901003472021",
+      "sube": "A",
+      "yuva": "Seçmeli 5 (1)",
+      "derslik": "229",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Pazartesi",
+      "sinif": 4,
+      "ders": "Gıda Mevzuatı",
+      "kod": "1901004592021",
+      "sube": "A",
+      "yuva": "Seçmeli 7 (1)",
+      "derslik": "149",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Pazartesi",
+      "sinif": 1,
+      "ders": "Fizik",
+      "kod": "1901001272021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "229",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15"
+      ]
+    },
+    {
+      "gun": "Pazartesi",
+      "sinif": 2,
+      "ders": "Gıda Kimyası",
+      "kod": "1901002352021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "148",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15"
+      ]
+    },
+    {
+      "gun": "Pazartesi",
+      "sinif": 3,
+      "ders": "Temel Et Bilimi",
+      "kod": "1901003452021",
+      "sube": "A",
+      "yuva": "Seçmeli 5 (1)",
+      "derslik": "228",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15"
+      ]
+    },
+    {
+      "gun": "Pazartesi",
+      "sinif": 4,
+      "ders": "Gıda Mühendisliğinde Tasarım",
+      "kod": "1901004432021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "149",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15",
+        "15:30-16:15",
+        "16:30-17:15"
+      ]
+    },
+    {
+      "gun": "Pazartesi",
+      "sinif": 1,
+      "ders": "Kariyer Planlama",
+      "kod": "1901001372019",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "229",
+      "saatler": [
+        "15:30-16:15"
+      ]
+    },
+    {
+      "gun": "Pazartesi",
+      "sinif": 3,
+      "ders": "Fermantasyon Teknolojisi",
+      "kod": "1901003392021",
+      "sube": "A",
+      "yuva": "Seçmeli 5 (1)",
+      "derslik": "228",
+      "saatler": [
+        "15:30-16:15",
+        "16:30-17:15"
+      ]
+    },
+    {
+      "gun": "Salı",
+      "sinif": 3,
+      "ders": "Özel Gıdalar Teknolojisi",
+      "kod": "1901003432021",
+      "sube": "A",
+      "yuva": "Seçmeli 5 (1)",
+      "derslik": "154",
+      "saatler": [
+        "08:30-09:15",
+        "09:30-10:15"
+      ]
+    },
+    {
+      "gun": "Salı",
+      "sinif": 1,
+      "ders": "Matematik I",
+      "kod": "1901001012010",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "229",
+      "saatler": [
+        "09:30-10:15",
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Salı",
+      "sinif": 2,
+      "ders": "Termodinamik",
+      "kod": "1901002272010",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "149",
+      "saatler": [
+        "09:30-10:15",
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Salı",
+      "sinif": 3,
+      "ders": "Gıda Mikrobiyolojisi",
+      "kod": "1901003372021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "148",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Salı",
+      "sinif": 4,
+      "ders": "Beslenme İlkeleri",
+      "kod": "1901004292010",
+      "sube": "A",
+      "yuva": "Seçmeli 7 (1)",
+      "derslik": "154",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Salı",
+      "sinif": 1,
+      "ders": "Matematik I",
+      "kod": "1901001012010",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "229",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15"
+      ]
+    },
+    {
+      "gun": "Salı",
+      "sinif": 2,
+      "ders": "Laboratuvar Teknikleri",
+      "kod": "1901002412025",
+      "sube": "A",
+      "yuva": "Seçmeli 3",
+      "derslik": "149",
+      "saatler": [
+        "13:30-14:15"
+      ]
+    },
+    {
+      "gun": "Salı",
+      "sinif": 3,
+      "ders": "Gıda Mikrobiyolojisi",
+      "kod": "1901003372021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "128",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15"
+      ]
+    },
+    {
+      "gun": "Salı",
+      "sinif": 2,
+      "ders": "Laboratuvar Teknikleri",
+      "kod": "1901002412025",
+      "sube": "A",
+      "yuva": "Seçmeli 3",
+      "derslik": "137",
+      "saatler": [
+        "14:30-15:15",
+        "15:30-16:15"
+      ]
+    },
+    {
+      "gun": "Salı",
+      "sinif": 4,
+      "ders": "Gıda Güvenliği",
+      "kod": "1901004472021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "149",
+      "saatler": [
+        "15:30-16:15",
+        "16:30-17:15"
+      ]
+    },
+    {
+      "gun": "Çarşamba",
+      "sinif": 2,
+      "ders": "Mühendislik Matematiği",
+      "kod": "1901002232021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "149",
+      "saatler": [
+        "08:30-09:15",
+        "09:30-10:15",
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Çarşamba",
+      "sinif": 3,
+      "ders": "Meyve Sebze Ürünleri Teknolojisi",
+      "kod": "1901003352021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "148",
+      "saatler": [
+        "08:30-09:15",
+        "09:30-10:15"
+      ]
+    },
+    {
+      "gun": "Çarşamba",
+      "sinif": 1,
+      "ders": "Fizik",
+      "kod": "1901001272021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "229",
+      "saatler": [
+        "09:30-10:15",
+        "10:30-11:15"
+      ]
+    },
+    {
+      "gun": "Çarşamba",
+      "sinif": 3,
+      "ders": "Meyve Sebze Ürünleri Teknolojisi",
+      "kod": "1901003352021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "137",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Çarşamba",
+      "sinif": 4,
+      "ders": "Gıda Ambalajlama",
+      "kod": "1901004252007",
+      "sube": "A",
+      "yuva": "Seçmeli 7 (1)",
+      "derslik": "148",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Çarşamba",
+      "sinif": 1,
+      "ders": "A.İ.İ.T. I",
+      "kod": "1901001152004",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "U. E.",
+      "saatler": [
+        "12:30-13:15",
+        "13:30-14:15"
+      ]
+    },
+    {
+      "gun": "Çarşamba",
+      "sinif": 2,
+      "ders": "Gıda İş Etiği",
+      "kod": "1901002332013",
+      "sube": "A",
+      "yuva": "Seçmeli 3",
+      "derslik": "149",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15"
+      ]
+    },
+    {
+      "gun": "Çarşamba",
+      "sinif": 3,
+      "ders": "ADSD",
+      "kod": null,
+      "sube": "A",
+      "yuva": null,
+      "derslik": "",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15"
+      ]
+    },
+    {
+      "gun": "Çarşamba",
+      "sinif": 4,
+      "ders": "Enzim Mühendisliği",
+      "kod": "1901004572021",
+      "sube": "A",
+      "yuva": "Seçmeli 7 (1)",
+      "derslik": "148",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15"
+      ]
+    },
+    {
+      "gun": "Çarşamba",
+      "sinif": 1,
+      "ders": "Kimya",
+      "kod": "1901001312010",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "137",
+      "saatler": [
+        "14:30-15:15",
+        "15:30-16:15"
+      ]
+    },
+    {
+      "gun": "Çarşamba",
+      "sinif": 4,
+      "ders": "Proses Kontrol",
+      "kod": "1901003642025",
+      "sube": "A",
+      "yuva": "Seçmeli 6 (1)",
+      "derslik": "148",
+      "saatler": [
+        "15:30-16:15",
+        "16:30-17:15"
+      ]
+    },
+    {
+      "gun": "Perşembe",
+      "sinif": 3,
+      "ders": "Fonksiyonel Gıdalar",
+      "kod": "1901003512025",
+      "sube": "A",
+      "yuva": "Seçmeli 5 (1)",
+      "derslik": "148",
+      "saatler": [
+        "08:30-09:15",
+        "09:30-10:15"
+      ]
+    },
+    {
+      "gun": "Perşembe",
+      "sinif": 4,
+      "ders": "Fonksiyonel Gıdalar",
+      "kod": "1901003512025",
+      "sube": "A",
+      "yuva": "Seçmeli 5 (1)",
+      "derslik": "148",
+      "saatler": [
+        "08:30-09:15",
+        "09:30-10:15"
+      ]
+    },
+    {
+      "gun": "Perşembe",
+      "sinif": 1,
+      "ders": "Kimya",
+      "kod": "1901001312010",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "229",
+      "saatler": [
+        "09:30-10:15",
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Perşembe",
+      "sinif": 2,
+      "ders": "Yabancı Dilde Okuma ve Konuşma",
+      "kod": "1901002192005",
+      "sube": "A",
+      "yuva": "Seçmeli 3",
+      "derslik": "228",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Perşembe",
+      "sinif": 3,
+      "ders": "Süt ve Ürünleri Teknolojisi",
+      "kod": "1901003332021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "148",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Perşembe",
+      "sinif": 4,
+      "ders": "Gıda Kalite Kontrol",
+      "kod": "1901004492021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "149",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Perşembe",
+      "sinif": 1,
+      "ders": "Türk Dili I",
+      "kod": "1901001132004",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "U. E.",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15"
+      ]
+    },
+    {
+      "gun": "Perşembe",
+      "sinif": 2,
+      "ders": "Olasılık ve İstatistik",
+      "kod": "1901002372021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "148",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15",
+        "15:30-16:15"
+      ]
+    },
+    {
+      "gun": "Perşembe",
+      "sinif": 3,
+      "ders": "Süt ve Ürünleri Teknolojisi",
+      "kod": "1901003332021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "137",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15"
+      ]
+    },
+    {
+      "gun": "Perşembe",
+      "sinif": 4,
+      "ders": "Gıda Biyoteknolojisi",
+      "kod": "1901004452021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "149",
+      "saatler": [
+        "13:30-14:15",
+        "14:30-15:15"
+      ]
+    },
+    {
+      "gun": "Perşembe",
+      "sinif": 4,
+      "ders": "Gıda Biyoteknolojisi",
+      "kod": "1901004452021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "128",
+      "saatler": [
+        "15:30-16:15",
+        "16:30-17:15"
+      ]
+    },
+    {
+      "gun": "Cuma",
+      "sinif": 2,
+      "ders": "Gıda Analizleri",
+      "kod": "1901002312021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "148",
+      "saatler": [
+        "08:30-09:15",
+        "09:30-10:15"
+      ]
+    },
+    {
+      "gun": "Cuma",
+      "sinif": 4,
+      "ders": "Mesleki Yabancı Dil III",
+      "kod": "1901004152007",
+      "sube": "A",
+      "yuva": "Seçmeli 7 (1)",
+      "derslik": "149",
+      "saatler": [
+        "08:30-09:15",
+        "09:30-10:15"
+      ]
+    },
+    {
+      "gun": "Cuma",
+      "sinif": 2,
+      "ders": "Gıda Analizleri",
+      "kod": "1901002312021",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "137",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Cuma",
+      "sinif": 3,
+      "ders": "Gıda Katkı Maddeleri",
+      "kod": "1901003532025",
+      "sube": "A",
+      "yuva": "Seçmeli 5 (1)",
+      "derslik": "149",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Cuma",
+      "sinif": 4,
+      "ders": "Gıda Katkı Maddeleri",
+      "kod": "1901003532025",
+      "sube": "A",
+      "yuva": "Seçmeli 5 (1)",
+      "derslik": "149",
+      "saatler": [
+        "10:30-11:15",
+        "11:30-12:15"
+      ]
+    },
+    {
+      "gun": "Cuma",
+      "sinif": 1,
+      "ders": "İngilizce I",
+      "kod": "1901001172004",
+      "sube": "A",
+      "yuva": null,
+      "derslik": "216",
+      "saatler": [
+        "14:00-14:45",
+        "15:00-15:45"
+      ]
+    },
+    {
+      "gun": "Cuma",
+      "sinif": 2,
+      "ders": "Temel Hukuk",
+      "kod": "1901003232007",
+      "sube": "A",
+      "yuva": "Seçmeli 3",
+      "derslik": "148",
+      "saatler": [
+        "14:00-14:45",
+        "15:00-15:45"
+      ]
+    }
+  ]
+}

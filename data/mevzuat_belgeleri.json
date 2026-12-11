@@ -1,5 +1,5 @@
 {
- "aciklama": "Corpus v1 mevzuat belgelerinin düzeyi ve tarihleri (agent_h9; tools/articles.py). Elle, belgelerin ilk ve son sayfalarından ve metindeki değişiklik notlarından çıkarıldı (2026-10-29). duzey_sira: 1 kanun, 2 YÖK düzenlemesi (yönetmelik, usul ve esaslar), 3 üniversite yönetmeliği (Resmî Gazete), 4 Senato yönergesi ya da usul ve esasları. Tarih metinde yoksa tarih_notu metindeki ipucunu verir.",
+ "aciklama": "Corpus v1 mevzuat belgelerinin düzeyi ve tarihleri (agent_h9; tools/articles.py). Elle, belgelerin ilk ve son sayfalarından ve metindeki değişiklik notlarından çıkarıldı (2026-10-29). duzey_sira: 1 kanun, 2 YÖK düzenlemesi (yönetmelik, usul ve esaslar), 3 üniversite yönetmeliği (Resmî Gazete), 4 Senato yönergesi ya da usul ve esasları. Tarih metinde yoksa tarih_notu metindeki ipucunu verir. Corpus v2'nin fakülte ve bölüm belgeleri 2026-12-11'de eklendi: düzeyleri Senato'nun altındadır, 4 olarak yazıldı ve 'duzey' metni kimin çıkardığını söyler.",
  "belgeler": {
   "Ogrenci_disiplin_Isleri.pdf": {"duzey": "kanun (2547 sayılı Yükseköğretim Kanunu, Madde 54)", "duzey_sira": 1, "son_degisiklik": "2023-02-02"},
   "kurumlar arası kredi transferi.pdf": {"duzey": "YÖK yönetmeliği", "duzey_sira": 2, "kabul": "2010-04-24", "son_degisiklik": "2026-02-28"},
@@ -23,6 +23,15 @@
   "yandal programı.pdf": {"duzey": "Senato yönergesi", "duzey_sira": 4, "kabul": "2023-01-12", "son_degisiklik": "2026-02-25"},
   "yatay-gecis-yonergesi.pdf": {"duzey": "Senato yönergesi", "duzey_sira": 4, "kabul": "2023-07-20", "son_degisiklik": "2025-09-05"},
   "çift anadal program yönergesi.pdf": {"duzey": "Senato yönergesi", "duzey_sira": 4, "kabul": "2024-08-01", "son_degisiklik": "2026-06-18"},
-  "öğrenci sağlık işleri ve sağlık raporları.pdf": {"duzey": "Senato yönergesi", "duzey_sira": 4, "kabul": "2021-03-19"}
+  "öğrenci sağlık işleri ve sağlık raporları.pdf": {"duzey": "Senato yönergesi", "duzey_sira": 4, "kabul": "2021-03-19"},
+  "mühendislik fakültesi staj yönergesi ek-1 mücbir sebepler.pdf": {"duzey": "Fakülte staj yönergesinin eki", "duzey_sira": 4, "tarih_notu": "Tarih yok; Mühendislik Fakültesi Staj Yönergesi'nin ekidir."},
+  "mühendislik fakültesi sınav uygulama usul ve esasları.pdf": {"duzey": "Fakülte Kurulu usul ve esasları", "duzey_sira": 4, "tarih_notu": "Fakülte Kurulu kararıyla yürürlüğe girer; karar tarihi metinde yok."},
+  "mühendislik fakültesi öğrenciler için sınav kuralları özet.pdf": {"duzey": "Fakülte bilgilendirme metni (özet)", "duzey_sira": 4, "tarih_notu": "Tarih yok; sınav uygulama usul ve esaslarının öğrenciler için özetidir."},
+  "bilgisayar müh lisans yatay geçiş yönetmeliği.pdf": {"duzey": "Bölüm düzenlemesi (Fakülte Yönetim Kurulu kararı)", "duzey_sira": 4, "tarih_notu": "Fakülte Yönetim Kurulu kararıyla yürürlüğe girer; karar tarihi metinde yok."},
+  "bilgisayar müh staj uygulama esasları.pdf": {"duzey": "Bölüm staj uygulama esasları", "duzey_sira": 4, "tarih_notu": "Tarih yok; metinde fakültenin eski adı (Mühendislik Mimarlık Fakültesi) geçiyor, güncel fakülte staj yönergesinden eskidir."},
+  "kimya müh staj yönergesi.pdf": {"duzey": "Bölüm staj yönergesi", "duzey_sira": 4, "tarih_notu": "Kabul tarihi metinde yok; metinde 11.11.2020 tarihi geçiyor."},
+  "inşaat müh bitirme çalışması usul ve esasları.pdf": {"duzey": "Bölüm usul ve esasları", "duzey_sira": 4, "tarih_notu": "2025-2026 eğitim-öğretim yılının bahar döneminde yürürlüğe girer."},
+  "makine müh muafiyet ve intibak usul ve esasları.pdf": {"duzey": "Bölüm usul ve esasları", "duzey_sira": 4, "tarih_notu": "2023-2024 eğitim-öğretim yılının başında yürürlüğe girer; metinde 08.08.2023 tarihi geçiyor."},
+  "makine müh staj dersleri önemli bilgiler.pdf": {"duzey": "Bölüm bilgilendirme metni", "duzey_sira": 4, "tarih_notu": "Tarih yok."}
  }
 }

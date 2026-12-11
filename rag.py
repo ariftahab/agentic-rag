@@ -52,31 +52,40 @@ class Retriever:
             if cfg.reranker_dtype == "fp16":
                 # Ağırlıklar 16 bit: GPU'da ~3× hızlı, ~1 GB daha az bellek; puanlar fp32'den çok az farklıdır.
                 self.reranker.model.half()
-    def _vector_ids(self, query, k):
-        return [d.metadata["chunk_id"] for d in self.store.similarity_search(query, k=k)]
+    def _vector_ids(self, query, k, sources=None):
+        if sources is None:
+            return [d.metadata["chunk_id"] for d in self.store.similarity_search(query, k=k)]
+        # Süzgeçte FAISS bütün parçaları tarar (fetch_k = parça sayısı): izinli belgelerin en yakın k parçası kesin gelir.
+        docs = self.store.similarity_search(query, k=k, filter=lambda md: md.get("source") in sources,
+                                            fetch_k=max(len(self.chunks), k))
+        return [d.metadata["chunk_id"] for d in docs]
 
-    def _bm25_ids(self, query, k):
+    def _bm25_ids(self, query, k, sources=None):
         scores = self.bm25.get_scores(tokenize(query))
         ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
+        if sources is not None:
+            ranked = [i for i in ranked if self.chunks[i].metadata.get("source") in sources]
         return [i for i in ranked[:k] if scores[i] > 0]
 
-    def rank(self, query, depth=10, trace=None):
+    def rank(self, query, depth=10, trace=None, sources=None):
         """Parçaların sıralı listesini döndürür (en az `depth` uzunluğunda, mümkünse).
 
         LLM'e bunun ilk final_k elemanı gider; değerlendirme ise sıralamanın tamamına bakar.
         `trace` bir sözlük verilirse ara aşamaların chunk_id listeleri içine yazılır
         ("vector", "bm25", "rrf", "rerank_input", "final"); sonuç bundan etkilenmez.
+        `sources` bir belge adı kümesi verilirse yalnız o belgelerin parçaları aranır (agent_h11'in bölüm süzgeci:
+        başka bölümün belgesi aday bile olmaz); None bugünkü davranıştır.
         """
         cfg = self.cfg
         trace = {} if trace is None else trace
         if cfg.retrieval == "vector":
-            ids = trace["vector"] = self._vector_ids(query, max(cfg.vector_k, depth))
+            ids = trace["vector"] = self._vector_ids(query, max(cfg.vector_k, depth), sources)
         elif cfg.retrieval == "bm25":
-            ids = trace["bm25"] = self._bm25_ids(query, max(cfg.bm25_k, depth))
+            ids = trace["bm25"] = self._bm25_ids(query, max(cfg.bm25_k, depth), sources)
         elif cfg.retrieval == "hybrid":
             # Reciprocal Rank Fusion: iki listede de üst sıralarda olan parçalar öne çıkar.
-            trace["vector"] = self._vector_ids(query, cfg.vector_k)
-            trace["bm25"] = self._bm25_ids(query, cfg.bm25_k)
+            trace["vector"] = self._vector_ids(query, cfg.vector_k, sources)
+            trace["bm25"] = self._bm25_ids(query, cfg.bm25_k, sources)
             fused = {}
             for ranked in (trace["vector"], trace["bm25"]):
                 for rank, chunk_id in enumerate(ranked):
@@ -98,9 +107,9 @@ class Retriever:
         trace["final"] = list(ids)
         return [self.chunks[i] for i in ids]
 
-    def search(self, query):
+    def search(self, query, sources=None):
         trace = {}
-        ranking = self.rank(query, trace=trace)
+        ranking = self.rank(query, trace=trace, sources=sources)
         return ranking[:trace["context_n"]]
 
 

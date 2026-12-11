@@ -1,0 +1,1251 @@
+{
+ "bolum": "Gıda Mühendisliği",
+ "katalog_yili": "2024-2025",
+ "kaynak": "BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025 (data/muhendislik/gida/mufredat/gıda müfredat 2024-2025.pdf)",
+ "zorunlu_dersler": [
+  {
+   "kod": "1901001012010",
+   "ad": "Matematik I",
+   "yariyil": 1,
+   "kredi": 4,
+   "akts": 6
+  },
+  {
+   "kod": "1901001082010",
+   "ad": "Matematik II",
+   "yariyil": 2,
+   "kredi": 4,
+   "akts": 6
+  },
+  {
+   "kod": "1901001272021",
+   "ad": "Fizik",
+   "yariyil": 1,
+   "kredi": 3,
+   "akts": 6
+  },
+  {
+   "kod": "1901001362021",
+   "ad": "Analitik Kimya",
+   "yariyil": 2,
+   "kredi": 3,
+   "akts": 6
+  },
+  {
+   "kod": "1901001312010",
+   "ad": "Kimya",
+   "yariyil": 1,
+   "kredi": 4,
+   "akts": 6
+  },
+  {
+   "kod": "1901001302011",
+   "ad": "Organik Kimya",
+   "yariyil": 2,
+   "kredi": 2,
+   "akts": 3
+  },
+  {
+   "kod": "1901001372019",
+   "ad": "Kariyer Planlama",
+   "yariyil": 1,
+   "kredi": 1,
+   "akts": 2
+  },
+  {
+   "kod": "1901001242010",
+   "ad": "Bilgisayar Destekli Teknik Çizim",
+   "yariyil": 2,
+   "kredi": 2,
+   "akts": 3
+  },
+  {
+   "kod": "1901001392021",
+   "ad": "Temel Bilişim Teknolojileri",
+   "yariyil": 1,
+   "kredi": 3,
+   "akts": 4
+  },
+  {
+   "kod": "1901001402021",
+   "ad": "Gıda Mühendisliğine Giriş",
+   "yariyil": 2,
+   "kredi": 2,
+   "akts": 3
+  },
+  {
+   "kod": "1901001172004",
+   "ad": "İngilizce I",
+   "yariyil": 1,
+   "kredi": 2,
+   "akts": 2
+  },
+  {
+   "kod": "1901001422021",
+   "ad": "Biyoloji",
+   "yariyil": 2,
+   "kredi": 2,
+   "akts": 3
+  },
+  {
+   "kod": "1901001132004",
+   "ad": "Türk Dili I",
+   "yariyil": 1,
+   "kredi": 2,
+   "akts": 2
+  },
+  {
+   "kod": "1901001182004",
+   "ad": "İngilizce II",
+   "yariyil": 2,
+   "kredi": 2,
+   "akts": 2
+  },
+  {
+   "kod": "1901001152004",
+   "ad": "Atatürk İlkeleri ve İnkılap Tarihi I",
+   "yariyil": 1,
+   "kredi": 2,
+   "akts": 2
+  },
+  {
+   "kod": "1901001162004",
+   "ad": "Türk Dili II",
+   "yariyil": 2,
+   "kredi": 2,
+   "akts": 2
+  },
+  {
+   "kod": "1901001122004",
+   "ad": "Atatürk İlkeleri ve İnkılap Tarihi II",
+   "yariyil": 2,
+   "kredi": 2,
+   "akts": 2
+  },
+  {
+   "kod": "1901002232021",
+   "ad": "Mühendislik Matematiği",
+   "yariyil": 3,
+   "kredi": 4,
+   "akts": 6
+  },
+  {
+   "kod": "1901002022005",
+   "ad": "Akışkanlar Mekaniği",
+   "yariyil": 4,
+   "kredi": 3,
+   "akts": 4
+  },
+  {
+   "kod": "1901002252011",
+   "ad": "Kütle ve Enerji Denklikleri",
+   "yariyil": 3,
+   "kredi": 2,
+   "akts": 4
+  },
+  {
+   "kod": "1901002042005",
+   "ad": "Isı ve Kütle Aktarımı",
+   "yariyil": 4,
+   "kredi": 3,
+   "akts": 4
+  },
+  {
+   "kod": "1901002272010",
+   "ad": "Termodinamik",
+   "yariyil": 3,
+   "kredi": 3,
+   "akts": 4
+  },
+  {
+   "kod": "1901002082005",
+   "ad": "Genel Mikrobiyoloji",
+   "yariyil": 4,
+   "kredi": 3,
+   "akts": 5
+  },
+  {
+   "kod": "1901002312021",
+   "ad": "Gıda Analizleri",
+   "yariyil": 3,
+   "kredi": 3,
+   "akts": 4
+  },
+  {
+   "kod": "1901002242021",
+   "ad": "Gıda Biyokimyası",
+   "yariyil": 4,
+   "kredi": 2,
+   "akts": 4
+  },
+  {
+   "kod": "1901002352021",
+   "ad": "Gıda Kimyası",
+   "yariyil": 3,
+   "kredi": 2,
+   "akts": 4
+  },
+  {
+   "kod": "1901002262021",
+   "ad": "Gıdalarda Reaksiyon Kinetiği",
+   "yariyil": 4,
+   "kredi": 2,
+   "akts": 4
+  },
+  {
+   "kod": "1901002372021",
+   "ad": "Olasılık ve İstatistik",
+   "yariyil": 3,
+   "kredi": 3,
+   "akts": 5
+  },
+  {
+   "kod": "1901002282021",
+   "ad": "Enstrümental Analiz",
+   "yariyil": 4,
+   "kredi": 2,
+   "akts": 3
+  },
+  {
+   "kod": "1901002302021",
+   "ad": "İş Sağlığı ve Güvenliği",
+   "yariyil": 4,
+   "kredi": 2,
+   "akts": 3
+  },
+  {
+   "kod": "1901003332021",
+   "ad": "Süt ve Ürünleri Teknolojisi",
+   "yariyil": 5,
+   "kredi": 3,
+   "akts": 5
+  },
+  {
+   "kod": "1901003382021",
+   "ad": "Et ve Ürünleri Teknolojisi",
+   "yariyil": 6,
+   "kredi": 3,
+   "akts": 5
+  },
+  {
+   "kod": "1901003352021",
+   "ad": "Meyve Sebze Ürünleri Teknolojisi",
+   "yariyil": 5,
+   "kredi": 3,
+   "akts": 5
+  },
+  {
+   "kod": "1901003402021",
+   "ad": "Tahıl Teknolojisi",
+   "yariyil": 6,
+   "kredi": 3,
+   "akts": 5
+  },
+  {
+   "kod": "1901003372021",
+   "ad": "Gıda Mikrobiyolojisi",
+   "yariyil": 5,
+   "kredi": 3,
+   "akts": 5
+  },
+  {
+   "kod": "1901003422021",
+   "ad": "Yağ Teknolojisi",
+   "yariyil": 6,
+   "kredi": 3,
+   "akts": 5
+  },
+  {
+   "kod": "1901003492025",
+   "ad": "Staj",
+   "yariyil": 5,
+   "kredi": 0,
+   "akts": 5
+  },
+  {
+   "kod": "1901003462021",
+   "ad": "Gıda Mühendisliğinde Temel İşlemler",
+   "yariyil": 6,
+   "kredi": 3,
+   "akts": 5
+  },
+  {
+   "kod": "1901004612025",
+   "ad": "Proje Çalışması",
+   "yariyil": 7,
+   "kredi": 4,
+   "akts": 5
+  },
+  {
+   "kod": "GDA3440421",
+   "ad": "Mühendislik Deneyimi Eğitimi",
+   "yariyil": 8,
+   "kredi": 5,
+   "akts": 10
+  },
+  {
+   "kod": "1901004452021",
+   "ad": "Gıda Biyoteknolojisi",
+   "yariyil": 7,
+   "kredi": 3,
+   "akts": 5
+  },
+  {
+   "kod": "GDA3440621",
+   "ad": "Mühendislik Deneyimi Uygulamaları",
+   "yariyil": 8,
+   "kredi": 10,
+   "akts": 20
+  },
+  {
+   "kod": "1901004432021",
+   "ad": "Gıda Mühendisliğinde Tasarım",
+   "yariyil": 7,
+   "kredi": 3,
+   "akts": 5
+  },
+  {
+   "kod": "1901004472021",
+   "ad": "Gıda Güvenliği",
+   "yariyil": 7,
+   "kredi": 2,
+   "akts": 3
+  },
+  {
+   "kod": "1901004492021",
+   "ad": "Gıda Kalite Kontrol",
+   "yariyil": 7,
+   "kredi": 2,
+   "akts": 3
+  }
+ ],
+ "secmeli_yuvalar": [
+  {
+   "ad": "Seçmeli 3",
+   "kod": "1901002992025",
+   "yariyil": 3,
+   "akts": 3,
+   "tur": "bolum",
+   "havuz": [
+    {
+     "kod": "1901002332013",
+     "ad": "Gıda ve İş Etiği",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003232007",
+     "ad": "Temel Hukuk",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901002192005",
+     "ad": "Yabancı Dilde Okuma ve Konuşma",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901002392021",
+     "ad": "Almanca I",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901002352019",
+     "ad": "İspanyolca I",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901002372019",
+     "ad": "İtalyanca I",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901002412025",
+     "ad": "Laboratuvar Teknikleri",
+     "kredi": 2,
+     "akts": 3
+    }
+   ]
+  },
+  {
+   "ad": "Seçmeli 4",
+   "kod": "1901002982025",
+   "yariyil": 4,
+   "akts": 3,
+   "tur": "bolum",
+   "havuz": [
+    {
+     "kod": "1901002142005",
+     "ad": "Araştırma ve Deneme Yöntemleri",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901002362021",
+     "ad": "Gıda Makine ve Ekipmanları",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003182005",
+     "ad": "İş Hayatı İçin Yabancı Dil",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901002322021",
+     "ad": "Almanca II",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901002242019",
+     "ad": "İspanyolca II",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901002262019",
+     "ad": "İtalyanca II",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901002382025",
+     "ad": "İnsan Kaynakları Yönetimi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901002402025",
+     "ad": "Moleküler Biyoloji ve Genetik",
+     "kredi": 2,
+     "akts": 3
+    }
+   ]
+  },
+  {
+   "ad": "Seçmeli 5 (1)",
+   "kod": "1901003992025",
+   "yariyil": 5,
+   "akts": 3,
+   "tur": "bolum",
+   "havuz": [
+    {
+     "kod": "1901003392021",
+     "ad": "Fermantasyon Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003432021",
+     "ad": "Özel Gıdalar Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003452021",
+     "ad": "Temel Et Bilimi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003472021",
+     "ad": "Mesleki Yabancı Dil I",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003552025",
+     "ad": "İşletme Yönetimi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003512025",
+     "ad": "Fonksiyonel Gıdalar",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003532025",
+     "ad": "Gıda Katkı Maddeleri",
+     "kredi": 2,
+     "akts": 3
+    }
+   ]
+  },
+  {
+   "ad": "Seçmeli 6 (1)",
+   "kod": "1901003982025",
+   "yariyil": 6,
+   "akts": 3,
+   "tur": "bolum",
+   "havuz": [
+    {
+     "kod": "1901003482021",
+     "ad": "Duyusal Analiz Teknikleri",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003502021",
+     "ad": "Endüstriyel Mikrobiyoloji",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003522021",
+     "ad": "Gıda Patojenleri",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003542021",
+     "ad": "Su Ürünleri Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003562021",
+     "ad": "Mesleki Yabancı Dil II",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003582025",
+     "ad": "Peynir Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003602025",
+     "ad": "Gıda Reolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003622025",
+     "ad": "Hazır Yemek Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003642025",
+     "ad": "Proses Kontrol",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003662025",
+     "ad": "Gıda Muhafaza Teknikleri",
+     "kredi": 2,
+     "akts": 3
+    }
+   ]
+  },
+  {
+   "ad": "Seçmeli 5 (2)",
+   "kod": "1901003992025",
+   "yariyil": 5,
+   "akts": 3,
+   "tur": "bolum",
+   "havuz": [
+    {
+     "kod": "1901003392021",
+     "ad": "Fermantasyon Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003432021",
+     "ad": "Özel Gıdalar Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003452021",
+     "ad": "Temel Et Bilimi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003472021",
+     "ad": "Mesleki Yabancı Dil I",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003552025",
+     "ad": "İşletme Yönetimi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003512025",
+     "ad": "Fonksiyonel Gıdalar",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003532025",
+     "ad": "Gıda Katkı Maddeleri",
+     "kredi": 2,
+     "akts": 3
+    }
+   ]
+  },
+  {
+   "ad": "Seçmeli 6 (2)",
+   "kod": "1901003982025",
+   "yariyil": 6,
+   "akts": 3,
+   "tur": "bolum",
+   "havuz": [
+    {
+     "kod": "1901003482021",
+     "ad": "Duyusal Analiz Teknikleri",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003502021",
+     "ad": "Endüstriyel Mikrobiyoloji",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003522021",
+     "ad": "Gıda Patojenleri",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003542021",
+     "ad": "Su Ürünleri Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003562021",
+     "ad": "Mesleki Yabancı Dil II",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003582025",
+     "ad": "Peynir Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003602025",
+     "ad": "Gıda Reolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003622025",
+     "ad": "Hazır Yemek Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003642025",
+     "ad": "Proses Kontrol",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901003662025",
+     "ad": "Gıda Muhafaza Teknikleri",
+     "kredi": 2,
+     "akts": 3
+    }
+   ]
+  },
+  {
+   "ad": "Alan Dışı Seçmeli Ders",
+   "kod": "1901003952025",
+   "yariyil": 5,
+   "akts": 4,
+   "tur": "alan_disi",
+   "havuz": [
+    {
+     "kod": "ADSD0200824",
+     "ad": "E-Ticaret ve Kitle Psikolojisi",
+     "kredi": 3,
+     "akts": 5
+    },
+    {
+     "kod": "ADSD0301224",
+     "ad": "Finansal Okur-Yazarlık",
+     "kredi": 3,
+     "akts": 5
+    },
+    {
+     "kod": "ADSD0301424",
+     "ad": "İşletmenin Temel Kavramları",
+     "kredi": 3,
+     "akts": 5
+    },
+    {
+     "kod": "ADSD0301624",
+     "ad": "Sürdürülebilir Çevre",
+     "kredi": 3,
+     "akts": 5
+    },
+    {
+     "kod": "ADSD2803424",
+     "ad": "Sosyal Medya Okur Yazarlığı",
+     "kredi": 3,
+     "akts": 5
+    },
+    {
+     "kod": "ADSD2803524",
+     "ad": "Dijital Okur Yazarlık",
+     "kredi": 3,
+     "akts": 5
+    },
+    {
+     "kod": "ADSD3503824",
+     "ad": "Teknoloji Bağımlılığı ve Sağlık",
+     "kredi": 2,
+     "akts": 4
+    },
+    {
+     "kod": "ADSD3503924",
+     "ad": "Temel İlk Yardım",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "ADSD3604224",
+     "ad": "Afetlerde Mutfak Organizasyonu ve Yönetim",
+     "kredi": 3,
+     "akts": 5
+    },
+    {
+     "kod": "ADSD3804624",
+     "ad": "Lojistiğe Giriş",
+     "kredi": 3,
+     "akts": 5
+    },
+    {
+     "kod": "ADSD3804724",
+     "ad": "Pazarlama İlkeleri",
+     "kredi": 3,
+     "akts": 5
+    },
+    {
+     "kod": "ADSD3804824",
+     "ad": "Tüketici Davranışları",
+     "kredi": 3,
+     "akts": 5
+    },
+    {
+     "kod": "ADSD3905624",
+     "ad": "Tıbbi ve Aromatik Bitki Yetiştiriciliğinin Temel İlkeleri",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "ADSD4006224",
+     "ad": "Kişisel Verilerin Korunması ve Bilgi Edinme Hukuku",
+     "kredi": 2,
+     "akts": 4
+    },
+    {
+     "kod": "ADSD0301324",
+     "ad": "Girişimcilik",
+     "kredi": 3,
+     "akts": 5
+    },
+    {
+     "kod": "ADSD3708724",
+     "ad": "Satranç",
+     "kredi": 2,
+     "akts": 4
+    },
+    {
+     "kod": "ADSD3708824",
+     "ad": "Raket Sporları",
+     "kredi": 2,
+     "akts": 4
+    },
+    {
+     "kod": "ADSD3708924",
+     "ad": "Doğa Sporları",
+     "kredi": 2,
+     "akts": 4
+    },
+    {
+     "kod": "ADSD3709024",
+     "ad": "Mücadele Sporları",
+     "kredi": 2,
+     "akts": 4
+    },
+    {
+     "kod": "ADSD3709124",
+     "ad": "Takım Sporları",
+     "kredi": 2,
+     "akts": 4
+    }
+   ]
+  },
+  {
+   "ad": "Rektörlük Seçmeli Ders",
+   "kod": "1901003942025",
+   "yariyil": 6,
+   "akts": 4,
+   "tur": "rektorluk",
+   "havuz": [
+    {
+     "kod": "ANE0001",
+     "ad": "Sağlıklı Yaşam Spor ve Fiziksel Uygunluk",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "ANE0002",
+     "ad": "Uygulamalı Spor",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "BESY0001",
+     "ad": "Doğa Sporları ve Rekreasyon",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "BESY0002",
+     "ad": "Spor Bilgisi ve Kültürü",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "HEM0001",
+     "ad": "İlk Yardım",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "HEM0002",
+     "ad": "Aile Sağlığı",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "HEM0003",
+     "ad": "Cinsel Sağlık",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "HEM0004",
+     "ad": "Adölesan Sağlığı",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "HEM0005",
+     "ad": "Aile Planlaması",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "HEM0006",
+     "ad": "Araştırma Etiği",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "HEM0007",
+     "ad": "Sağlığın Geliştirilmesi",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "İLH0001",
+     "ad": "Günümüz İnanç Problemleri",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "İLH0002",
+     "ad": "İslam Düşüncesinde Din-Devlet İlişkisi",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "İLH0003",
+     "ad": "Hz.Muhammedin Hayatı ve Ahlakı",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "İLH0004",
+     "ad": "İslam Estetiği",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "İLH0005",
+     "ad": "Anadolu Halk İnançları",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "MIM0001",
+     "ad": "Serbest El Çizimi",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "MIM0002",
+     "ad": "Bilim Felsefesine Giriş",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "MIM0003",
+     "ad": "Mimarlıkta İleri Modelleme Teknikleri",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "MM0004",
+     "ad": "Gönüllülük Çalışması",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL001",
+     "ad": "Girişimcilik",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL002",
+     "ad": "Yenilik",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL003",
+     "ad": "Yenilik Yönetimi",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL004",
+     "ad": "Yeni Ürün Geliştirme",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL005",
+     "ad": "Yeni Hizmet Tasarımı",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL006",
+     "ad": "Yenilikçi Ürün Tasarımı",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL007",
+     "ad": "Marka Geliştirme",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL008",
+     "ad": "Marka Yönetimi",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL009",
+     "ad": "Teknoloji Yönetimi",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL010",
+     "ad": "Ticarileşme",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL011",
+     "ad": "Bilim ve Teknoloji Politikası",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL012",
+     "ad": "Stratejik Teknoloji Analizi",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL013",
+     "ad": "Teknoloji Öngörüsü ve Tahmini",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL014",
+     "ad": "Teknoloji Değerlendirmesi",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL015",
+     "ad": "İş Hukuku",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL016",
+     "ad": "İş Sağlığı ve Güvenliği",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL017",
+     "ad": "Denetim",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL018",
+     "ad": "Bilim Tarihi",
+     "kredi": 3,
+     "akts": 4
+    },
+    {
+     "kod": "REKL019",
+     "ad": "Ekonomiye Giriş",
+     "kredi": 3,
+     "akts": 4
+    }
+   ]
+  },
+  {
+   "ad": "Seçmeli 7 (1)",
+   "kod": "1901004992025",
+   "yariyil": 7,
+   "akts": 3,
+   "tur": "bolum",
+   "havuz": [
+    {
+     "kod": "1901004292010",
+     "ad": "Beslenme İlkeleri",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004572021",
+     "ad": "Enzim Mühendisliği",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004252007",
+     "ad": "Gıda Ambalajlama",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004592021",
+     "ad": "Gıda Mevzuatı",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004152007",
+     "ad": "Mesleki Yabancı Dil III",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004712025",
+     "ad": "Fizibilite Tekniği",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004632025",
+     "ad": "Öğütme Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004652025",
+     "ad": "Kanatlı Et Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004672025",
+     "ad": "Ürün Geliştirme",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004692025",
+     "ad": "Mesleki Yabancı Dil IV",
+     "kredi": 2,
+     "akts": 3
+    }
+   ]
+  },
+  {
+   "ad": "Seçmeli 7 (2)",
+   "kod": "1901004992025",
+   "yariyil": 7,
+   "akts": 3,
+   "tur": "bolum",
+   "havuz": [
+    {
+     "kod": "1901004292010",
+     "ad": "Beslenme İlkeleri",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004572021",
+     "ad": "Enzim Mühendisliği",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004252007",
+     "ad": "Gıda Ambalajlama",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004592021",
+     "ad": "Gıda Mevzuatı",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004152007",
+     "ad": "Mesleki Yabancı Dil III",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004712025",
+     "ad": "Fizibilite Tekniği",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004632025",
+     "ad": "Öğütme Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004652025",
+     "ad": "Kanatlı Et Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004672025",
+     "ad": "Ürün Geliştirme",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004692025",
+     "ad": "Mesleki Yabancı Dil IV",
+     "kredi": 2,
+     "akts": 3
+    }
+   ]
+  },
+  {
+   "ad": "Seçmeli 7 (3)",
+   "kod": "1901004992025",
+   "yariyil": 7,
+   "akts": 3,
+   "tur": "bolum",
+   "havuz": [
+    {
+     "kod": "1901004292010",
+     "ad": "Beslenme İlkeleri",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004572021",
+     "ad": "Enzim Mühendisliği",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004252007",
+     "ad": "Gıda Ambalajlama",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004592021",
+     "ad": "Gıda Mevzuatı",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004152007",
+     "ad": "Mesleki Yabancı Dil III",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004712025",
+     "ad": "Fizibilite Tekniği",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004632025",
+     "ad": "Öğütme Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004652025",
+     "ad": "Kanatlı Et Teknolojisi",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004672025",
+     "ad": "Ürün Geliştirme",
+     "kredi": 2,
+     "akts": 3
+    },
+    {
+     "kod": "1901004692025",
+     "ad": "Mesleki Yabancı Dil IV",
+     "kredi": 2,
+     "akts": 3
+    }
+   ]
+  }
+ ]
+}

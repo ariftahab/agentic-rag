@@ -1,5 +1,5 @@
 // Araçlar sayfası: kartlar arac_bilgisi.js'teki TOOL_CARDS'tan çizilir (sohbetteki "Kullanılan araçlar" ile aynı adlar).
-// "Dene" örnek soruyu (sayfa yenilemeden) sohbet görünümüne gönderir.
+// Yalnız seçili bölümde açık araçlar listelenir (toolAvailable). "Dene" örnek soruyu (sayfa yenilemeden) sohbet görünümüne gönderir.
 
 function toolCardHtml(t) {
   const kind = TOOL_KINDS[t.rozet];
@@ -10,14 +10,19 @@ function toolCardHtml(t) {
     `<button class="try" type="button" data-q="${escapeHtml(t.ornek)}">Dene →</button></div></div>`;
 }
 
-Shell.onShow("araclar", () => {
-  const tools = $("tools");
-  tools.innerHTML = TOOL_GROUPS.map((g) => {
-    const cards = TOOL_CARDS.filter((t) => t.grup === g);
+function renderTools() {
+  $("tools").innerHTML = TOOL_GROUPS.map((g) => {
+    const cards = TOOL_CARDS.filter((t) => t.grup === g && toolAvailable(t));
     return cards.length ? `<div class="group"><h2>${escapeHtml(g)}</h2></div><div class="grid">${cards.map(toolCardHtml).join("")}</div>` : "";
   }).join("");
-  tools.addEventListener("click", (e) => {
+}
+
+Shell.onShow("araclar", () => {
+  $("tools").addEventListener("click", (e) => {
     const btn = e.target.closest(".try");
     if (btn) Shell.ask(btn.dataset.q);
   });
 }, true);
+// Bölüm listesi gelince ya da bölüm değişince kartlar yeniden çizilir (görünüm gizliyken de; DOM'da durur).
+Shell.onShow("araclar", renderTools);
+Shell.onPack(renderTools);
