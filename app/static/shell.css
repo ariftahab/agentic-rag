@@ -91,6 +91,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .privacy button { border: 0; background: transparent; color: var(--muted); font-size: 12px; text-decoration: underline; padding: 0; white-space: nowrap; }
 .privacy button:hover { color: var(--danger); }
 .side-foot { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.pack-pick { display: flex; align-items: center; gap: 8px; padding: 7px 10px; margin-bottom: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
+.pack-pick .ico { color: var(--accent); flex: none; }
+.pack-pick select { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; outline: none; cursor: pointer; text-overflow: ellipsis; }
+.pack-pick:focus-within { border-color: var(--accent); }
+.pack-pick select option, .pack-pick select optgroup { background: var(--surface); color: var(--text); }
+.rc .open small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
 .module { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
 .module .ico { color: var(--accent); }
 .module span { display: block; line-height: 1.25; min-width: 0; }

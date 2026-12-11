@@ -111,3 +111,13 @@ def test_tool_cards_cover_every_agent_tool():
     agent_tools = {n for n in re.findall(r"[a-z]+(?:_[a-z]+)+", block) if re.search(rf"def {n}\(", agent_src)}
     assert len(agent_tools) >= 15
     assert agent_tools <= mapped, agent_tools - mapped
+
+
+def test_shell_has_department_selector_and_chat_has_pack_card(client):
+    html = client.get("/").text
+    assert 'id="pack-select"' in html
+    assert 'id="pack-card"' in html and "Hangi bölümdesiniz?" in html
+    assert 'id="tr-btn"' in html
+    packs = client.get("/packs")
+    assert packs.status_code == 200
+    assert all({"id", "ad", "fakulte", "capabilities"} <= set(p) for p in packs.json())

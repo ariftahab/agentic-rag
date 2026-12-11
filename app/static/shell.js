@@ -42,6 +42,74 @@ const Shell = {
   chatScroll: 0,
   hooks: {},       // görünüm adı -> [{fn, once, done}]
 
+  // --- Bölüm (paket) seçimi ---
+  // Seçim localStorage["paket"]'te durur (bölüm kimliği, ör. "muhendislik/bilgisayar"); sunucuya her /agent/ask
+  // isteğinde `paket` olarak gider. GET /packs listesi yüklenene kadar capability'ler bilinmez: o sürece her şey açık sayılır.
+  PACK_KEY: "paket",
+  pack: null,        // seçili bölüm kimliği ya da null (henüz seçilmedi)
+  packs: null,       // GET /packs sonucu [{id, ad, fakulte, capabilities}] ya da null (yüklenmedi / alınamadı)
+  packListeners: [], // fn(neden): neden "load" (liste geldi) ya da "change" (kullanıcı bölümü değiştirdi)
+
+  onPack(fn) { this.packListeners.push(fn); },
+
+  packInfo(id = this.pack) { return (this.packs || []).find((p) => p.id === id) || null; },
+
+  // Seçili bölüm bu yeteneğe ("plan", "schedule", "staff") sahip mi? Bilinmiyorsa true (kısıtlama uygulanmaz).
+  hasCap(cap) {
+    const info = this.packInfo();
+    return info ? info.capabilities.includes(cap) : true;
+  },
+
+  setPack(id, reason = "change") {
+    if (id === this.pack) return;
+    this.pack = id || null;
+    if (id) storageSet(this.PACK_KEY, id);
+    const sel = document.getElementById("pack-select");
+    if (sel) sel.value = this.pack || "";
+    this.notifyPack(reason);
+  },
+
+  notifyPack(reason) {
+    for (const fn of this.packListeners) fn(reason);
+    this.paintToolCount();
+  },
+
+  // Bölümler fakülteye göre <optgroup>'ta; seçim yoksa "Bölüm seçin" yer tutucusu görünür.
+  renderPackSelect() {
+    const sel = document.getElementById("pack-select");
+    if (!sel) return;
+    const groups = new Map();
+    for (const p of this.packs || []) {
+      const key = p.fakulte || "Diğer";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(p);
+    }
+    sel.innerHTML = `<option value=""${this.pack ? " hidden" : ""} disabled>Bölüm seçin</option>` +
+      [...groups].map(([fak, list]) => `<optgroup label="${escapeHtml(fak)}">` +
+        list.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.ad)}</option>`).join("") + `</optgroup>`).join("");
+    sel.value = this.pack || "";
+  },
+
+  async loadPacks() {
+    try {
+      this.packs = await api("/packs");
+    } catch {
+      this.packs = null;
+      const sel = document.getElementById("pack-select");
+      if (sel) sel.innerHTML = `<option value="">Bölümler yüklenemedi</option>`;
+      return;
+    }
+    // Kayıtlı bölüm artık listede yoksa seçim geçersizdir.
+    if (this.pack && !this.packInfo()) { this.pack = null; try { localStorage.removeItem(this.PACK_KEY); } catch {} }
+    this.renderPackSelect();
+    this.notifyPack("load");
+  },
+
+  paintToolCount() {
+    const el = document.getElementById("tool-count");
+    if (el && typeof TOOL_CARDS !== "undefined") el.textContent = TOOL_CARDS.filter(toolAvailable).length;
+  },
+
   // Görünüm gösterilince çalışacak iş: once=true ise yalnız ilk gösterimde (belgeler/araçlar verisi böyle lazy yüklenir).
   onShow(view, fn, once = false) {
     (this.hooks[view] ||= []).push({ fn, once, done: false });
@@ -129,7 +197,8 @@ const Shell = {
     const list = this.chats.filter((c) => c.title.toLocaleLowerCase("tr").includes(term));
     document.getElementById("recents").innerHTML = list.length
       ? list.map((c) => `<div class="rc${c.id === this.currentId ? " on" : ""}" data-id="${escapeHtml(c.id)}">` +
-          `<button class="open" type="button" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}</button>` +
+          `<button class="open" type="button" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}` +
+          (c.packAd ? `<small>${escapeHtml(c.packAd)}</small>` : "") + `</button>` +
           `<button class="del" type="button" title="Sohbeti sil" aria-label="Sohbeti sil"><svg class="ico"><use href="#i-x"/></svg></button></div>`).join("")
       : `<div class="none">${this.chats.length ? "Sonuç yok" : "Henüz sohbet yok"}</div>`;
   },
@@ -189,8 +258,15 @@ const Shell = {
       this.show(first);
     }
 
-    if (typeof TOOL_CARDS !== "undefined") $("tool-count").textContent = TOOL_CARDS.length;
+    this.pack = storageGet(this.PACK_KEY) || null;
+    const sel = $("pack-select");
+    if (sel) {
+      this.renderPackSelect();
+      sel.addEventListener("change", () => this.setPack(sel.value));
+    }
+    this.paintToolCount();
     this.loadStatus();
+    this.loadPacks();
   },
 
   // Sunucu durumu: alt satırda "deney · commit · belge sayısı"; belge sayısı gezinmedeki sayıya da yazılır.

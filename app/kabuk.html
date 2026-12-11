@@ -29,6 +29,9 @@
       <button class="icon-btn" id="close-side" type="button" title="Kenar çubuğunu gizle" aria-label="Kenar çubuğunu gizle"><svg class="ico"><use href="#i-panel"/></svg></button>
     </div>
 
+    <!-- Bölüm seçici: shell.js GET /packs ile doldurur; seçim localStorage["paket"]'te durur. -->
+    <label class="pack-pick"><svg class="ico"><use href="#i-build"/></svg><select id="pack-select" aria-label="Bölüm"><option value="">Bölümler yükleniyor…</option></select></label>
+
     <button class="new-chat" id="new-chat" type="button"><span class="plus"><svg class="ico"><use href="#i-plus"/></svg></span>Yeni sohbet</button>
     <label class="search"><svg class="ico"><use href="#i-search"/></svg><input id="side-search" placeholder="Sohbetlerde ara" aria-label="Sohbetlerde ara" autocomplete="off"></label>
 
@@ -45,11 +48,6 @@
     <div class="privacy"><span>Sohbetler yalnız bu tarayıcıda saklanır.</span><button id="clear-all" type="button">Tümünü sil</button></div>
 
     <div class="side-foot">
-      <!-- Bölüm / fakülte modülü: şimdilik yalnız gösterim, tıklanınca bir şey yapmaz (modül seçimi henüz yok). -->
-      <div class="module">
-        <svg class="ico"><use href="#i-build"/></svg>
-        <span>Bilgisayar Mühendisliği<small>Mühendislik Fakültesi</small></span>
-      </div>
       <div class="foot-row">
         <span class="status" id="status"></span>
         <button class="icon-btn" id="theme" type="button" title="Koyu / açık tema" aria-label="Koyu / açık tema"><svg class="ico"><use href="#i-sun"/></svg></button>

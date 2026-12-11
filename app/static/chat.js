@@ -19,11 +19,12 @@ Shell.onShow("sohbet", () => {
   if (state.unread) { state.unread = false; scrollToBottom(); }
 });
 
+// gerek: örneğin çalışması için bölüm paketinde olması gereken yetenekler (shell.js hasCap); yoksa her bölümde gösterilir.
 const EXAMPLES = [
-  "Yatay geçiş başvurusu için not ortalaması şartı nedir?",
-  "Bugün hangi dersler var?",
-  "Bu dönem hangi seçmeli dersler açılıyor?",
-  "Mezun olmak için kaç AKTS eksiğim var?",
+  { t: "Yatay geçiş başvurusu için not ortalaması şartı nedir?" },
+  { t: "Bugün hangi dersler var?", gerek: ["schedule"] },
+  { t: "Bu dönem hangi seçmeli dersler açılıyor?", gerek: ["plan", "schedule"] },
+  { t: "Mezun olmak için kaç AKTS eksiğim var?", gerek: ["plan"] },
 ];
 
 // --- Token maliyeti ---
@@ -76,7 +77,7 @@ function setTitle(title) {
 }
 
 function updateSend() {
-  $("send").disabled = state.busy || !$("q").value.trim();
+  $("send").disabled = state.busy || !Shell.pack || !$("q").value.trim();
 }
 
 // Metin kutusu yazdıkça uzar (en fazla CSS'teki max-height kadar).
@@ -186,6 +187,54 @@ async function sendFeedback(btn, msgEl) {
   }
 }
 
+// --- Bölüm seçimi ---
+
+const QUESTION_PLACEHOLDER = "Mevzuat, mezuniyet durumu veya ders programı hakkında sorun…";
+const NO_PLAN_TITLE = "Bu bölümün öğretim planı henüz sistemde yok";
+
+// Seçili bölüme göre arayüz: "Hangi bölümdesiniz?" kartı (seçim yoksa), yazı kutusu ve gönder düğmesi, transkript düğmesi
+// (plan yoksa kapalı), örnek soru çipleri (ders programı / plan yoksa gizli).
+function paintPackUi() {
+  const none = !Shell.pack;
+  $("pack-card").hidden = !none;
+  if (none) {
+    const groups = new Map();
+    for (const p of Shell.packs || []) {
+      const key = p.fakulte || "Diğer";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(p);
+    }
+    $("pack-opts").innerHTML = Shell.packs
+      ? [...groups].map(([fak, list]) => `<h3>${escapeHtml(fak)}</h3><div class="pack-opts">` +
+          list.map((p) => `<button class="chip" type="button" data-pack="${escapeHtml(p.id)}">${escapeHtml(p.ad)}</button>`).join("") + `</div>`).join("")
+      : `<p>Bölüm listesi yükleniyor…</p>`;
+  }
+  $("q").disabled = none;
+  $("q").placeholder = none ? "Önce bölümünüzü seçin" : QUESTION_PLACEHOLDER;
+  $("chips").hidden = none;
+  $("chips").innerHTML = EXAMPLES.filter((e) => (e.gerek || []).every((c) => Shell.hasCap(c)))
+    .map((e) => `<button class="chip" type="button">${escapeHtml(e.t)}</button>`).join("");
+  const plan = Shell.hasCap("plan");
+  $("tr-btn").disabled = !plan;
+  $("tr-btn").title = plan ? $("tr-btn").dataset.title : NO_PLAN_TITLE;
+  updateSend();
+}
+
+// Bölüm değişince önceki bölümün geçmişi, transkripti ve teyitleri bu bölüme taşınmaz; yeni sohbet başlar.
+// "load" yalnız arayüzü tazeler (sayfa açılışında kayıtlı bölümün yeteneklerini yansıtır).
+function onPackChange(reason) {
+  if (reason === "change") {
+    state.history = [];
+    state.transcript = null;
+    state.confirmations = {};
+    newChat();
+    showTranscript();
+    const info = Shell.packInfo();
+    if (info) trNote(`Bölüm: ${info.ad}. Yeni sohbet başladı; önceki bölümün transkripti kaldırıldı.`);
+  }
+  paintPackUi();
+}
+
 // --- Transkript ---
 
 function showTranscript() {
@@ -251,7 +300,7 @@ function storedAnswer(body) {
 
 async function send(text) {
   const question = (typeof text === "string" ? text : $("q").value).trim();
-  if (!question || state.busy) return;
+  if (!question || state.busy || !Shell.pack) return;
   state.busy = true;
   $("q").value = "";
   autoGrow();
@@ -262,7 +311,8 @@ async function send(text) {
   if (!state.chat) {
     state.chat = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(),
                    title: question.length > 48 ? `${question.slice(0, 48)}…` : question,
-                   sid: state.sessionId, transcript: false, msgs: [] };
+                   sid: state.sessionId, transcript: false, msgs: [],
+                   pack: Shell.pack, packAd: (Shell.packInfo() || {}).ad || null };
     Shell.chats.unshift(state.chat);
     Shell.currentId = state.chat.id;
     setTitle(state.chat.title);
@@ -284,7 +334,7 @@ async function send(text) {
     const body = await api("/agent/ask", {
       method: "POST",
       body: { question, history: state.history, session_id: chat.sid,
-              transcript: state.transcript, confirmations: state.confirmations },
+              transcript: state.transcript, confirmations: state.confirmations, paket: Shell.pack },
     });
     chat.msgs.push(storedAnswer(body));
     Shell.saveChats();
@@ -338,6 +388,8 @@ function sumCost(chat) {
 function openChat(id) {
   const chat = Shell.chats.find((c) => c.id === id);
   if (!chat) return;
+  // Sohbet başka bir bölümde yapıldıysa o bölüme geçilir (seçici de güncellenir); yeni sorular o bölüme gider.
+  if (chat.pack && chat.pack !== Shell.pack && Shell.packInfo(chat.pack)) Shell.setPack(chat.pack);
   state.chat = chat;
   Shell.currentId = id;
   chat.sid ||= crypto.randomUUID();
@@ -401,8 +453,14 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("tr-remove").addEventListener("click", removeTranscript);
 
-  $("chips").innerHTML = EXAMPLES.map((t) => `<button class="chip" type="button">${escapeHtml(t)}</button>`).join("");
   $("chips").addEventListener("click", (e) => { if (e.target.classList.contains("chip")) send(e.target.textContent); });
+
+  $("pack-opts").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pack]");
+    if (b) Shell.setPack(b.dataset.pack);
+  });
+  Shell.onPack(onPackChange);
+  paintPackUi();
 
   $("msgs").addEventListener("click", (e) => {
     const btn = e.target.closest(".rate button[data-rating]");
