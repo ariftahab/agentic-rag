@@ -338,7 +338,7 @@ class ChatService:
             allowed |= set(self.agent.documents)
         if source not in allowed:
             raise KeyError(source)
-        return config.DATA_DIR / source
+        return config.data_file(source)
 
     # --- Elle değerlendirme ---
 

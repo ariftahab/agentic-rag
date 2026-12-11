@@ -16,7 +16,11 @@ load_dotenv()
 
 ROOT = Path(__file__).parent
 DATA_DIR = ROOT / "data"
-PLAN_PATH = DATA_DIR / "plan" / "bilgisayar_2024-2025.json"  # öğretim planı (mezuniyet hesabı)
+# data/ katmanlı: genel/ (üniversite geneli mevzuat, takvim, kurallar), muhendislik/ (fakülte geneli mevzuat) ve
+# muhendislik/<bölüm>/ (müfredat, ders programı, bölüme özgü mevzuat, personel). Belgeler kodda, corpus listelerinde
+# ve soru setlerinde yalnız dosya adıyla anılır; data_file() adı katmanlardaki gerçek yola çevirir.
+BOLUM_DIR = DATA_DIR / "muhendislik" / "bilgisayar"
+PLAN_PATH = BOLUM_DIR / "mufredat" / "bilgisayar_2024-2025.json"  # öğretim planı (mezuniyet hesabı)
 INDEX_ROOT = ROOT / "vectorstore"  # her yapılandırma kendi alt klasöründe
 EXPERIMENTS_DIR = ROOT / "experiments"
 
@@ -27,7 +31,7 @@ ANNOUNCEMENTS_URL = "https://muhendislik.ibu.edu.tr/tr/news"
 BM_ANNOUNCEMENTS_URL = "http://bm.muhendislik.ibu.edu.tr/tr/news"  # Bilgisayar Mühendisliği Bölümü (https yok)
 GENERAL_ANNOUNCEMENTS_URL = "https://www.ibu.edu.tr/Website/Contents.aspx?PageID=1349&LangID=1"
 STAFF_URL = "https://muhendislik.ibu.edu.tr/tr/akademikpersonel"  # personel listesinin kaynağı (taranmaz)
-STAFF_PATH = DATA_DIR / "personel_bilgisayar.json"
+STAFF_PATH = BOLUM_DIR / "personel.json"
 # Duyuru özetleme modeli: "claude-..." Anthropic API'siyle, "gemini-..." Gemini'yle (agent'ın ücretsiz kotasından düşer).
 ANNOUNCEMENT_SUMMARY_MODEL = "claude-haiku-5-5"
 
@@ -53,15 +57,36 @@ CORPORA = {
 }
 
 
+DOCUMENT_SUFFIXES = {".pdf", ".docx", ".xlsx", ".xls"}
+_document_index = None
+
+
+def data_file(name):
+    """Belge adını (ör. "yandal programı.pdf") data/ katmanlarındaki yoluna çevirir. Ad bulunamazsa eski düz
+    yerleşimdeki yol (DATA_DIR / name) döner; var olmayan yol çağıranın denetimine kalır. Belge adları data/ altında
+    tekil olmalı: kaynak gösterimi, index fingerprint'i ve soru setleri dosyayı adıyla tanır."""
+    global _document_index
+    if _document_index is None:
+        index = {}
+        for path in DATA_DIR.rglob("*"):
+            if path.is_file() and path.suffix.lower() in DOCUMENT_SUFFIXES:
+                if path.name in index:
+                    raise RuntimeError(f"data/ altında aynı adlı iki belge var: {index[path.name]} ve {path}")
+                index[path.name] = path
+        _document_index = index
+    return _document_index.get(name, DATA_DIR / name)
+
+
 def corpus_paths(name):
     files = CORPORA[name]
     if isinstance(files, Path):
         files = [l.strip() for l in files.read_text(encoding="utf-8").splitlines() if l.strip()]
-    paths = [DATA_DIR / f for f in files]
+    paths = [data_file(f) for f in files]
     missing = [p.name for p in paths if not p.exists()]
     if missing:
         raise SystemExit(f"'{name}' belge kümesindeki dosyalar data/ içinde yok: {missing}")
-    return sorted(paths)
+    # Sıra chunk numaralarını belirler: katmanlı yerleşimden önceki düz yolun (DATA_DIR / ad) sırası korunur.
+    return sorted(paths, key=lambda p: DATA_DIR / p.name)
 
 
 # Sonradan eklenen parametreler. Eski config dosyaları değiştirilmediği için bu alanlar onlarda yoktur;

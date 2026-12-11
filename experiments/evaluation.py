@@ -169,7 +169,7 @@ def validate_dataset(data):
     import ingest
     texts = {}
     # Yalnız soruların kaynak gösterdiği belgeler okunur (139 belgenin hepsini iki okuyucuyla okumak yavaş).
-    paths = {config.DATA_DIR / belge for item in data["sorular"] if answerable(item) for belge, _ in sources(item)}
+    paths = {config.data_file(belge) for item in data["sorular"] if answerable(item) for belge, _ in sources(item)}
     for path in paths:
         for parser in ("pypdf", "pdfplumber"):
             texts[(path.name, parser)] = norm(" ".join(ingest.read_pages(path, parser))) if path.exists() else ""

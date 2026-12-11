@@ -15,10 +15,10 @@ import config
 
 # Yönetmelik ve yönerge kuralları (geçer notlar, 240 AKTS, GNO, Alan Dışı Seçmeli Ders...);
 # her kural kaynağını (belge + madde/fıkra) veri olarak taşır.
-RULES_PATH = config.DATA_DIR / "plan" / "yonetmelik_kurallari.json"
+RULES_PATH = config.DATA_DIR / "genel" / "kurallar" / "yonetmelik_kurallari.json"
 # Ad benzerliğiyle eşlenemeyen plan dışı derslerin kesinleşmiş karşılıkları (ör. "Microcomputer Systems" →
 # Mikroişlemciler): teyit her oturumda kaybolduğu için agent aynı dersi tekrar tekrar soruyordu.
-EQUIVALENCES_PATH = config.DATA_DIR / "plan" / "esdegerlikler.json"
+EQUIVALENCES_PATH = config.BOLUM_DIR / "mufredat" / "esdegerlikler.json"
 # Bir akademik yıl içindeki sıra; yıl akademik yılın başlangıcı olduğu için (yıl, sıra) kronolojiktir.
 TERM_ORDER = {"Güz": 0, "Bahar": 1, "Yaz": 2}
 STATUS_TEXT = {"alinmadi": "alınmadı", "basarisiz": "başarısız", "devam_ediyor": "bu dönem alınıyor"}

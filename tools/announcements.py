@@ -2,7 +2,7 @@
 sorguları. Yönetmelik corpus'una ve index'e girmez; LLM kullanılmaz (özetleri scrape_site.py bir kez üretip buraya yazar).
 
     scrape_site.py (her gece) → data/duyurular.db → get_announcements (agent)
-    data/personel_bilgisayar.json (elle güncellenir) → get_academic_staff (agent)
+    data/muhendislik/bilgisayar/personel.json (elle güncellenir) → get_academic_staff (agent)
 
 Tarih filtresi SQL'de, konu sıralaması BM25Plus ile (Türkçe küçük harf + ilk 4 harf kökü; "vizesi", "vizeler" →
 "vize"). rag.tokenize'ın 5 harfi kısa konularda kökü ayırır ("vizel", "vizes"); duyuru konuları kısa (vize, staj, burs,

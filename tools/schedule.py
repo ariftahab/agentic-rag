@@ -15,8 +15,8 @@ import config
 from tools import gpa
 from tools import graduation
 
-PDF_PATH = config.DATA_DIR / "2026_27_Güz_Lisans_v2.pdf"
-SCHEDULE_PATH = config.DATA_DIR / "schedule" / "bilgisayar_2026-2027_guz.json"
+PDF_PATH = config.BOLUM_DIR / "ders_programi" / "2026_27_Güz_Lisans_v2.pdf"
+SCHEDULE_PATH = config.BOLUM_DIR / "ders_programi" / "bilgisayar_2026-2027_guz.json"
 SOURCE = "BAİBÜ Bilgisayar Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı (data/2026_27_Güz_Lisans_v2.pdf)"
 CALENDAR_SOURCE = "BAİBÜ 2026-2027 Eğitim-Öğretim Yılı Akademik Takvimi (data/akademik-takvim-2026-2027.pdf)"
 HOLIDAY_SOURCE = "2429 sayılı Ulusal Bayram ve Genel Tatiller Hakkında Kanun, Madde 1"

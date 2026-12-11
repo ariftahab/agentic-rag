@@ -49,7 +49,7 @@ def test_regulation_evidence_exists_in_the_source_documents():
     for item in filter(ev.answerable, ITEMS):
         for belge, alts in ev.sources(item):
             if belge not in texts:
-                texts[belge] = ev.norm(" ".join(ingest.read_pages(config.DATA_DIR / belge, "pdfplumber")))
+                texts[belge] = ev.norm(" ".join(ingest.read_pages(config.data_file(belge), "pdfplumber")))
             missing += [(item["id"], part) for alt in alts for part in alt if ev.norm(part) not in texts[belge]]
     assert missing == []
 

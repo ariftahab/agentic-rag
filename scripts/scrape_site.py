@@ -12,7 +12,7 @@ Siteler (2026-10-23 incelemesi):
   h1.entry-title, meta article:published_time (yayın zamanı, UTC), .td-post-content (metin).
 Duyuruların çoğu kısa yönlendirme ("... için tıklayınız" +
 PDF ya da başka birimin sayfası): kısa metin LLM'e gitmez, kendisi özettir; metindeki linkler kodla kopyalanır (LLM link
-yazmaz, uyduramaz). Akademik personel taranmaz: liste data/personel_bilgisayar.json'da sabit (announcements.py).
+yazmaz, uyduramaz). Akademik personel taranmaz: liste data/muhendislik/bilgisayar/personel.json'da sabit (announcements.py).
 
 Komut satırı:
     python -m scripts.scrape_site [--kaynak muhendislik|bm|genel] [--limit 3] [--gun 90]
