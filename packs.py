@@ -43,6 +43,14 @@ def _read_json(path, layer_id):
         raise PackError(f"{layer_id}: {path.name} okunamadı: {e}")
 
 
+def _read_manifest(path, layer_id):
+    """`katman.json` okur; sözlük değilse katmanı adlandıran PackError."""
+    data = _read_json(path, layer_id)
+    if not isinstance(data, dict):
+        raise PackError(f"{layer_id}: {path.name} bir sözlük olmalı, {type(data).__name__} bulundu")
+    return data
+
+
 def _document_index(root):
     """root altındaki belge dosyalarının ad -> yol sözlüğü (config.data_file ile aynı tekillik kuralı)."""
     index = {}
@@ -95,7 +103,7 @@ def apply_regulation_only(rules, regulation_only):
 
 
 def _load_layer(layer_dir, layer_id):
-    manifest = _read_json(layer_dir / MANIFEST, layer_id)
+    manifest = _read_manifest(layer_dir / MANIFEST, layer_id)
     for key in ("ad", "tur"):
         if key not in manifest:
             raise PackError(f"{layer_id}: katman.json'da zorunlu '{key}' alanı yok")
@@ -242,7 +250,10 @@ class Pack:
         for layer in self.chain:
             rel = layer.manifest.get("prompt_eki")
             if rel:
-                parts.append((layer.dir / rel).read_text(encoding="utf-8").strip())
+                try:
+                    parts.append((layer.dir / rel).read_text(encoding="utf-8").strip())
+                except (OSError, ValueError) as e:  # UnicodeDecodeError ValueError'dır
+                    raise PackError(f"{layer.id}: {rel} okunamadı: {e}")
         return "\n\n".join(parts)
 
     @property
@@ -250,6 +261,12 @@ class Pack:
         """En yakın katmanın `duyuru_birimi` alanı (yoksa None)."""
         layer = self._nearest("duyuru_birimi")
         return layer.manifest["duyuru_birimi"] if layer else None
+
+    @property
+    def announcement_page(self):
+        """En yakın katmanın `duyuru_sayfasi` alanı: duyuru listesinin URL'si (yoksa None)."""
+        layer = self._nearest("duyuru_sayfasi")
+        return layer.manifest["duyuru_sayfasi"] if layer else None
 
     @property
     def transcript_department_names(self):
@@ -291,7 +308,7 @@ def available(root=config.DATA_DIR):
     ids = []
     for path in root.rglob(MANIFEST):
         layer_id = path.parent.relative_to(root).as_posix()
-        if _read_json(path, layer_id).get("tur") == "bolum":
+        if _read_manifest(path, layer_id).get("tur") == "bolum":
             ids.append(layer_id)
     return sorted(ids)
 

@@ -48,18 +48,17 @@ NOT_FOUND_V2 = ("Bu konuda duyuru bulunamadı{since}. Depoda Bilgisayar Mühendi
                 "Fakültesi ({engineering}) ve üniversite geneli ({general}) sayfalarından {count} duyuru var{range}.")
 NOT_FOUND = ("Bu konuda duyuru bulunamadı{since}. Depoda Mühendislik Fakültesi ({engineering}) ve üniversite geneli "
              "({general}) sayfalarından {count} duyuru var{range}.")
-# Bölüm birimi → duyuru sayfası (scrape_site.py'nin taradığı bölüm sayfaları). agent_h11'de "bulunamadı" mesajı paketin
-# duyuru birimiyle kurulur (unit_not_found); Bilgisayar için metin NOT_FOUND_V2 ile aynı.
+# Eski (paketsiz) yol için bölüm birimi → duyuru sayfası. agent_h11 URL'yi paketin manifestinden (`duyuru_sayfasi`) alır
+# ve unit_not_found'a verir; bu sözlük pack modunda okunmaz.
 UNIT_URLS = {"Bilgisayar Mühendisliği Bölümü": config.BM_ANNOUNCEMENTS_URL}
 
 
-def unit_not_found(unit):
-    """agent_h11: bölümün duyuru birimi varsa onu da sayan "bulunamadı" şablonu (yoksa NOT_FOUND)."""
+def unit_not_found(unit, url=None):
+    """agent_h11: bölümün duyuru birimini (ve sayfasını, varsa) sayan "bulunamadı" şablonu (birim yoksa NOT_FOUND).
+    Bilgisayar için metin NOT_FOUND_V2 ile aynı."""
     if not unit:
         return NOT_FOUND
-    url = UNIT_URLS.get(unit)
-    return NOT_FOUND_V2.replace("Bilgisayar Mühendisliği Bölümü ({department})",
-                                f"{unit} ({url})" if url else unit)
+    return NOT_FOUND_V2.replace("Bilgisayar Mühendisliği Bölümü ({department})", f"{unit} ({url})" if url else unit)
 
 
 def tokenize(text):

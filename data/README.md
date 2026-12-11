@@ -36,7 +36,7 @@ Alanlar (`ad` ve `tur` zorunlu, gerisi isteğe bağlı; yollar manifestin klasö
 - `planlar`: `[{"dosya": ..., "kayit_yili": {"ilk": 2021, "son": 2023}}]`; `ilk`/`son` boş olabilir, `{}` bütün yılları kapsar.
 - `esdegerlikler`, `personel`, `kurallar` (dosya yolu), `ders_programi` (`{"dosya": ..., "donem": ...}`),
   `transkript_bolum_adlari` (bölüm; `agent_h11` okur: transkriptteki bölüm adı listede yoksa transkript reddedilir),
-  `duyuru_birimi` (bölüm; duyuru biriminin adı, başka bölümlerin duyurularını dışlayan filtreyi yönetir; personel sorguları bölüm adını kullanır), `prompt_eki` (katman başına bir dosya; agent
+  `duyuru_birimi` (bölüm; duyuru biriminin adı, başka bölümlerin duyurularını dışlayan filtreyi yönetir; personel sorguları bölüm adını kullanır), `duyuru_sayfasi` (en yakın katman; bölümün duyuru listesi URL'si, "duyuru bulunamadı" metninde yazılır; tarayıcı listesi `scripts/scrape_site.py` `SOURCES` aynı URL'yi ayrıca tutar ve ayrıca güncellenir), `prompt_eki` (katman başına bir dosya; agent
   prompt'una `{bolum_eki}` olarak eklenir, yoksa ek yok).
 
 **Yeni bölüm eklemek** yalnız manifest işidir: `data/muhendislik/<bölüm>/katman.json` doldurulur (kod değişmez); verisi

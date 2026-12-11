@@ -221,11 +221,59 @@ def test_announcement_unit_and_transcript_names(tmp_path):
     assert packs.load("fak/bol", root=tmp_path).announcement_unit == "Bölüm"
 
 
+FULL_CAPABILITIES = {"muhendislik/bilgisayar": {"plan", "schedule", "staff"},
+                     "muhendislik/gida": {"plan", "schedule", "staff"}}
+
+
 def test_all_departments_load():
     ids = packs.available()
     assert len(ids) == 8
     for pid in ids:
         p = packs.load_department(pid)
-        expected = {"plan", "schedule", "staff"} if pid.endswith("/bilgisayar") else {"plan", "schedule", "staff"} if pid.endswith("/gida") else {"staff"}
+        expected = FULL_CAPABILITIES.get(pid, {"staff"})
         assert set(p.capabilities) == expected, pid
         assert p.staff()["personel"], pid
+
+
+# --- ertelenen küçükler: bozuk manifest, yol biçimleri, duyuru sayfası ---
+
+def test_manifest_that_is_not_a_dict_names_layer(tmp_path):
+    _agac(tmp_path)
+    (tmp_path / "fak" / "bol" / "katman.json").write_text("[1, 2]", encoding="utf-8")
+    with pytest.raises(packs.PackError, match="fak/bol"):
+        packs.load("fak/bol", root=tmp_path)
+    with pytest.raises(packs.PackError, match="fak/bol"):
+        packs.available(tmp_path)
+
+
+def test_unreadable_prompt_supplement_is_pack_error(tmp_path):
+    _agac(tmp_path, {"ad": "Bol", "tur": "bolum", "prompt_eki": "ek.md"})
+    (tmp_path / "fak" / "bol" / "ek.md").write_bytes(b"\xff\xfe\x00bozuk\x81")
+    pack = packs.load("fak/bol", root=tmp_path)
+    with pytest.raises(packs.PackError, match="fak/bol"):
+        pack.prompt_supplement()
+
+
+@pytest.mark.parametrize("pack_id", ["muhendislik\\bilgisayar", "muhendislik/bilgisayar/", "/muhendislik/bilgisayar"])
+def test_load_department_rejects_path_variants(pack_id):
+    with pytest.raises(packs.PackError):
+        packs.load_department(pack_id)
+
+
+def test_announcement_page_comes_from_nearest_layer(tmp_path):
+    _agac(tmp_path)
+    assert packs.load("fak/bol", root=tmp_path).announcement_page is None
+    _yaz(tmp_path / "fak" / "katman.json", {"ad": "Fak", "tur": "fakulte", "duyuru_sayfasi": "http://fak.example/news"})
+    assert packs.load("fak/bol", root=tmp_path).announcement_page == "http://fak.example/news"
+    _yaz(tmp_path / "fak" / "bol" / "katman.json", {"ad": "Bol", "tur": "bolum", "duyuru_sayfasi": "http://bol.example/news"})
+    assert packs.load("fak/bol", root=tmp_path).announcement_page == "http://bol.example/news"
+
+
+def test_bilgisayar_not_found_text_comes_from_manifest():
+    pack = packs.load(config.VARSAYILAN_PAKET)
+    assert pack.announcement_page == config.BM_ANNOUNCEMENTS_URL
+    # h10 yolu NOT_FOUND_V2'yi {department}=config.BM_ANNOUNCEMENTS_URL ile doldurur; h11 aynı metni manifestten kurar
+    assert announcements.unit_not_found(pack.announcement_unit, pack.announcement_page) == \
+        announcements.NOT_FOUND_V2.replace("{department}", config.BM_ANNOUNCEMENTS_URL)
+    assert announcements.unit_not_found("Başka Bölümü", None) == announcements.NOT_FOUND_V2.replace(
+        "Bilgisayar Mühendisliği Bölümü ({department})", "Başka Bölümü")

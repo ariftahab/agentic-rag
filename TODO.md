@@ -15,9 +15,8 @@ taşınmadı) 3. sınıfın çarşamba dersleri (`get_course_schedule`, JSON ile
 Sıradaki:
 - Diğer bölümler için soru seti ve deney (Gıda'dan başlayarak; mevcut val/dev yalnız Bilgisayar'ı ölçer).
 - Bölüm belgelerinin index'e alınması **deney** olarak (hipotez, onay, EXP config; bugün belgeler yalnız manifestte).
-- `UNIT_URLS` (`tools/announcements.py`, duyuru bulunamadığında agent'ın metni) bölümün duyuru sayfasını bilsin: manifeste yeni
-  bir alan (ör. `duyuru_sayfasi`) eklenmeli; `duyuru_birimi` yalnız birim adıdır. Duyuru tarayıcısının `SOURCES` listesi aynı
-  URL'yi ayrıca tutar, ikisi birlikte taşınmalı.
+- (Yapıldı) Duyuru sayfası manifestte (`duyuru_sayfasi`, `Pack.announcement_page`); `UNIT_URLS` yalnız paketsiz eski yol için
+  kaldı. Yeni bölüme duyuru sayfası eklenirse tarayıcının `SOURCES` listesi (`scripts/scrape_site.py`) ayrıca güncellenir.
 - Açık küçükler: verisi olmayan 6 bölümün plan ve ders programı verisi doldurulsun (şimdilik yalnız personel listeleri var).
 
 ## Eski: Kaldığımız yer (2026-12-11)
