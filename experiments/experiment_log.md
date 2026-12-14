@@ -35,6 +35,7 @@ Kalın hücre = parent'a göre değişen parametre.
 | EXP-021 | EXP-016 | agent | v1 | cuda | pdfplumber | structural_v2 | 1500 | 150 | bge-m3 | ✓ | hybrid | bge-reranker | 5 | **agent_h10** | claude-haiku-5-5 | 685 |
 | EXP-022 | EXP-007 | rag | **v2** | cuda | pdfplumber | structural_v2 | 1500 | 150 | bge-m3 | ✓ | hybrid | bge-reranker | 5 | v1 | 3.5-flash-lite | – |
 | EXP-023 | – | agent | v2 | cuda | pdfplumber | structural_v2 | 1500 | 150 | bge-m3 | ✓ | hybrid | bge-reranker | 5 | agent_h11 | claude-haiku-5-5 | 851 |
+| EXP-024 | – | agent | v2 | cuda | pdfplumber | structural_v2 | 1500 | 150 | bge-m3 | ✓ | hybrid | bge-reranker | 5 | agent_h11 | claude-haiku-5-5 | 851 |
 
 ## 2. Results
 
@@ -63,6 +64,7 @@ Kalın hücre = parent'a göre değişen parametre.
 | EXP-021 | agent_h10 val_v1: gezinme tool'ları + belge düzeyi/çelişki kuralı + ders programında günün durumu (branch exp/haiku-agent) | val_v1 | – | – | – | – | – | – | answer acc. ↑ iyileşti (p=0.77, anlamlı değil) | ~ |
 | EXP-022 | Production corpus v2: bölüm ve fakülte mevzuatı index'te, bölüm süzgeciyle | | | | | | | | koşulmadı | |
 | EXP-023 | agent_h11 gida_test_v1: Gıda Mühendisliği bölüm seti, tool kullanımı ve bölüm sızıntısı (baseline) | gida_test_v1 | – | – | – | – | – | – | baseline |  |
+| EXP-024 | agent_h11 gida_test_v1: ortak seçmeli havuzu ve tool düzeltmelerinden sonra Gıda seti | gida_test_v1 | – | – | – | – | – | – | baseline |  |
 
 Hyp.: ✓ doğrulandı · ✗ doğrulanmadı · ~ yön doğru ama anlamlı değil
 
@@ -90,6 +92,7 @@ Tool seçimi: beklenen tool'lar doğru argümanlarla çağrıldı, beklenmeyen t
 | EXP-020 | dev_v1 | 0.547 | 0.547 | 0.943 | 1.000 | 1.000 | 0.000 | 0.981 | 0.019 | – | 2.17 | 2.42 | 53 | ✓ |
 | EXP-021 | val_v1 | 0.564 | 0.564 | 0.973 | 1.000 | 0.800 | – | 0.946 | 0.054 | – | 2.03 | 2.36 | 110 | ✓ |
 | EXP-023 | gida_test_v1 | 0.500 | 0.500 | 0.900 | 1.000 | – | – | 0.900 | 0.100 | – | 1.73 | 2.17 | 30 | ✓ |
+| EXP-024 | gida_test_v1 | 0.433 | 0.433 | 0.900 | 1.000 | – | – | 0.867 | 0.133 | – | 1.67 | 2.20 | 30 | ✓ |
 
 ## 5. Notes
 
@@ -115,3 +118,4 @@ Tool seçimi: beklenen tool'lar doğru argümanlarla çağrıldı, beklenmeyen t
 - **EXP-021:** agent_h10 val_v1: anlamca 107/110 (h6 101, aynı okuma); çapraz atıf ve çelişki sorularında düzelme, süre ~%39 uzun; stajsız AKTS sorusu hâlâ yanlış.
 - **EXP-022:** Production corpus v1 → v2 (+9 fakülte/bölüm belgesi), agent_h11'de bölüm süzgeci; koşulmadı.
 - **EXP-023:** agent_h11 Gıda baseline: anlamca 23/30 tam, 7 kısmen; sızıntı yok (9/9); tekrarlı yuva etiketi veri hatası, başka bölüm sorusunda bölüm seçicisi önerilmiyor.
+- **EXP-024:** Düzeltmelerden sonra Gıda seti: anlamca 27/30 tam (EXP-023: 23), ortak seçmeli havuzu soruları düzeldi; sızıntı yok (9/9); başka bölüm sorusunda bölüm seçicisi hâlâ önerilmiyor.
