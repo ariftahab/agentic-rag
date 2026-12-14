@@ -64,6 +64,14 @@ def normalize(text):
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
+def _article_order(madde):
+    """Sıralama anahtarı: önce maddenin sayısı, sonra eki (17 < "17/A" < 18)."""
+    if isinstance(madde, int):
+        return (madde, "")
+    m = re.match(r"\d+", madde)
+    return (int(m.group()) if m else float("inf"), madde)
+
+
 class ArticleIndex:
     """Chunk'lardan madde dizini: (kaynak dosya, madde no) → o maddenin chunk'ları (sırasıyla)."""
 
@@ -100,11 +108,35 @@ class ArticleIndex:
             if s == source:
                 m = parts[0].metadata
                 rows.append((madde, m.get("heading") or "", m.get("section") or ""))
-        return sorted(rows)
+        if all(isinstance(r[0], int) for r in rows):
+            return sorted(rows)
+        return sorted(rows, key=lambda r: (_article_order(r[0]), r[1:]))  # ek maddeler ("17/A") 17'den sonra
+
+    def has_text_ids(self):
+        """Dizinde sayı olmayan madde kimliği (ek madde, ör. "17/A") var mı."""
+        return any(not isinstance(madde, int) for _, madde in self.articles)
+
+    def article_id(self, source, madde):
+        """Kullanıcının/LLM'in yazdığı madde kimliği → dizindeki anahtar: 23 ve "23" → 23; "17/a", "17 / A" →
+        "17/A" (dizinde nasıl yazıldıysa). Eşleşme yoksa sadeleştirilmiş değer döner (dizinde bulunmaz)."""
+        if isinstance(madde, bool) or not isinstance(madde, (int, str)):
+            return None
+        if isinstance(madde, int):
+            return madde
+        text = re.sub(r"\s+", "", madde)
+        text = re.sub(r"^madde", "", text, flags=re.IGNORECASE)
+        if text.isascii() and text.isdigit():
+            return int(text)
+        wanted = text.upper()
+        for s, key in self.articles:
+            if s == source and isinstance(key, str) and re.sub(r"\s+", "", key).upper() == wanted:
+                return key
+        return text
 
     def article_text(self, source, madde):
-        """Maddenin bütün chunk'ları birleştirilmiş; madde yoksa None. Dönüş: (metin, chunk listesi)."""
-        parts = self.articles.get((source, madde))
+        """Maddenin bütün chunk'ları birleştirilmiş; madde yoksa None. Dönüş: (metin, chunk listesi). madde: sayı ya da
+        ek maddenin kimliği ("17/A")."""
+        parts = self.articles.get((source, self.article_id(source, madde)))
         if not parts:
             return None, []
         return "\n".join(c.page_content for c in parts), parts

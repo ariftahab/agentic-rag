@@ -16,6 +16,10 @@ CREDIT_ECTS_RE = re.compile(r"^\s*(\d+)\s*\|\s*(\d+)\s*$")
 TERM_COLUMNS = 5  # bir dönemin tablo genişliği
 SEMESTER_LAYOUT_RE = re.compile(r"\d+\s*\.\s*Yarıyıl")
 ASK_FOR_HISTORICAL = "Lütfen UBYS'den tarihsel transkripti yükleyin."
+# Bölüm adı kullanıcının yüklediği PDF'ten gelir; agent onu yalnız bilinen bölüm adlarıyla eşleştirir. Yine de yalnız
+# tek satırlık, kısa, harf, boşluk ve yaygın noktalamadan oluşan değer kabul edilir; uymayan değer None olur.
+DEPARTMENT_MAX_LENGTH = 80
+DEPARTMENT_RE = re.compile(r"[^\W\d_](?:[^\W\d_]|[ .,'’()&/-])*")
 
 
 class TranscriptFormatError(ValueError):
@@ -63,13 +67,21 @@ def _cumulative(row):
     return None
 
 
+def _department(value):
+    """Başlıktan okunan bölüm adı; beklenen biçimde değilse None (bkz. DEPARTMENT_RE)."""
+    value = " ".join((value or "").split())
+    if not value or len(value) > DEPARTMENT_MAX_LENGTH or not DEPARTMENT_RE.fullmatch(value):
+        return None
+    return value
+
+
 def _enrollment(text):
     """Başlıktan yalnız hesap için gerekenler; ad, numara, TC ve tam kayıt tarihi alınmaz."""
     department = re.search(r"Bölüm\s*:\s*(.+?)(?:\s+Bölümü)?\s*$", text, re.M)
     level = re.search(r"Eğitim Düzeyi\s*:\s*(\S+)", text)
     enrolled = re.search(r"Kayıt Tarihi\s*:\s*\S+\s*/\s*(\d{4})\s*/\s*(\S+)", text)
     return {
-        "bolum": department.group(1).strip() if department else None,
+        "bolum": _department(department.group(1)) if department else None,
         "egitim_duzeyi": level.group(1) if level else None,
         "kayit_yili": int(enrolled.group(1)) if enrolled else None,
         "kayit_donemi": enrolled.group(2) if enrolled else None,

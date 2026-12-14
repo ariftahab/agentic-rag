@@ -151,3 +151,55 @@ def test_h10_reports_holiday_without_asking_for_the_class():
     assert "hafta sonu" in new["get_course_schedule"].invoke({"gun": "2026-10-24"})
     # Ders günü: sınıf sorusu korunur (transkript yok, sınıf yok)
     assert "sınıf" in new["get_course_schedule"].invoke({"gun": "2026-10-30"})
+
+
+# --- ek maddeler ("17/A"): ingest madde kimliğini metin olarak saklar ---
+
+EK_CHUNKS = CHUNKS + [
+    chunk(20, YANDAL, 17, "MADDE 17- Başarı şartı...", "Başarı"),
+    chunk(21, YANDAL, "17/A", "MADDE 17/A- Ek süre verilir.", "Ek süre"),
+    chunk(22, YANDAL, "17/A", "(2) Ek süre bir yarıyıldır.", "Ek süre"),
+    chunk(23, YANDAL, 18, "MADDE 18- Yürürlük...", "Yürürlük"),
+]
+EK_INDEX = ArticleIndex(EK_CHUNKS)
+
+
+def ek_tools(index, found=None):
+    from agent import make_tools
+    return {t.name: t for t in make_tools(FakeRetriever(), graduation.load_plan(), None, {}, None, found=found,
+                                          navigation=index)}
+
+
+def test_article_ids_with_a_suffix_are_listed_in_order_and_read():
+    assert [r[0] for r in EK_INDEX.table_of_contents(YANDAL)] == [3, 17, "17/A", 18]
+    assert EK_INDEX.has_text_ids() and not INDEX.has_text_ids()
+    for written in ("17/A", "17/a", " 17 / A ", "Madde 17/A"):
+        text, parts = EK_INDEX.article_text(YANDAL, written)
+        assert text == "MADDE 17/A- Ek süre verilir.\n(2) Ek süre bir yarıyıldır." and len(parts) == 2
+    assert EK_INDEX.article_text(YANDAL, 17)[0] == EK_INDEX.article_text(YANDAL, "17")[0] == "MADDE 17- Başarı şartı..."
+    assert EK_INDEX.article_text(YANDAL, "17/B") == (None, [])
+    assert EK_INDEX.article_text(LISANS, "17/A") == (None, [])   # başka belgenin ek maddesi
+    assert EK_INDEX.article_text(YANDAL, None) == (None, [])
+
+
+def test_get_article_reads_a_suffixed_article_end_to_end():
+    found = []
+    tools = ek_tools(EK_INDEX, found)
+    assert "Madde 17/A: Ek süre" in tools["list_articles"].invoke({"belge": "yandal"})
+    article = tools["get_article"].invoke({"belge": "yandal", "madde": "17/A"})
+    assert "Ek süre bir yarıyıldır." in article
+    assert [d.metadata["chunk_id"] for d in found] == [21, 22]
+    assert "Başarı şartı" in tools["get_article"].invoke({"belge": "yandal", "madde": 17})
+    assert "Başarı şartı" in tools["get_article"].invoke({"belge": "yandal", "madde": "17"})
+    assert "Madde 17/B bulunamadı" in tools["get_article"].invoke({"belge": "yandal", "madde": "17/B"})
+
+
+def test_get_article_schema_changes_only_when_the_index_has_suffixed_articles():
+    plain = ek_tools(INDEX)["get_article"]
+    assert plain.args_schema.model_json_schema()["properties"]["madde"] == {"title": "Madde", "type": "integer"}
+    assert "17/A" not in plain.description
+    wide = ek_tools(EK_INDEX)["get_article"]
+    assert wide.args_schema.model_json_schema()["properties"]["madde"] == {
+        "anyOf": [{"type": "integer"}, {"type": "string"}], "title": "Madde"}
+    assert '"17/A"' in wide.description
+    assert ek_tools(INDEX)["get_article"].description == plain.description   # açıklama oturumlar arasında taşmaz
