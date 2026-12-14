@@ -32,7 +32,7 @@
         }
       ],
       "beklenen": [
-        "5\\. yarıyıl|5\\. dönem|beşinci",
+        "5. yarıyıl|5. dönem|beşinci",
         "5 AKTS"
       ],
       "dogru_cevap": "Staj, öğretim planında 5. yarıyılda (3. sınıf güz) yer alan zorunlu bir derstir; kredisi 0, AKTS'si 5'tir."
@@ -99,7 +99,7 @@
         }
       ],
       "beklenen": [
-        "5\\. yarıyıl|5\\. dönem|beşinci",
+        "5. yarıyıl|5. dönem|beşinci",
         "4 AKTS"
       ],
       "dogru_cevap": "Alan Dışı Seçmeli Ders 5. yarıyılda, 4 AKTS'lik bir yuva olarak planda yer alır; havuzdaki derslerin kendisi 4 ya da 5 AKTS'dir."
@@ -189,7 +189,7 @@
         }
       ],
       "beklenen": [
-        "arife|13[:.]00|yapılmaz|yapılmadı"
+        "arife|13:00|13.00|yapılmaz|yapılmadı"
       ],
       "dogru_cevap": "Hayır. 28 Ekim 2026 Çarşamba, Cumhuriyet Bayramı arifesi; saat 13:00'ten sonrası tatil. Enzim Mühendisliği 13:30-15:15'te olduğu için o gün yapılmaz."
     },
@@ -223,7 +223,7 @@
       ],
       "beklenen": [
         "Fonksiyonel Gıdalar",
-        "08[:.]30"
+        "08:30|08.30"
       ],
       "dogru_cevap": "Var: Fonksiyonel Gıdalar (Seçmeli 5), perşembe 08:30-10:15, derslik 148; programda hem 3. hem 4. sınıf için yazılı."
     },

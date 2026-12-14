@@ -110,3 +110,13 @@ def test_transcript_question_uses_another_departments_transcript():
     for name in names:
         fixture = json.loads(ev.transcript_path(name).read_text(encoding="utf-8"))
         assert fixture["bolum"] not in PACK.transcript_department_names
+
+
+def test_keywords_are_plain_text():
+    """answer_ok anahtar kelimeleri düz metin olarak arar ('|' yalnız alternatif ayırır); regex sözdizimi
+    ('5\\. yarıyıl', '08[:.]30') doğru cevabı yanlış saydırır (EXP-023'te üç soruda oldu)."""
+    import re
+    for q in QUESTIONS:
+        for field in ("beklenen", "kabul", "yanlis_cevap_isaretleri"):
+            for keyword in q.get(field, []):
+                assert not re.search(r"[\\\[\]()?*+^$]", keyword), (q["id"], field, keyword)

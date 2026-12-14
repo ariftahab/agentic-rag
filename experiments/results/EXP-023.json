@@ -4,7 +4,7 @@
  "dataset": {
   "dosya": "eval/gida_test_v1.json",
   "surum": "gida_test_v1",
-  "hash": "80218d8eb1a9ba1f",
+  "hash": "4ca85a6006b24c36",
   "n_agent": 30,
   "n_toplam": 30,
   "transkriptler": {
@@ -107,7 +107,7 @@
   "tamamlandi": true,
   "metrics": {
    "n": 30,
-   "answer_acc": 0.8,
+   "answer_acc": 0.9,
    "answer_n": 30,
    "tool_secimi_dogrulugu": 0.5,
    "tool_secimi_n": 30,
@@ -188,7 +188,7 @@
      "alan dışı seçmeli ders yönergesi.pdf",
      "önlisans lisans eğitim öğretim.pdf"
     ],
-    "answer_ok": 0,
+    "answer_ok": 1,
     "tool_dogru": 1,
     "tool_adi_dogru": 1,
     "gerekli_tool_dogru": 1,
@@ -366,7 +366,7 @@
      "alan dışı seçmeli ders yönergesi.pdf",
      "önlisans lisans eğitim öğretim.pdf"
     ],
-    "answer_ok": 0,
+    "answer_ok": 1,
     "tool_dogru": 1,
     "tool_adi_dogru": 1,
     "gerekli_tool_dogru": 1,
@@ -661,7 +661,7 @@
       "bitis": "end_turn"
      }
     ],
-    "answer_ok": 0,
+    "answer_ok": 1,
     "tool_dogru": 0,
     "tool_adi_dogru": 0,
     "gerekli_tool_dogru": 0,
@@ -1418,7 +1418,7 @@
   "alt_kirilimlar": {
    "grup:ders_programi": {
     "n": 8,
-    "answer_acc": 0.875,
+    "answer_acc": 1,
     "tool_secimi_dogrulugu": 0.625,
     "tool_adi_dogrulugu": 0.625,
     "gerekli_tool_dogrulugu": 0.75,
@@ -1463,7 +1463,7 @@
    },
    "grup:plan": {
     "n": 6,
-    "answer_acc": 0.6667,
+    "answer_acc": 1,
     "tool_secimi_dogrulugu": 0.6667,
     "tool_adi_dogrulugu": 0.6667,
     "gerekli_tool_dogrulugu": 1,
@@ -1486,7 +1486,7 @@
    },
    "kategori:birlestirme": {
     "n": 3,
-    "answer_acc": 0.6667,
+    "answer_acc": 1,
     "tool_secimi_dogrulugu": 0.3333,
     "tool_adi_dogrulugu": 0.3333,
     "gerekli_tool_dogrulugu": 0.6667,
@@ -1553,7 +1553,7 @@
    },
    "kategori:tek_bilgi": {
     "n": 9,
-    "answer_acc": 0.7778,
+    "answer_acc": 1,
     "tool_secimi_dogrulugu": 0.7778,
     "tool_adi_dogrulugu": 0.7778,
     "gerekli_tool_dogrulugu": 1,
@@ -1569,5 +1569,16 @@
   "agent_sn": 386.2,
   "toplam_sn": 386.2
  },
- "karsilastirma": null
+ "karsilastirma": null,
+ "yeniden_puanlama": {
+  "tarih": "2026-12-14",
+  "neden": "setteki regex kaçışlı dört anahtar kelime düz metne çevrildi; kayıtlı cevaplar yeni setle yeniden puanlandı, LLM çağrısı yok",
+  "eski_dataset_hash": "80218d8eb1a9ba1f",
+  "eski_answer_acc": 0.8,
+  "degisen_sorular": [
+   "GD02",
+   "GD06",
+   "GD13"
+  ]
+ }
 }
