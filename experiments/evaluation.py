@@ -59,6 +59,7 @@ METRIC_DIRECTION = {
     "tool_secimi_dogrulugu": +1, "tool_adi_dogrulugu": +1, "hesap_dogrulugu": +1,
     "gerekli_tool_dogrulugu": +1, "yan_etkisiz_orani": +1,
     "anlik_tool_isabeti": +1, "anlik_tool_duyarliligi": +1, "anlik_tool_gereksiz_orani": -1, "haiku_dogrulugu": +1,
+    "kaynak_sizintisiz_orani": +1, "yanlis_isaretsiz_orani": +1,
 }
 PER_QUESTION_KEY = {  # özet metrik -> soru başına değer anahtarı
     "mrr@10": "rr", "hit@1": "hit@1", "hit@3": "hit@3", "hit@5": "hit@5", "hit@10": "hit@10",

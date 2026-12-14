@@ -392,7 +392,7 @@ def sandbox(tmp_path, monkeypatch):
     monkeypatch.setattr(ev, "TRANSCRIPTS_DIR", TRANSCRIPTS)
     monkeypatch.setattr(ev, "environment", lambda cfg: {"git_commit": "test", "git_dirty": False})
     agent = FakeAgent(REPLIES)
-    monkeypatch.setattr(run, "make_agent", lambda exp_id, cfg, site_db=None: (agent, {"chunks": 123}))
+    monkeypatch.setattr(run, "make_agent", lambda exp_id, cfg, site_db=None, pack=None: (agent, {"chunks": 123}))
     datasets = lambda name: ev.load_dataset(name)
     return tmp_path, datasets
 
@@ -405,6 +405,7 @@ def test_agent_run_writes_result_file_with_tool_calls(sandbox):
     assert result["params"]["mod"] == "agent"
     assert result["dataset"]["transkriptler"] == {"ornek_2023": ev.file_hash(TRANSCRIPTS / "ornek_2023.json")}
     assert result["agent"]["plan_hash"] == ev.file_hash(config.PLAN_PATH)
+    assert result["agent"]["paket"] is None  # agent_v1 paket okumaz
     llm = result["llm"]
     assert llm["tamamlandi"] and llm["metrics"]["tool_secimi_dogrulugu"] == 0.75
     assert [r["tool_calls"][0]["name"] for r in llm["per_question"]] == [
@@ -436,7 +437,7 @@ def test_agent_follow_up_compares_new_metrics_with_parent(sandbox, monkeypatch):
              "params": {**AGENT_EXP["params"], "llm_model": "gemini-3.1-flash-lite"}}
     (tmp_path / "configs" / "EXP-901.json").write_text(json.dumps(child, ensure_ascii=False), encoding="utf-8")
     better = {**REPLIES, ITEMS["D03"]["soru"]: ("...", calls(("get_course_schedule", {"gun": "perşembe", "sinif": 4})))}
-    monkeypatch.setattr(run, "make_agent", lambda exp_id, cfg, site_db=None: (FakeAgent(better), {"chunks": 123}))
+    monkeypatch.setattr(run, "make_agent", lambda exp_id, cfg, site_db=None, pack=None: (FakeAgent(better), {"chunks": 123}))
     run.run("EXP-901", use_llm=True, wait=0, rerun=False, datasets=datasets)
     comp = json.loads((tmp_path / "results" / "EXP-901.json").read_text(encoding="utf-8"))["karsilastirma"]
     assert comp["ayni_veri_seti"]

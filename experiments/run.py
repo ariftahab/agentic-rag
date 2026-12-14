@@ -13,6 +13,7 @@ params.mod = "agent" olan deneyler retrieval değerlendirmesi yerine agent'ı ko
 AdvisorAgent'a sorulur, çağrılan tool'lar ve argümanları sonuca yazılır, tool seçimi ve hesap doğruluğu ölçülür.
 """
 import argparse
+import hashlib
 import json
 import re
 import statistics
@@ -38,6 +39,52 @@ def load_result(exp_id):
 def dataset_name(exp):
     """Deneyin soru seti (eval/<ad>.json). Alan yoksa varsayılan set (evaluation.DEFAULT_DATASET)."""
     return exp.get("veri_seti", ev.DEFAULT_DATASET)
+
+
+def dataset_pack(dataset, prompt_version):
+    """Soru setinin bölüm paketi (packs.Pack) ya da None.
+
+    Bölüm okuyan prompt'lar (agent.PACK_PROMPTS, ör. agent_h11) setin `paket` alanındaki bölümle kurulur; alan yoksa
+    varsayılan bölümle (Bilgisayar, eski setler). Eski prompt'lar paketsiz koşar; bölüm seti (`paket` alanı olan) onlarla
+    koşulamaz: başka bölümün sorusunu Bilgisayar verisiyle cevaplatmak ölçümü anlamsız kılar."""
+    from agent import PACK_PROMPTS
+    pack_id = dataset.get("paket")
+    if prompt_version not in PACK_PROMPTS:
+        if pack_id:
+            raise SystemExit(f"soru seti {pack_id} bölümünün; bölüm paketi okuyan bir prompt ister "
+                             f"({sorted(PACK_PROMPTS)}), {prompt_version} okumaz")
+        return None
+    try:
+        return packs.load_department(pack_id or config.VARSAYILAN_PAKET)
+    except packs.PackError as e:
+        raise SystemExit(f"soru setinin bölüm paketi yüklenemedi: {e}")
+
+
+def pack_fingerprint(pack):
+    """Sonuç dosyası için paketin kimliği ve verisinin hash'i (plan, ders programı, personel, birleşik kurallar):
+    bunlar değişirse aynı soru seti farklı doğru cevaplar demektir."""
+    caps = pack.capabilities
+    data = {"plan": pack.plan_for(None) if "plan" in caps else None, "ders_programi": pack.schedule(),
+            "personel": pack.staff(), "kurallar": pack.rules_hash()}
+    raw = json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return {"id": pack.id, "veri_hash": hashlib.sha256(raw).hexdigest()[:16]}
+
+
+def leak_values(item, answer, sources):
+    """Bölüm sızıntısı metrikleri, soru başına (alanı olmayan soruda yazılmaz).
+
+    kaynak_sizintisiz: sorunun yasak belgelerinden (başka bölümlerin belgeleri) hiçbiri tool çıktılarının kaynakları
+    arasında yok ve cevapta adıyla anılmıyor (0/1). yanlis_isaretsiz: cevapta sızıntıyı ya da yanlış bilgiyi gösteren
+    ifadelerden (yanlis_cevap_isaretleri) hiçbiri yok (0/1)."""
+    text = _normalize_answer(answer)
+    out = {}
+    if item.get("yasak_kaynaklar"):
+        named = any(_normalize_answer(re.sub(r"\.(pdf|docx)$", "", d)) in text for d in item["yasak_kaynaklar"])
+        used = bool(set(item["yasak_kaynaklar"]) & set(sources))
+        out["kaynak_sizintisiz"] = int(not (named or used))
+    if item.get("yanlis_cevap_isaretleri"):
+        out["yanlis_isaretsiz"] = int(not any(_normalize_answer(m) in text for m in item["yanlis_cevap_isaretleri"]))
+    return out
 
 
 def param_diff(exp):
@@ -68,6 +115,8 @@ def check_experiment(exp):
             raise SystemExit(f"{exp['id']}: agent modunda prompt_version {sorted(AGENT_PROMPTS)} anahtarlarından biri olmalı")
     if not ev.dataset_path(dataset_name(exp)).exists():
         raise SystemExit(f"{exp['id']}: soru seti bulunamadı: {ev.dataset_path(dataset_name(exp))}")
+    if cfg.mod == "agent":  # bölüm seti uygun prompt'la koşulmalı (index yüklenmeden önce)
+        dataset_pack(ev.load_dataset(dataset_name(exp))[0], cfg.prompt_version)
     diff = param_diff(exp)
     if exp["ust_deney"] and not diff:
         raise SystemExit(f"{exp['id']}: üst deneyden hiçbir parametre farklı değil.")
@@ -266,11 +315,12 @@ def site_snapshot(name):
     return path
 
 
-def make_agent(exp_id, cfg, site_db=None):
+def make_agent(exp_id, cfg, site_db=None, pack=None):
     """Deneyin agent'ı: config'teki retrieval hattı (search_regulations), LLM modeli ve agent prompt'u.
 
     Model agent.AGENT_LLM_MODEL sabitinden değil config'ten alınır; böylece kullanılan model sonuçta kayıtlıdır.
-    site_db: duyuru tool'unun deposu (yalnız agent_h3 kullanır). Dönüş: (agent, index manifest'i)."""
+    site_db: duyuru tool'unun deposu (yalnız agent_h3 kullanır). pack: bölüm paketi (agent_h11; bkz. dataset_pack),
+    verilince öğretim planı paketten gelir. Dönüş: (agent, index manifest'i)."""
     from langchain_google_genai import ChatGoogleGenerativeAI
     from tools import graduation
     import ingest
@@ -281,9 +331,9 @@ def make_agent(exp_id, cfg, site_db=None):
     code_runner = None
     if cfg.prompt_version in SINGLE_MODEL_PROMPTS:  # tek model (agent_h1): döngünün tamamı config'teki Claude modelinde
         from tools import codeact
-        agent = AdvisorAgent(Retriever(cfg, store, chunks), None, graduation.load_plan(),
+        agent = AdvisorAgent(Retriever(cfg, store, chunks), None, graduation.load_plan() if pack is None else None,
                              prompt_version=cfg.prompt_version, code_runner=codeact.CodeRunner(model=cfg.llm_model),
-                             site_db=site_db)
+                             site_db=site_db, pack=pack)
         return agent, manifest
     llm = ChatGoogleGenerativeAI(model=cfg.llm_model, temperature=cfg.llm_temperature, max_retries=2,
                                  timeout=REQUEST_TIMEOUT_S)
@@ -324,6 +374,8 @@ def agent_rows(agent, items, wait, plan, transcripts_dir=None, today=None):
                    "agent_ms": round((time.perf_counter() - started) * 1000, 1)}
             if out.get("usage"):
                 row["tokens"] = out["usage"]
+            if "sources" in out:  # tool çıktılarının kaynak belgeleri (sızıntı ölçümü)
+                row["kaynak_belgeler"] = sorted({d.metadata["source"] for d in out["sources"]})
             if out.get("generated_code"):  # anlık tool kayıtları: görev, Haiku'nun adımları ve cevabı, süre, token
                 row["anlik_tool"] = out["generated_code"]
             if "review" in out:  # denetim turları (agent_h7): her turun kararı, eksikleri, sonrasında çağrılan tool'lar
@@ -338,6 +390,7 @@ def agent_rows(agent, items, wait, plan, transcripts_dir=None, today=None):
                    "agent_ms": None}
         if "beklenen" in item or item.get("cevapsiz"):
             row["answer_ok"] = int(answer_ok(item, row["answer"]))
+        row.update(leak_values(item, row["answer"], row.get("kaynak_belgeler", [])))
         if "beklenen_tool_lar" in item:
             row.update(ev.tool_selection(expected_tools(item["beklenen_tool_lar"], single), row["tool_calls"]))
         if code_tool:
@@ -408,7 +461,9 @@ AGENT_METRICS = (("answer_acc", "answer_ok", "answer_n"), ("tool_secimi_dogrulug
                  ("gerekli_tool_dogrulugu", "gerekli_tool_dogru", None), ("yan_etkisiz_orani", "yan_etkisiz", None),
                  ("anlik_tool_isabeti", "anlik_dogru", None), ("anlik_tool_duyarliligi", "anlik_gerekli", "anlik_gerekli_n"),
                  ("anlik_tool_gereksiz_orani", "anlik_gereksiz", "anlik_gereksiz_n"),
-                 ("haiku_dogrulugu", "haiku_dogru", "haiku_n"))
+                 ("haiku_dogrulugu", "haiku_dogru", "haiku_n"),
+                 ("kaynak_sizintisiz_orani", "kaynak_sizintisiz", "kaynak_sizinti_n"),
+                 ("yanlis_isaretsiz_orani", "yanlis_isaretsiz", "yanlis_isaret_n"))
 DERIVED_TOOL_METRICS = {"gerekli_tool_dogrulugu": "gerekli_tool_dogru", "yan_etkisiz_orani": "yan_etkisiz"}
 
 
@@ -476,11 +531,13 @@ def run_agent(exp_id, exp, cfg, diff, dataset, dataset_hash, wait):
     # Soru seti sabit bir gün ve duyuru anlık görüntüsü verebilir (sorular_v5); vermezse bugün ve deposuz koşulur.
     today = date.fromisoformat(dataset["bugun"]) if dataset.get("bugun") else None
     site = dataset.get("duyuru_deposu")
-    agent, manifest = make_agent(exp_id, cfg, site_db=site_snapshot(site) if site else None)
+    pack = dataset_pack(dataset, cfg.prompt_version)
+    agent, manifest = make_agent(exp_id, cfg, site_db=site_snapshot(site) if site else None, pack=pack)
     items = dataset["sorular"]
     names = sorted({q["transkript"] for q in items if q.get("transkript")})
+    plan = graduation.load_plan() if pack is None else (pack.plan_for(None) if "plan" in pack.capabilities else None)
     started = time.perf_counter()
-    rows, complete = agent_rows(agent, items, wait, graduation.load_plan(), ev.TRANSCRIPTS_DIR, today=today)
+    rows, complete = agent_rows(agent, items, wait, plan, ev.TRANSCRIPTS_DIR, today=today)
     agent_s = time.perf_counter() - started
 
     env = ev.environment(cfg)
@@ -503,7 +560,9 @@ def run_agent(exp_id, exp, cfg, diff, dataset, dataset_hash, wait):
                                     "hash": ev.file_hash(config.ROOT / "eval" / f"{site}.json")} if site else None,
                   "personel_hash": ev.file_hash(config.STAFF_PATH),
                   "plan_hash": ev.file_hash(config.PLAN_PATH), "kurallar_hash": ev.file_hash(graduation.RULES_PATH),
-                  "kurallar_zinciri_hash": packs.load(config.VARSAYILAN_PAKET).rules_hash()},
+                  "kurallar_zinciri_hash": packs.load(config.VARSAYILAN_PAKET).rules_hash(),
+                  # Bölüm paketiyle koşan agent'ın (agent_h11) verisi: yukarıdaki dosya hash'leri paketsiz yolundur.
+                  "paket": pack_fingerprint(pack) if pack is not None else None},
         "retrieval": None,
         "llm": {"tamamlandi": complete, "metrics": agent_metrics(rows), "per_question": rows,
                 "alt_kirilimlar": agent_subset_metrics(rows, items)},
