@@ -7,7 +7,7 @@ PDF'in tuhaflıkları:
   farklı başlangıçlar da aynı kuralla çözülür. Ders adı boş satır (öğle arası) atlanır.
 - Sütunlar sınıf başına (Dersin Adı, Öğr. Üyesi, Derslik); öğretim elemanı adı JSON'a yazılmaz.
 - Ders adlarında "(2024 ve sonrası kayıtlılar)" gibi ekler var; eşleşme için atılır.
-- PDF'te seçmeli yuva etiketi yok; havuz dersleri için yuva adı plandaki ilk yuvadan alınır.
+- PDF'te seçmeli yuva etiketi yok; havuz dersleri için yuva adı plandaki yuvanın numarasız havuz adıdır ("Seçmeli 7"); numaralı yuvalar aynı havuzu paylaşır.
 
 Komut: python -m scripts.schedule_gida
 """
@@ -19,7 +19,7 @@ import pdfplumber
 
 import config
 from tools import gpa, graduation
-from tools.schedule import DAYS, SCHEDULE_PATH, load_schedule
+from tools.schedule import DAYS, SCHEDULE_PATH, load_schedule, slot_base_name
 
 PLAN_PATH = config.DATA_DIR / "muhendislik" / "gida" / "mufredat" / "gida_2024-2025.json"  # pack manifestinden bağımsız (manifest bu çıktıyı bekler)
 PDF_PATH = config.DATA_DIR / "muhendislik" / "gida" / "ders_programi" / "gıda 2026-2027 güz ders programı.pdf"
@@ -47,7 +47,7 @@ def _lookups(plan):
         codes.setdefault(gpa.course_key(c["ad"]), c["kod"])
     for slot in plan["secmeli_yuvalar"]:
         for m in slot["havuz"]:
-            pools.setdefault(m["kod"], slot["ad"])
+            pools.setdefault(m["kod"], slot_base_name(slot["ad"]))
     return codes, pools
 
 

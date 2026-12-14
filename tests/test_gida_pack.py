@@ -67,3 +67,8 @@ def test_gida_schedule():
     assert not any("ATALAY" in json.dumps(b, ensure_ascii=False) for b in data["dersler"])
     offered = schedule.offered_electives(data, pack.plan_for(None))
     assert offered["yuvalar"]
+    # Numaralı yuvalar aynı havuzu paylaşır; program dersi ortak adla etiketler, üç yuvada da açılan dersler görünür.
+    assert {b["yuva"] for b in data["dersler"] if b["yuva"]} == {"Seçmeli 3", "Seçmeli 5", "Seçmeli 6", "Seçmeli 7"}
+    by_name = {s["ad"]: s for s in offered["yuvalar"]}
+    assert [len(by_name[f"Seçmeli 7 ({n})"]["acilan"]) for n in (1, 2, 3)] == [5, 5, 5]
+    assert schedule.find_slot("Seçmeli 7", pack.plan_for(None))["ad"] == "Seçmeli 7 (1)"

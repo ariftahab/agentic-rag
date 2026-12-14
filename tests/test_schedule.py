@@ -94,6 +94,7 @@ def test_my_courses_from_the_transcript():
     ]}
     codes = schedule.current_course_codes(transcript)
     assert codes == {"1906004232018", "1906004112015"}
+    assert schedule.current_course_codes({"dersler": []}) == set()      # dersi olmayan transkript
     thursday = schedule.lookup(DATA, date(2026, 10, 22), codes=codes)
     assert [b["ders"] for b in thursday["dersler"]] == ["Bilişim Hukuku"]
 
@@ -190,3 +191,137 @@ def test_offered_electives_text_marks_closed_and_unknown_slots():
     assert "Seçmeli VIII (8. yarıyıl, 20 AKTS): bu dönem açılmıyor" in text
     assert "Bu dönem açılmayanlar: Dosya Yapıları" in text
     assert "Rek. Seçmeli I" in text and "bölüm ders programında" in text
+
+
+# --- Aynı havuzu paylaşan numaralı yuvalar (Gıda: "Seçmeli 7 (1)", "(2)", "(3)") ------------------
+# Gıda programı havuz derslerini ortak adla ("Seçmeli 7") etiketler; bir dersin hangi numaralı yuvaya sayılacağını
+# söylemez. Öğrenci açılan beş dersten üç farklı ders seçip üç yuvayı da doldurur.
+import packs  # noqa: E402
+
+GIDA = packs.load_department("muhendislik/gida")
+GIDA_PLAN, GIDA_DATA = GIDA.plan_for(None), GIDA.schedule()
+GIDA_OFFERED = schedule.offered_electives(GIDA_DATA, GIDA_PLAN)
+SEVENTH = ["Beslenme İlkeleri", "Enzim Mühendisliği", "Gıda Ambalajlama", "Gıda Mevzuatı", "Mesleki Yabancı Dil III"]
+
+
+def gida_slot(name):
+    return next(s for s in GIDA_OFFERED["yuvalar"] if s["ad"] == name)
+
+
+def test_slot_base_name():
+    assert schedule.slot_base_name("Seçmeli 7 (2)") == "Seçmeli 7"
+    assert schedule.slot_base_name("Seçmeli III") == "Seçmeli III"
+    assert schedule.slot_base_name("Alan Dışı Seçmeli Ders") == "Alan Dışı Seçmeli Ders"
+
+
+def test_gida_labels_name_a_slot_or_a_shared_pool_that_has_the_course():
+    pools = {}
+    for s in GIDA_PLAN["secmeli_yuvalar"]:
+        for name in (s["ad"], schedule.slot_base_name(s["ad"])):
+            pools.setdefault(name, set()).update(m["kod"] for m in s["havuz"])
+    labelled = [(b["yuva"], b["kod"]) for b in GIDA_DATA["dersler"] if b["yuva"]]
+    assert labelled and all(name in pools and code in pools[name] for name, code in labelled)
+    assert not any(schedule.slot_base_name(name) != name for name, _ in labelled)   # numaralı yuva etiketi yok
+
+
+@pytest.mark.parametrize("name", ["Seçmeli 7 (1)", "Seçmeli 7 (2)", "Seçmeli 7 (3)"])
+def test_every_numbered_slot_of_a_shared_pool_gets_the_offered_courses(name):
+    s = gida_slot(name)
+    assert s["durum"] == "acilan_var" and sorted(c["ad"] for c in s["acilan"]) == SEVENTH
+    assert len(s["acilan"]) + len(s["acilmayan"]) == 10
+    assert s["ortak_havuz"] == {"ad": "Seçmeli 7", "yuvalar": ["Seçmeli 7 (1)", "Seçmeli 7 (2)", "Seçmeli 7 (3)"],
+                                "toplam_akts": 9, "ders_sayisi": 3}
+
+
+def test_shared_pool_of_the_fifth_semester_and_plain_slots():
+    assert len(gida_slot("Seçmeli 5 (2)")["acilan"]) == 6
+    assert gida_slot("Seçmeli 5 (2)")["ortak_havuz"]["yuvalar"] == ["Seçmeli 5 (1)", "Seçmeli 5 (2)"]
+    assert "ortak_havuz" not in gida_slot("Seçmeli 3") and len(gida_slot("Seçmeli 3")["acilan"]) == 4
+    assert not any("ortak_havuz" in s for s in OFFERED["yuvalar"])        # Bilgisayar'da numaralı yuva yok
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Seçmeli 7", "Seçmeli 7 (1)"), ("seçmeli 7", "Seçmeli 7 (1)"), ("7", "Seçmeli 7 (1)"),
+    ("Seçmeli 7 (2)", "Seçmeli 7 (2)"), ("Seçmeli 5", "Seçmeli 5 (1)"), ("Seçmeli 5 (2)", "Seçmeli 5 (2)"),
+    ("Seçmeli 3", "Seçmeli 3"), ("Alan Dışı Seçmeli Ders", "Alan Dışı Seçmeli Ders"),
+    ("alan dışı", "Alan Dışı Seçmeli Ders"), ("Rektörlük Seçmeli Ders", "Rektörlük Seçmeli Ders"),
+])
+def test_gida_slot_is_found_by_name_or_shared_pool_name(text, expected):
+    assert schedule.find_slot(text, GIDA_PLAN)["ad"] == expected
+
+
+def test_exact_slot_name_wins_over_the_alan_keyword():
+    slots = [{"ad": "Alan Dışı Seçmeli Ders", "tur": "alan_disi", "yariyil": 5, "havuz": []},
+             {"ad": "Alan Seçmeli 1", "tur": "bolum", "yariyil": 6, "havuz": []}]
+    plan = {"secmeli_yuvalar": slots}
+    assert schedule.find_slot("Alan Seçmeli 1", plan)["ad"] == "Alan Seçmeli 1"
+    assert schedule.find_slot("Alan Dışı Seçmeli Ders", plan)["ad"] == "Alan Dışı Seçmeli Ders"
+
+
+def test_numbered_slots_with_different_pools_stay_ambiguous():
+    slot = lambda n, code: {"ad": f"Seçmeli 7 ({n})", "tur": "bolum", "yariyil": 7,  # noqa: E731
+                            "havuz": [{"kod": code, "ad": code, "akts": 3}]}
+    with pytest.raises(ValueError, match=r"Seçmeli 7 \(1\), Seçmeli 7 \(2\)"):
+        schedule.find_slot("Seçmeli 7", {"secmeli_yuvalar": [slot(1, "X1"), slot(2, "X2")]})
+
+
+@pytest.mark.parametrize("name", ["Seçmeli 7 (1)", "Seçmeli 7 (2)", "Seçmeli 7"])
+def test_shared_pool_text_names_the_slots_and_how_many_courses_are_chosen(name):
+    text = schedule.offered_electives_text(GIDA_OFFERED, name)
+    assert text.startswith("2026-2027 Güz dönemi, Seçmeli 7 havuzu (7. yarıyıl; Seçmeli 7 (1), Seçmeli 7 (2) ve "
+                           "Seçmeli 7 (3) yuvaları bu ortak havuzdan dolar, her biri 3 AKTS; 3 yuva için havuzdan "
+                           "3 farklı ders seçilir): bu dönem açılanlar:")
+    assert all(f"- {course} (3 AKTS, 4. sınıf):" in text for course in SEVENTH)
+    assert "bu dönem açılmıyor" not in text and "Bu dönem açılmayanlar: Fizibilite Tekniği" in text
+    assert "hangi numaralı yuvaya sayılacağını belirtmez" in text
+
+
+def test_full_text_writes_a_shared_pool_once():
+    text = schedule.offered_electives_text(GIDA_OFFERED)
+    assert text.count("Seçmeli 7 havuzu") == text.count("Seçmeli 5 havuzu") == 1
+    assert text.count("- Gıda Mevzuatı (") == 1 and "bu dönem açılmıyor" not in text.split("Seçmeli 5 havuzu")[1]
+    assert "Seçmeli 3 (3. yarıyıl, 3 AKTS): bu dönem açılanlar:" in text
+
+
+def test_exact_numbered_labels_still_work():
+    # Program numaralı yuvayı açıkça etiketlerse (eski veri) yalnız o yuva dolar, ortak havuz sayılmaz.
+    data = {**GIDA_DATA, "dersler": [{**b, "yuva": "Seçmeli 7 (1)"} if b["yuva"] == "Seçmeli 7" else b
+                                     for b in GIDA_DATA["dersler"]]}
+    by_name = {s["ad"]: s for s in schedule.offered_electives(data, GIDA_PLAN)["yuvalar"]}
+    assert len(by_name["Seçmeli 7 (1)"]["acilan"]) == 5 and by_name["Seçmeli 7 (2)"]["durum"] == "acilmiyor"
+    assert "ortak_havuz" not in by_name["Seçmeli 7 (1)"]
+    assert by_name["Seçmeli 7 (2)"]["ortak_havuz"]["yuvalar"] == ["Seçmeli 7 (2)", "Seçmeli 7 (3)"]
+
+
+def test_schedule_text_shows_the_shared_pool_label():
+    monday = schedule.lookup(GIDA_DATA, date(2026, 10, 19), courses=["Gıda Mevzuatı"])
+    assert "Gıda Mevzuatı (A şubesi, Seçmeli 7), 4. sınıf, 149" in schedule.schedule_text(monday, GIDA_DATA)
+
+
+# --- Derslik kısaltmaları programın kendi `derslikler` eşlemesinden açılır -------------------------
+# "A.L." Bilgisayar'da Sistem Ağları Laboratuvarı; başka bölümün programında başka bir yer olabilir.
+def other_department():
+    block = {"gun": "Pazartesi", "sinif": 2, "ders": "Web Programlama", "kod": "1906002192023", "sube": None,
+             "yuva": "Seç III", "derslik": "A.L.", "saatler": ["08:30-09:15"]}
+    return {**DATA, "derslikler": {"A.L.": "Analiz Laboratuvarı"}, "dersler": [block]}
+
+
+def test_offered_text_expands_rooms_from_the_schedule_itself():
+    text = schedule.offered_electives_text(schedule.offered_electives(other_department(), PLAN), "Seçmeli III")
+    assert "Pazartesi 08:30-09:15 (Analiz Laboratuvarı)" in text and "Sistem Ağları" not in text
+    without = schedule.offered_electives_text(
+        schedule.offered_electives({**other_department(), "derslikler": {}}, PLAN), "Seçmeli III")
+    assert "Pazartesi 08:30-09:15 (A.L.)" in without and "Sistem Ağları" not in without
+
+
+def test_room_search_uses_the_schedule_rooms():
+    data = other_department()
+    assert len(schedule.find_lessons(data, room="analiz laboratuvarı")) == 1
+    assert schedule.find_lessons(data, room="Sistem Ağları Laboratuvarı") == []
+    assert "Analiz Laboratuvarı" in schedule.week_text(schedule.find_lessons(data, room="A.L."), data)
+
+
+def test_bilgisayar_rooms_are_unchanged():
+    assert DATA["derslikler"] == schedule.ROOMS
+    assert schedule.find_lessons(DATA, room="Sistem Ağları Laboratuvarı")
+    assert "Laboratuvarı)" in schedule.offered_electives_text(OFFERED)

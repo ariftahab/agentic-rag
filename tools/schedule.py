@@ -137,6 +137,8 @@ def resolve_day(text, today):
 
 def current_course_codes(transcript):
     """Transkriptte en son dönemin notsuz dersleri: öğrencinin bu dönem aldığı dersler."""
+    if not transcript["dersler"]:
+        return set()
     latest = max((c["yil"], graduation.TERM_ORDER[c["donem"]]) for c in transcript["dersler"])
     return {c["kod"] for c in transcript["dersler"]
             if c["not"] is None and (c["yil"], graduation.TERM_ORDER[c["donem"]]) == latest}
@@ -210,6 +212,15 @@ def label_slot_name(label):
     return re.sub(r"^Seç\s+", "Seçmeli ", label.strip())
 
 
+def slot_base_name(name):
+    """Numaralı yuvanın ortak havuz adı ("Seçmeli 7 (2)" -> "Seçmeli 7"); numarasız ad olduğu gibi kalır."""
+    return re.sub(r"\s*\(\d+\)$", "", name.strip())
+
+
+def _pool_codes(slot):
+    return [m["kod"] for m in slot["havuz"]]
+
+
 def _ascii_words(text):
     """Büyük/küçük harf ve noktalı/noktasız i farkı olmadan kelimeler ("SEÇMELİ III" -> ["seçmeli", "iii"])."""
     return re.findall(r"\w+", text.replace("İ", "i").replace("I", "i").replace("ı", "i").lower())
@@ -222,21 +233,26 @@ def _slot_number(words):
 def find_slot(text, plan):
     """Kullanıcının yazdığı yuva ("Seçmeli III", "seç 3", "rektörlük seçmeli 1", "alan dışı") -> plan yuvası.
 
-    Numara aynı olan yuvalardan, "rek" yazılmadıysa bölüm yuvası tercih edilir. Bulunamazsa ya da belirsizse
-    yuva adlarını listeleyen ValueError."""
+    Önce tam ad aranır. Numara aynı olan yuvalardan, "rek" yazılmadıysa bölüm yuvası tercih edilir. Aynı havuzu
+    paylaşan numaralı yuvaların ortak adı ("Seçmeli 7" -> "Seçmeli 7 (1)", "(2)", "(3)") ilk yuvayı döndürür;
+    offered_electives bu yuvaları ortak havuz olarak işaretler. Bulunamazsa ya da belirsizse (havuzları farklı
+    birden çok yuva) yuva adlarını listeleyen ValueError."""
     slots = sorted(plan.get("secmeli_yuvalar", []), key=lambda s: s["yariyil"])
     words = _ascii_words(text)
     exact = [s for s in slots if _ascii_words(s["ad"]) == words]
-    if "alan" in words:
-        found = [s for s in slots if s["tur"] == "alan_disi"]
-    elif exact:
+    if exact:
         found = exact
+    elif "alan" in words:
+        found = [s for s in slots if s["tur"] == "alan_disi"]
     else:
         number = _slot_number(words)
         found = [s for s in slots if s["tur"] != "alan_disi" and _slot_number(_ascii_words(s["ad"])) == number]
         rectorate = any(w.startswith("rek") for w in words)
         preferred = [s for s in found if (s["tur"] == "rektorluk") == rectorate]
         found = preferred or found
+    numbered = re.search(r"\(\s*\d+\s*\)", text)  # "Seçmeli 7 (4)" gibi olmayan numara ortak ada düşmez
+    if len(found) > 1 and not numbered and len({(slot_base_name(s["ad"]), s["tur"], tuple(_pool_codes(s))) for s in found}) == 1:
+        found = found[:1]  # aynı havuzu paylaşan numaralı yuvalar
     if len(found) != 1:
         names = ", ".join(s["ad"] for s in slots)
         raise ValueError(f'Seçmeli yuvası anlaşılamadı: "{text}". Yuvalar: {names}.')
@@ -244,8 +260,13 @@ def find_slot(text, plan):
 
 
 def _offered_course(course, blocks):
+    lessons = []  # aynı ders iki sınıfın sütununda da yazılıysa (ortak ders) bir kez listelenir
+    for b in blocks:
+        lesson = {k: b[k] for k in ("gun", "saatler", "sube", "derslik")}
+        if lesson not in lessons:
+            lessons.append(lesson)
     return {"kod": course["kod"], "ad": course["ad"], "akts": course["akts"], "sinif": blocks[0]["sinif"],
-            "dersler": [{k: b[k] for k in ("gun", "saatler", "sube", "derslik")} for b in blocks]}
+            "dersler": lessons}
 
 
 def offered_electives(data, plan):
@@ -255,8 +276,13 @@ def offered_electives(data, plan):
     durum "acilan_var" ya da "acilmiyor". Rektörlük ve Alan Dışı yuvası: durum "bilinmiyor"; açılanlar yalnız
     havuzdan bölüm programında geçen dersler (ör. Mühendislik Etiği), açılmayan listesi boş.
 
-    Dönüş: {"donem", "kaynak", "yuvalar": [{"ad", "yariyil", "akts", "tur", "durum", "acilan", "acilmayan"}]};
-    açılan ders: {"kod", "ad", "akts", "sinif", "dersler": [{"gun", "saatler", "sube", "derslik"}]}."""
+    Numaralı yuvalar ("Seçmeli 7 (1)", "(2)", "(3)") aynı havuzu paylaşıyorsa program dersi havuzun ortak adıyla
+    ("Seçmeli 7") etiketler: yuvanın kendi adıyla etiket yoksa ortak adın etiketi, yuvanın havuzundaki derslerle
+    sınırlı olarak kullanılır. Sonucu aynı olan bu yuvalara "ortak_havuz" eklenir: {"ad", "yuvalar", "toplam_akts",
+    "ders_sayisi"}; ders_sayisi havuzdaki her dersin AKTS'si yuvanın AKTS'sine eşitse yuva sayısıdır, değilse None.
+
+    Dönüş: {"donem", "kaynak", "derslikler", "yuvalar": [{"ad", "yariyil", "akts", "tur", "durum", "acilan",
+    "acilmayan"}]}; açılan ders: {"kod", "ad", "akts", "sinif", "dersler": [{"gun", "saatler", "sube", "derslik"}]}."""
     courses = {c["kod"]: c for c in graduation.plan_courses(plan)}
     labelled, scheduled = {}, {}
     for b in data["dersler"]:
@@ -268,6 +294,8 @@ def offered_electives(data, plan):
         pool = [m["kod"] for m in slot["havuz"]]
         if slot["tur"] == "bolum":
             here = labelled.get(slot["ad"], {})
+            if not here and slot_base_name(slot["ad"]) != slot["ad"]:  # ortak havuz adıyla etiketlenmiş dersler
+                here = {k: v for k, v in labelled.get(slot_base_name(slot["ad"]), {}).items() if k in pool}
             codes = pool + [k for k in here if k not in pool and k in courses]  # havuzda olmayan etiketli ders
             offered = [_offered_course(courses[k], here[k]) for k in codes if k in here]
             closed = [{k: m[k] for k in ("kod", "ad", "akts")} for m in slot["havuz"] if m["kod"] not in here]
@@ -277,21 +305,56 @@ def offered_electives(data, plan):
             closed, status = [], "bilinmiyor"
         slots.append({"ad": slot["ad"], "yariyil": slot["yariyil"], "akts": slot["akts"], "tur": slot["tur"],
                       "durum": status, "acilan": offered, "acilmayan": closed})
-    return {"donem": data["donem"], "kaynak": data["kaynak"], "yuvalar": slots}
+    _mark_shared_pools(slots, plan)
+    return {"donem": data["donem"], "kaynak": data["kaynak"], "derslikler": data.get("derslikler") or {},
+            "yuvalar": slots}
 
 
-def _lesson_text(lesson):
+def _mark_shared_pools(slots, plan):
+    """Ortak adı, havuzu ve bu dönemki sonucu aynı olan numaralı bölüm yuvalarına "ortak_havuz" ekler."""
+    pools = {s["ad"]: s["havuz"] for s in plan.get("secmeli_yuvalar", [])}
+    groups = {}
+    for slot in slots:
+        base = slot_base_name(slot["ad"])
+        if slot["tur"] == "bolum" and base != slot["ad"]:
+            key = (base, slot["akts"], tuple(m["kod"] for m in pools[slot["ad"]]),
+                   tuple(c["kod"] for c in slot["acilan"]))
+            groups.setdefault(key, []).append(slot)
+    for (base, akts, _, _), members in groups.items():
+        if len(members) > 1:
+            single = all(m["akts"] == akts for m in pools[members[0]["ad"]])
+            shared = {"ad": base, "yuvalar": [s["ad"] for s in members], "toplam_akts": akts * len(members),
+                      "ders_sayisi": len(members) if single else None}
+            for slot in members:
+                slot["ortak_havuz"] = shared
+
+
+def _lesson_text(lesson, rooms):
     time = f"{lesson['gun']} {lesson['saatler'][0][:5]}-{lesson['saatler'][-1][-5:]}"
     extra = [f"{lesson['sube']} şubesi"] if lesson["sube"] else []
-    room = ROOMS.get(lesson["derslik"], lesson["derslik"])
+    room = rooms.get(lesson["derslik"], lesson["derslik"])
     return f"{time} ({', '.join(extra + [room or 'derslik belirtilmemiş'])})"
 
 
-def _slot_lines(slot):
-    head = f"{slot['ad']} ({slot['yariyil']}. yarıyıl, {slot['akts']} AKTS)"
-    courses = [f"- {c['ad']} ({c['akts']} AKTS, {c['sinif']}. sınıf): " + "; ".join(map(_lesson_text, c["dersler"]))
-               for c in slot["acilan"]]
+def _slot_head(slot):
+    shared = slot.get("ortak_havuz")
+    if not shared:
+        return f"{slot['ad']} ({slot['yariyil']}. yarıyıl, {slot['akts']} AKTS)"
+    names = shared["yuvalar"]
+    pick = (f"{shared['ders_sayisi']} farklı ders" if shared["ders_sayisi"]
+            else f"toplam {shared['toplam_akts']} AKTS'lik farklı dersler")
+    return (f"{shared['ad']} havuzu ({slot['yariyil']}. yarıyıl; {', '.join(names[:-1])} ve {names[-1]} yuvaları bu "
+            f"ortak havuzdan dolar, her biri {slot['akts']} AKTS; {len(names)} yuva için havuzdan {pick} seçilir)")
+
+
+def _slot_lines(slot, rooms):
+    head = _slot_head(slot)
+    courses = [f"- {c['ad']} ({c['akts']} AKTS, {c['sinif']}. sınıf): "
+               + "; ".join(_lesson_text(lesson, rooms) for lesson in c["dersler"]) for c in slot["acilan"]]
     closed = [f"Bu dönem açılmayanlar: {', '.join(c['ad'] for c in slot['acilmayan'])}"] if slot["acilmayan"] else []
+    if slot.get("ortak_havuz") and slot["durum"] == "acilan_var":
+        closed.append("Açılan dersler bu numaralı yuvaların hepsi için geçerlidir; ders programı bir dersin hangi "
+                      "numaralı yuvaya sayılacağını belirtmez.")
     if slot["durum"] == "acilan_var":
         return [f"{head}: bu dönem açılanlar:"] + courses + closed
     if slot["durum"] == "acilmiyor":
@@ -304,15 +367,22 @@ def _slot_lines(slot):
 
 
 def offered_electives_text(offered, slot_name=None):
-    """get_offered_electives tool'unun LLM'e verdiği metin: tek yuva (`slot_name`) ya da bütün yuvalar."""
+    """get_offered_electives tool'unun LLM'e verdiği metin: tek yuva (`slot_name`) ya da bütün yuvalar.
+
+    Aynı havuzu paylaşan numaralı yuvalar ("ortak_havuz") tek başlık altında bir kez yazılır; `slot_name` bu
+    yuvalardan biri ya da havuzun ortak adı olabilir."""
+    rooms = offered.get("derslikler") or {}
     if slot_name:
-        slot = next(s for s in offered["yuvalar"] if s["ad"] == slot_name)
-        lines = _slot_lines(slot)
+        slot = next((s for s in offered["yuvalar"] if s["ad"] == slot_name), None) or next(
+            s for s in offered["yuvalar"] if s.get("ortak_havuz", {}).get("ad") == slot_name)
+        lines = _slot_lines(slot, rooms)
         lines[0] = f"{offered['donem']} dönemi, {lines[0]}"
     else:
         lines = [f"{offered['donem']} dönemi seçmeli yuvaları:"]
         for slot in offered["yuvalar"]:
-            lines += ["", *_slot_lines(slot)]
+            if slot.get("ortak_havuz") and slot["ortak_havuz"]["yuvalar"][0] != slot["ad"]:
+                continue  # ortak havuz ilk yuvada yazıldı
+            lines += ["", *_slot_lines(slot, rooms)]
     return "\n".join(lines + ["", f"Kaynak: {offered['kaynak']}"])
 
 
@@ -342,14 +412,17 @@ def _order(lesson):
 
 
 def find_lessons(data, courses=None, room=None, section=None, grade=None, day=None):
-    """Bütün haftanın ders blokları; filtreler: ders adları, derslik (numara, kısaltma ya da adı), şube, sınıf, gün adı."""
+    """Bütün haftanın ders blokları; filtreler: ders adları, derslik (numara, kısaltma ya da adı), şube, sınıf, gün adı.
+
+    Derslik kısaltmaları programın kendi `derslikler` eşlemesinden açılır (bölümden bölüme değişir)."""
     rows = data["dersler"]
+    rooms = data.get("derslikler") or {}
     if courses:
         rows = [b for b in rows if _course_matches(b["ders"], courses)]
     if room:
         want = _words(room)
         rows = [b for b in rows if b["derslik"] and (gpa.course_key(b["derslik"]) == gpa.course_key(room)
-                                                     or want <= _words(ROOMS.get(b["derslik"], b["derslik"])))]
+                                                     or want <= _words(rooms.get(b["derslik"], b["derslik"])))]
     if section:
         rows = [b for b in rows if (b["sube"] or "") == section.strip().upper()]
     if grade:
