@@ -3,7 +3,26 @@
 Yalnız açık işler, sırasıyla. Yapılanların sonuçları config `notlar` alanlarında, `experiments/experiment_log.md`'de;
 tarihçe git'te. Agentic yolun işleri GitHub issue'larında (spec #1; açık ticket'lar #15, #19).
 
-## Kaldığımız yer (2026-12-11, akşam) — ÖNCE BUNU OKU
+## Kaldığımız yer (2026-12-14, gece) — ÖNCE BUNU OKU
+
+Bölüm bazında ölçüm başladı. Gıda seti iki kez koşuldu: EXP-023 (anlamca 23/30) ve tool/veri düzeltmelerinden sonra
+EXP-024 (answer_acc 0,933; anlamca 27/30; sızıntı 9/9 temiz). Öteki yedi bölümün setleri (`eval/<bolum>_test_v1.json`)
+ve config'leri (EXP-025 Bilgisayar, 026 Çevre, 027 Elektrik-Elektronik, 028 Endüstri, 029 İnşaat, 030 Kimya, 031 Makine)
+yazıldı, Neon'a inceletildi, düzeltildi ve commit edildi (`3b2545a`, `9598ae0`). 816 test PASS.
+
+Sıradaki:
+- **EXP-025..031 koşulmadı** (kullanıcı beklet dedi). Koşunca: `python -m experiments.run EXP-0XX --llm --bekle 5`, sırayla;
+  cevaplar anlamca okunur, `notlar`/`kisa_not` yazılır, bölüm bazında sorun listesi çıkarılır.
+- Karar bekleyen: Bilgisayar'da "iki stajı aynı işletmede yapabilir miyim" sorusunda bölüm staj esasları yasaklıyor, 2026
+  Fakülte Staj Yönergesi yasaklamıyor; sette iki cevap da doğru sayılıyor. "Bölüm kuralı esastır" denirse tek cevaba iner.
+- Bilinen açıklar (setlerde ölçülüyor, düzeltilmedi): prompt'ta bölüm seçici önerisi yok; bölüm belgesi ile Fakülte
+  belgesi çeliştiğinde iki kuralı birlikte yazma kuralı yok (Kimya ve Makine staj soruları); personel tool'u `birim`
+  alanını (ana bilim dalı) okumuyor, Bilgisayar'da bitişik "anabilim" sorgusu boş dönüyor.
+- Veri bulguları: Makine muafiyet esasları 2025 Üniversite İntibak Yönergesi ile çelişiyor (5 yıl sınırı, %75 benzerlik);
+  altı bölümün plan ve ders programı PDF'leri yapısal veriye çevrilmedi; Bilgisayar dışında transkript fixture'ı yok.
+- Neon incelemesinden ertelenen küçükler: `hata_sayisi` rapora eklensin; `get_article` geniş şema için regression testi.
+
+## Eski: Kaldığımız yer (2026-12-11, akşam)
 
 `feat/pack-aware-agent` bitti (`moduler`'e alınmayı bekliyor): bölüm seçimi web'de. `agent_h11` web agent'ı
 (`WEB_AGENT_PROMPT_VERSION`), paket kimliği doğrulaması, `packs.available()` hata veriyor, 8 mühendislik bölümünün
