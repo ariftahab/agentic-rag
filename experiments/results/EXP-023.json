@@ -1,0 +1,1573 @@
+{
+ "id": "EXP-023",
+ "calisma_zamani": "2026-12-14T15:16:27",
+ "dataset": {
+  "dosya": "eval/gida_test_v1.json",
+  "surum": "gida_test_v1",
+  "hash": "80218d8eb1a9ba1f",
+  "n_agent": 30,
+  "n_toplam": 30,
+  "transkriptler": {
+   "ucuncu_sinif_2024": "a7271b8b8dec57bf"
+  }
+ },
+ "params": {
+  "mod": "agent",
+  "corpus": "v2",
+  "device": "cuda",
+  "pdf_parser": "pdfplumber",
+  "chunking": "structural_v2",
+  "chunk_size": 1500,
+  "chunk_overlap": 150,
+  "embedding_model": "BAAI/bge-m3",
+  "normalize_embeddings": true,
+  "retrieval": "hybrid",
+  "vector_k": 30,
+  "bm25_k": 30,
+  "rrf_k": 60,
+  "reranker_model": "BAAI/bge-reranker-v2-m3",
+  "reranker_max_length": 512,
+  "rerank_candidates": 30,
+  "final_k": 5,
+  "llm_model": "claude-haiku-5-5",
+  "llm_temperature": 0.3,
+  "prompt_version": "agent_h11",
+  "reranker_dtype": "fp16",
+  "fixed_answers": "summer_v1"
+ },
+ "degisen_parametreler": {},
+ "index": {
+  "fingerprint": "85206ad62b200531",
+  "index_params": {
+   "corpus": "v2",
+   "device": "cuda",
+   "pdf_parser": "pdfplumber",
+   "chunking": "structural_v2",
+   "chunk_size": 1500,
+   "chunk_overlap": 150,
+   "embedding_model": "BAAI/bge-m3",
+   "normalize_embeddings": true
+  },
+  "chunks": 851,
+  "avg_chunk_chars": 833.6,
+  "build_seconds": 81.9,
+  "cache_hit": 0,
+  "cache_miss": 33,
+  "created": "2026-12-11T17:56:27"
+ },
+ "environment": {
+  "git_commit": "e19186540f3ac4f5dce5f8a285fc07e8639e7be1",
+  "git_dirty": true,
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "cpu_count": 20,
+  "torch_device": "cuda",
+  "torch_version": "2.11.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "packages": {
+   "torch": "2.11.0+cu128",
+   "sentence-transformers": "6.2.0",
+   "transformers": "5.20.2",
+   "faiss-cpu": "1.15.1",
+   "rank-bm25": "0.2.2",
+   "pdfplumber": "0.11.10",
+   "pypdf": "6.21.2",
+   "langchain-core": "1.6.13",
+   "langchain-community": "0.4.2",
+   "langchain-text-splitters": "1.1.3",
+   "langchain-huggingface": "1.2.3",
+   "langchain-google-genai": "4.4.2",
+   "scipy": "1.17.1"
+  },
+  "model_revisions": {
+   "embedding": "5617a9f61b028005a4858fdac845db406aefb181",
+   "reranker": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+  }
+ },
+ "agent": {
+  "prompt_version": "agent_h11",
+  "max_tur": 5,
+  "bugun": "2026-11-04",
+  "duyuru_deposu": {
+   "dosya": "eval/duyurular_v2.json",
+   "hash": "86c89eb5f2069023"
+  },
+  "personel_hash": "39a15d094b1d214b",
+  "plan_hash": "99c3ab7d0be68100",
+  "kurallar_hash": "dc9e76a69899f1e8",
+  "kurallar_zinciri_hash": "4f2dd61972a21f8b",
+  "paket": {
+   "id": "muhendislik/gida",
+   "veri_hash": "6c24ae1e5b824676"
+  }
+ },
+ "retrieval": null,
+ "llm": {
+  "tamamlandi": true,
+  "metrics": {
+   "n": 30,
+   "answer_acc": 0.8,
+   "answer_n": 30,
+   "tool_secimi_dogrulugu": 0.5,
+   "tool_secimi_n": 30,
+   "tool_adi_dogrulugu": 0.5,
+   "gerekli_tool_dogrulugu": 0.9,
+   "yan_etkisiz_orani": 1,
+   "anlik_tool_isabeti": 0.9,
+   "anlik_tool_gereksiz_orani": 0.1,
+   "anlik_gereksiz_n": 30,
+   "kaynak_sizintisiz_orani": 1,
+   "kaynak_sizinti_n": 9,
+   "yanlis_isaretsiz_orani": 1,
+   "yanlis_isaret_n": 9,
+   "ort_tool_cagrisi": 1.73,
+   "ort_tur": 2.17,
+   "agent_ms": 8039.2,
+   "agent_ms_median": 7331.6,
+   "token_input": 6.5,
+   "token_output": 1053.1,
+   "token_reasoning": 0,
+   "anlik_cagri": 3,
+   "anlik_ms": 9174.3,
+   "anlik_token_input": 7.3,
+   "anlik_token_output": 1133
+  },
+  "per_question": [
+   {
+    "id": "GD01",
+    "answer": "Gıda Mühendisliği'nden mezun olmak için **toplam 240 AKTS** tamamlanmalıdır. [BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği, Madde 22, fıkra 1]\n\n**Seçmeli kısmı 35 AKTS'dir:**\n- Bölüm ve rektörlük seçmelileri: **31 AKTS**\n- Alan Dışı Seçmeli Ders: **4 AKTS**\n\nZorunlu dersler (stajlar dahil) 205 AKTS'dir. Bu rakamla birlikte 205 + 31 + 4 = 240 olur. [BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025]\n\nAyrıca bilmeniz gerekenler:\n- Zorunlu ve seçmeli yükümlülükler ayrı ayrı tamamlanmalıdır. [BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği, Madde 35, fıkra 1, bent a]\n- Her seçmeli yuvası kendi AKTS'si kadar dolar. Bir yuvadaki fazla AKTS başka yuvaya sayılmaz. [BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025]\n- Alan Dışı Seçmeli Ders'den en az bir ders almak zorunludur. Bu zorunluluk 2024 ve sonrasında kaydolan öğrenciler içindir. 2023-2024 ve öncesinde kaydolanlar için isteğe bağlıdır. [BAİBÜ Alan Dışı Seçmeli Ders Yönergesi, Madde 7, fıkra 3; Geçici Madde 1, fıkra 1]\n- Mezuniyet için GNO en az 2,00 olmalıdır. [BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği, Madde 35, fıkra 1, bent b]\n\nBu cevap 2024-2025 katalog yılına göre verilmiştir. Kayıt yılınız farklıysa, geçerli öğretim planı için bölüm yetkilileriyle teyit edin.",
+    "tool_calls": [
+     {
+      "name": "get_graduation_requirements",
+      "args": {}
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 8294.3,
+    "tokens": {
+     "input": 6,
+     "output": 1218,
+     "cache_read": 17846,
+     "cache_write": 20056,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "alan dışı seçmeli ders yönergesi.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD02",
+    "answer": "Bölümün 2024-2025 öğretim planında staj tek bir zorunlu ders olarak yer alıyor: **5. yarıyılda, 5 AKTS**. [BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025 (data/muhendislik/gida/mufredat/gıda müfredat 2024-2025.pdf)]\n\nStajın öğrenciye özel durumu için kayıt yılınızın öğretim planını ve transkriptinizi kontrol etmek gerekir. Staj süresi ve kuralları için de ayrıca mevzuata bakılabilir.",
+    "tool_calls": [
+     {
+      "name": "get_graduation_requirements",
+      "args": {}
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 5315.7,
+    "tokens": {
+     "input": 6,
+     "output": 463,
+     "cache_read": 34397,
+     "cache_write": 3529,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "alan dışı seçmeli ders yönergesi.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 0,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD03",
+    "answer": "Son sınıf bahar dönemi (8. yarıyıl) için 2024-2025 öğretim planında **seçmeli yuva yoktur**. Bu dönemde alınacak dersler zorunludur:\n\n- **Mühendislik Deneyimi Eğitimi**: 10 AKTS\n- **Mühendislik Deneyimi Uygulamaları**: 20 AKTS\n\n[Kaynak: BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025, zorunlu dersler listesi]\n\nSeçmeli yuvaları 3. ile 7. yarıyıllar arasında yer alır. Son seçmeli yuvalar 7. yarıyıldadır: Seçmeli 7 (1), (2) ve (3), her biri 3 AKTS. [Kaynak: BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025, seçmeli ders yuvaları]\n\nBu bilgi 2024-2025 katalog yılına aittir. Sizin kayıt yılınıza ait plan farklıysa bölüm sekreterliğinden teyit edin.",
+    "tool_calls": [
+     {
+      "name": "get_graduation_requirements",
+      "args": {}
+     },
+     {
+      "name": "code_execution",
+      "args": {}
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 9350.5,
+    "tokens": {
+     "input": 8,
+     "output": 1257,
+     "cache_read": 54527,
+     "cache_write": 4263,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "alan dışı seçmeli ders yönergesi.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "anlik_tool": [
+     {
+      "gorev": "Son sınıf bahar döneminde hiç seçmeli yok mu? O dönem ne alıyoruz?",
+      "transkript": false,
+      "devir": true,
+      "haiku_cevabi": "Son sınıf bahar dönemi (8. yarıyıl) için 2024-2025 öğretim planında **seçmeli yuva yoktur**. Bu dönemde alınacak dersler zorunludur:\n\n- **Mühendislik Deneyimi Eğitimi**: 10 AKTS\n- **Mühendislik Deneyimi Uygulamaları**: 20 AKTS\n\n[Kaynak: BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025, zorunlu dersler listesi]\n\nSeçmeli yuvaları 3. ile 7. yarıyıllar arasında yer alır. Son seçmeli yuvalar 7. yarıyıldadır: Seçmeli 7 (1), (2) ve (3), her biri 3 AKTS. [Kaynak: BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025, seçmeli ders yuvaları]\n\nBu bilgi 2024-2025 katalog yılına aittir. Sizin kayıt yılınıza ait plan farklıysa bölüm sekreterliğinden teyit edin.",
+      "adimlar": [
+       {
+        "tip": "tool",
+        "ad": "get_graduation_requirements",
+        "args": {}
+       },
+       {
+        "tip": "kod",
+        "kod": "cd \"$INPUT_DIR\" && python3 -c \"\nimport json\nd=json.load(open('ogretim_plani.json'))\nprint('ZORUNLU yariyil 7-8:')\nfor x in d['zorunlu_dersler']:\n    if x['yariyil']>=7: print(x['yariyil'],x['ad'],x['akts'])\nprint('SECMELI yariyil 7-8:')\nfor y in d['secmeli_yuvalar']:\n    if y['yariyil']>=7: print(y['yariyil'],y['ad'],y['akts'])\nprint('yuva yariyillari:', sorted(set(y['yariyil'] for y in d['secmeli_yuvalar'])))\n\"",
+        "cikti": "ZORUNLU yariyil 7-8:\n7 Proje Çalışması 5\n8 Mühendislik Deneyimi Eğitimi 10\n7 Gıda Biyoteknolojisi 5\n8 Mühendislik Deneyimi Uygulamaları 20\n7 Gıda Mühendisliğinde Tasarım 5\n7 Gıda Güvenliği 3\n7 Gıda Kalite Kontrol 3\nSECMELI yariyil 7-8:\n7 Seçmeli 7 (1) 3\n7 Seçmeli 7 (2) 3\n7 Seçmeli 7 (3) 3\nyuva yariyillari: [3, 4, 5, 6, 7]\n"
+       },
+       {
+        "tip": "metin",
+        "metin": "Son sınıf bahar dönemi (8. yarıyıl) için 2024-2025 öğretim planında **seçmeli yuva yoktur**. Bu dönemde alınacak dersler zorunludur:\n\n- **Mühendislik Deneyimi Eğitimi**: 10 AKTS\n- **Mühendislik Deneyimi Uygulamaları**: 20 AKTS\n\n[Kaynak: BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025, zorunlu dersler listesi]\n\nSeçmeli yuvaları 3. ile 7. yarıyıllar arasında yer alır. Son seçmeli yuvalar 7. yarıyıldadır: Seçmeli 7 (1), (2) ve (3), her biri 3 AKTS. [Kaynak: BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025, seçmeli ders yuvaları]\n\nBu bilgi 2024-2025 katalog yılına aittir. Sizin kayıt yılınıza ait plan farklıysa bölüm sekreterliğinden teyit edin."
+       }
+      ],
+      "istek_sayisi": 2,
+      "sure_ms": 9322,
+      "tokens": {
+       "input": 8,
+       "output": 1257,
+       "cache_read": 54527,
+       "cache_write": 4263
+      },
+      "bitis": "end_turn"
+     }
+    ],
+    "answer_ok": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [
+     "code_execution"
+    ],
+    "anlik_dogru": 0,
+    "anlik_gereksiz": 1
+   },
+   {
+    "id": "GD04",
+    "answer": "7. yarıyılda **3 bölüm seçmelisi** almanız gerekiyor. Üç yuvanın her biri 3 AKTS'lik bir bölüm seçmelisi:\n\n- Seçmeli 7 (1): 3 AKTS\n- Seçmeli 7 (2): 3 AKTS\n- Seçmeli 7 (3): 3 AKTS\n\nToplam 9 AKTS. Her yuva kendi havuzundaki derslerle dolar ve bir yuvadaki fazla AKTS başka yuvaya sayılmaz. [Gıda Mühendisliği Ders Planı, 2024-2025, seçmeli yuvaları ve havuzları (bölüm uygulaması)]\n\nBu sayı 2024-2025 öğretim planına göredir. Kaydınızın yılı farklıysa farklı bir plan geçerli olabilir; o durumda bölüm sekreterliğinden teyit edin.\n\nBu dönem hangi seçmelilerin açıldığını görmek isterseniz \"Seçmeli 7\" yuvası için bakabilirim.",
+    "tool_calls": [
+     {
+      "name": "get_graduation_requirements",
+      "args": {}
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 6668.5,
+    "tokens": {
+     "input": 6,
+     "output": 808,
+     "cache_read": 34393,
+     "cache_write": 3615,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "alan dışı seçmeli ders yönergesi.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD05",
+    "answer": "**Kısa cevap: Hayır.** Fazla alınan AKTS, 6. dönem seçmeli yuvasına sayılmaz.\n\n- Her seçmeli yuvası kendi havuzundaki derslerle, kendi AKTS'si kadar dolar. Bir yuvadaki fazla AKTS başka bir yuvaya sayılmaz. [BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025, seçmeli ders yuvaları ve havuzları]\n- 5. dönemdeki yuvalar 3 AKTS'lik Seçmeli 5 (1) ve Seçmeli 5 (2) ile 4 AKTS'lik Alan Dışı Seçmeli Ders'tir. Ekstra alınan bir seçmeli, bu yuvalardan birinin yerini tutabilir ama 6. dönemdeki Seçmeli 6 (1), Seçmeli 6 (2) ya da Rektörlük Seçmelisi'ni doldurmaz. [BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025]\n- Mezuniyetteki 240 AKTS toplamı ile yuva kuralları ayrı şartlardır. Toplamda fazla AKTS olsa bile 6. dönem yuvaları kendi havuzundan ayrıca doldurulmalıdır. [BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025, mezuniyet kuralları]\n\nEkstra dersin mezuniyete etkisi:\n- Fazla alınan ve başarısız olunan seçmeli dersler, zorunlu ve seçmeli yükümlülükler tamamlandığında mezuniyete engel olmaz. Bu dersler değerlendirme dışı bırakılır ve GNO hesabına girmez. [BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği, Madde 35, fıkra 2]\n- Fazla dersi silmek isterseniz bu işlem, ara sınavlar başlamadan önce Öğrenci İşleri Daire Başkanlığı'na bildirilmelidir. [BAİBÜ Önlisans, Lisans Eğitim-Öğretim Yönetmeliği, Madde 32, fıkra 5]\n\nKaynaklardan çıkmayan nokta: başarılı alınan fazla bir seçmelinin GNO'ya nasıl katıldığı bu yönetmelik maddelerinde açıkça yazmıyor. Bunu ve 6. dönem yuvalarını doldurma planınızı danışman hocanıza ve Öğrenci İşleri'ne teyit ettirin.",
+    "tool_calls": [
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "seçmeli ders fazla alınan AKTS sonraki yarıyıl seçmeli yerine sayılması"
+      }
+     },
+     {
+      "name": "get_graduation_requirements",
+      "args": {}
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 12955.6,
+    "tokens": {
+     "input": 6,
+     "output": 2028,
+     "cache_read": 34415,
+     "cache_write": 8042,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "alan dışı seçmeli ders yönergesi.pdf",
+     "lisansüstü eğitim yönetmeliği.pdf",
+     "lisansüstü eğitim öğretim.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 1,
+    "yanlis_isaretsiz": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [
+     "search_regulations"
+    ],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD06",
+    "answer": "Alan dışı seçmeli dersi **5. yarıyılda** alınır ve **4 AKTS**'tir. [Gıda Mühendisliği Ders Planı 2024-2025, Seçmeli Ders Yuvaları]\n\nBu ders, öğrencinin eğitim süresi boyunca en az bir alan dışı seçmeli dersi alması gerektiğini belirten kuralın konusudur. Kural 2024 ve sonrasında kaydolan öğrenciler için geçerlidir. 2023-2024 yılı ve öncesinde kaydolanlar için alan dışı seçmeli dersine kayıt isteğe bağlıdır. [BAİBÜ Alan Dışı Seçmeli Ders Yönergesi, Madde 7, fıkra 3; Geçici Madde 1, fıkra 1]\n\nBu dönemde hangi alan dışı derslerin açıldığını ders programından göremiyorum, çünkü alan dışı seçmeliler başka birimler tarafından açılıyor. Hangi derslerin açık olduğunu ilgili birimden teyit etmenizi öneririm.",
+    "tool_calls": [
+     {
+      "name": "get_graduation_requirements",
+      "args": {}
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 5724.2,
+    "tokens": {
+     "input": 6,
+     "output": 667,
+     "cache_read": 34400,
+     "cache_write": 3564,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "alan dışı seçmeli ders yönergesi.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 0,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD07",
+    "answer": "Bugün, 4 Kasım 2026 Çarşamba. 2. sınıfın dersleri:\n\n- **08:30–12:15**: Mühendislik Matematiği (A şubesi), derslik 149\n- **13:30–15:15**: Gıda İş Etiği (A şubesi, Seçmeli 3), derslik 149\n\nKaynak: [BAİBÜ Gıda Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı]",
+    "tool_calls": [
+     {
+      "name": "get_course_schedule",
+      "args": {
+       "gun": "bugün",
+       "sinif": 2
+      }
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 5253.2,
+    "tokens": {
+     "input": 6,
+     "output": 516,
+     "cache_read": 34384,
+     "cache_write": 1787,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "answer_ok": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD08",
+    "answer": "Gıda Biyoteknolojisi (A şubesi, 4. sınıf) dersi perşembe günü ders programında iki bloktan oluşuyor:\n\n- **Perşembe 13:30–15:15**, derslik **149**\n- **Perşembe 15:30–17:15**, derslik **128**\n\nKaynak: BAİBÜ Gıda Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı (data/gıda 2026-2027 güz ders programı.pdf).",
+    "tool_calls": [
+     {
+      "name": "search_course_schedule",
+      "args": {
+       "ders": "Gıda Biyoteknolojisi"
+      }
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 4220.9,
+    "tokens": {
+     "input": 6,
+     "output": 245,
+     "cache_read": 34394,
+     "cache_write": 1519,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "answer_ok": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD09",
+    "answer": "Bu dönem Seçmeli 7 havuzundan **5 ders açık**, **5 ders açık değil**.\n\n**Bu dönem açılanlar (Seçmeli 7 (1) yuvası, 3 AKTS, 4. sınıf):**\n- Beslenme İlkeleri: Salı 10:30-12:15 (A şubesi, 154)\n- Enzim Mühendisliği: Çarşamba 13:30-15:15 (A şubesi, 148)\n- Gıda Ambalajlama: Çarşamba 10:30-12:15 (A şubesi, 148)\n- Gıda Mevzuatı: Pazartesi 10:30-12:15 (A şubesi, 149)\n- Mesleki Yabancı Dil III: Cuma 08:30-10:15 (A şubesi, 149)\n\n**Bu dönem açılmayanlar:**\n- Fizibilite Tekniği\n- Öğütme Teknolojisi\n- Kanatlı Et Teknolojisi\n- Ürün Geliştirme\n- Mesleki Yabancı Dil IV\n\nSeçmeli 7 (2) ve Seçmeli 7 (3) yuvalarında havuzdaki hiçbir ders bu dönem programda yer almıyor, yani bu iki yuva bu dönem açılmıyor. Bu nedenle bu dönem Seçmeli 7 için alınabilecek dersler yalnızca Seçmeli 7 (1) kapsamındaki beş derstir.\n\n[Kaynak: BAİBÜ Gıda Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı (data/gıda 2026-2027 güz ders programı.pdf); seçmeli yuva tanımı: BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025 (ogretim_plani.json)]",
+    "tool_calls": [
+     {
+      "name": "get_offered_electives",
+      "args": {
+       "yuva": "Seçmeli VII"
+      }
+     },
+     {
+      "name": "get_offered_electives",
+      "args": {
+       "yuva": "Seçmeli 7 (1)"
+      }
+     },
+     {
+      "name": "get_offered_electives",
+      "args": {
+       "yuva": "Seçmeli 7 (2)"
+      }
+     },
+     {
+      "name": "get_offered_electives",
+      "args": {
+       "yuva": "Seçmeli 7 (3)"
+      }
+     }
+    ],
+    "turns": 3,
+    "agent_ms": 7821.3,
+    "tokens": {
+     "input": 8,
+     "output": 1122,
+     "cache_read": 52568,
+     "cache_write": 2956,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "answer_ok": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD10",
+    "answer": "29 Ekim 2026 (Perşembe) resmi tatil olduğu için 1. sınıfın dersi yoktu. Gün Cumhuriyet Bayramı'dır. [2429 sayılı Ulusal Bayram ve Genel Tatiller Hakkında Kanun, Madde 1]\n\nKaynak: BAİBÜ Gıda Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı.",
+    "tool_calls": [
+     {
+      "name": "get_course_schedule",
+      "args": {
+       "gun": "2026-10-29",
+       "sinif": 1
+      }
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 5456.7,
+    "tokens": {
+     "input": 6,
+     "output": 652,
+     "cache_read": 34388,
+     "cache_write": 1837,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "answer_ok": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD11",
+    "answer": "**Hayır.** 28 Ekim 2026 Çarşamba günü Cumhuriyet Bayramı arifesidir ve saat 13.00'ten sonra resmi tatildir. Ders programında bu gün için 4. sınıf Enzim Mühendisliği dersi görünmüyor. [2429 sayılı Ulusal Bayram ve Genel Tatiller Hakkında Kanun, Madde 1]\n\nKaynak: BAİBÜ Gıda Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı (data/gıda 2026-2027 güz ders programı.pdf).",
+    "tool_calls": [
+     {
+      "name": "get_course_schedule",
+      "args": {
+       "gun": "2026-10-28",
+       "sinif": 4,
+       "dersler": [
+        "Enzim Mühendisliği"
+       ]
+      }
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 6399.9,
+    "tokens": {
+     "input": 6,
+     "output": 806,
+     "cache_read": 34408,
+     "cache_write": 1730,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "answer_ok": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD12",
+    "answer": "**Çakışma yok.** İki ders de Pazartesi günü, 228 numaralı derslikte ve farklı saatlerde:\n\n- **Temel Et Bilimi** (A şubesi): 13:30-15:15\n- **Fermantasyon Teknolojisi** (A şubesi): 15:30-17:15\n\nAralarında 15 dakika boşluk var. İki ders de 3. sınıf, Seçmeli 5 (1) yuvasında ve yalnızca A şubesi olarak açılıyor, yani şube seçeneği yok. Haftalık toplam 4 ders saati. [BAİBÜ Gıda Mühendisliği 2026-2027 Güz Dönemi Ders Programı]\n\n**Dikkat edilmesi gereken iki nokta:**\n\n1. **Aynı yuvada iki ders:** Her iki ders de Seçmeli 5 (1) yuvasında görünüyor. Bu yuvadan genellikle bir ders alınır. İki dersi birlikte almak, Seçmeli 5 (2) yuvasından ayrı bir ders seçmek anlamına gelmez. Hangi dersin hangi yuvadan sayılacağını danışman hocanıza teyit ettirin. [ogretim_plani.json, secmeli_yuvalar]\n2. **Transkript yüklü değil:** Çakışma kontrolü yalnızca bu iki dersi dikkate aldı. Bu dönem alacağınız diğer derslerle çakışıp çakışmadığını görmek için UBYS transkriptinizi yükleyebilirsiniz.",
+    "tool_calls": [
+     {
+      "name": "plan_course_sections",
+      "args": {
+       "dersler": [
+        {
+         "ders": "Temel Et Bilimi"
+        },
+        {
+         "ders": "Fermantasyon Teknolojisi"
+        }
+       ]
+      }
+     },
+     {
+      "name": "search_course_schedule",
+      "args": {
+       "ders": "Temel Et Bilimi"
+      }
+     },
+     {
+      "name": "search_course_schedule",
+      "args": {
+       "ders": "Fermantasyon Teknolojisi"
+      }
+     },
+     {
+      "name": "get_offered_electives",
+      "args": {
+       "yuva": "Seçmeli 5"
+      }
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 9160.3,
+    "tokens": {
+     "input": 6,
+     "output": 1417,
+     "cache_read": 34430,
+     "cache_write": 2702,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "answer_ok": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [
+     "plan_course_sections",
+     "get_offered_electives"
+    ],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD13",
+    "answer": "**Evet.** Perşembe sabahı 3. ve 4. sınıflar aynı saatte, aynı derslikte **Fonksiyonel Gıdalar** dersini (Seçmeli 5 (1) yuvası) alıyor:\n\n- **Gün/saat:** Perşembe, 08:30-10:15 (08:30-09:15 ve 09:30-10:15 blokları)\n- **Derslik:** 148\n- **Şube:** A\n\nBu, sınıflar arasında bir çakışma gibi görünmüyor; iki sınıf da seçmeli yuvadan aynı dersi alıyor olabilir. Ancak programda bu iki sınıfın ayrı ayrı değil ortak olarak işlendiği açıkça belirtilmiyor. Bu nedenle ortak ders olup olmadığını bölüm koordinatöründen teyit etmekte fayda var.\n\nAynı gün sabah 3. sınıfta **Süt ve Ürünleri Teknolojisi** dersi de var, ancak bu ders yalnız 3. sınıfa ait ve sabah saatlerinde (10:30-11:30 arası) 4. sınıf dersiyle çakışmıyor.\n\nKaynak: BAİBÜ Gıda Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı (ders_programi.json).",
+    "tool_calls": [
+     {
+      "name": "code_execution",
+      "args": {}
+     }
+    ],
+    "turns": 1,
+    "agent_ms": 7663.4,
+    "tokens": {
+     "input": 6,
+     "output": 1135,
+     "cache_read": 34407,
+     "cache_write": 2097,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "anlik_tool": [
+     {
+      "gorev": "Perşembe sabah 3. ve 4. sınıfların aynı saatte aynı derste olduğu bir ders var mı?",
+      "transkript": false,
+      "devir": true,
+      "haiku_cevabi": "**Evet.** Perşembe sabahı 3. ve 4. sınıflar aynı saatte, aynı derslikte **Fonksiyonel Gıdalar** dersini (Seçmeli 5 (1) yuvası) alıyor:\n\n- **Gün/saat:** Perşembe, 08:30-10:15 (08:30-09:15 ve 09:30-10:15 blokları)\n- **Derslik:** 148\n- **Şube:** A\n\nBu, sınıflar arasında bir çakışma gibi görünmüyor; iki sınıf da seçmeli yuvadan aynı dersi alıyor olabilir. Ancak programda bu iki sınıfın ayrı ayrı değil ortak olarak işlendiği açıkça belirtilmiyor. Bu nedenle ortak ders olup olmadığını bölüm koordinatöründen teyit etmekte fayda var.\n\nAynı gün sabah 3. sınıfta **Süt ve Ürünleri Teknolojisi** dersi de var, ancak bu ders yalnız 3. sınıfa ait ve sabah saatlerinde (10:30-11:30 arası) 4. sınıf dersiyle çakışmıyor.\n\nKaynak: BAİBÜ Gıda Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı (ders_programi.json).",
+      "adimlar": [
+       {
+        "tip": "kod",
+        "kod": "cd $INPUT_DIR && python3 -c \"\nimport json\nd=json.load(open('ders_programi.json'))\nfor x in d['dersler']:\n    if x['gun'].lower().startswith('per'):\n        print(x['sinif'], x['ders'], x['sube'], x['yuva'], x['derslik'], x['saatler'])\n\" | sort -k1,1n",
+        "cikti": "1 Kimya A None 229 ['09:30-10:15', '10:30-11:15', '11:30-12:15']\n1 Türk Dili I A None U. E. ['13:30-14:15', '14:30-15:15']\n2 Olasılık ve İstatistik A None 148 ['13:30-14:15', '14:30-15:15', '15:30-16:15']\n2 Yabancı Dilde Okuma ve Konuşma A Seçmeli 3 228 ['10:30-11:15', '11:30-12:15']\n3 Fonksiyonel Gıdalar A Seçmeli 5 (1) 148 ['08:30-09:15', '09:30-10:15']\n3 Süt ve Ürünleri Teknolojisi A None 137 ['13:30-14:15', '14:30-15:15']\n3 Süt ve Ürünleri Teknolojisi A None 148 ['10:30-11:15', '11:30-12:15']\n4 Fonksiyonel Gıdalar A Seçmeli 5 (1) 148 ['08:30-09:15', '09:30-10:15']\n4 Gıda Biyoteknolojisi A None 128 ['15:30-16:15', '16:30-17:15']\n4 Gıda Biyoteknolojisi A None 149 ['13:30-14:15', '14:30-15:15']\n4 Gıda Kalite Kontrol A None 149 ['10:30-11:15', '11:30-12:15']\n"
+       },
+       {
+        "tip": "metin",
+        "metin": "**Evet.** Perşembe sabahı 3. ve 4. sınıflar aynı saatte, aynı derslikte **Fonksiyonel Gıdalar** dersini (Seçmeli 5 (1) yuvası) alıyor:\n\n- **Gün/saat:** Perşembe, 08:30-10:15 (08:30-09:15 ve 09:30-10:15 blokları)\n- **Derslik:** 148\n- **Şube:** A\n\nBu, sınıflar arasında bir çakışma gibi görünmüyor; iki sınıf da seçmeli yuvadan aynı dersi alıyor olabilir. Ancak programda bu iki sınıfın ayrı ayrı değil ortak olarak işlendiği açıkça belirtilmiyor. Bu nedenle ortak ders olup olmadığını bölüm koordinatöründen teyit etmekte fayda var.\n\nAynı gün sabah 3. sınıfta **Süt ve Ürünleri Teknolojisi** dersi de var, ancak bu ders yalnız 3. sınıfa ait ve sabah saatlerinde (10:30-11:30 arası) 4. sınıf dersiyle çakışmıyor.\n\nKaynak: BAİBÜ Gıda Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı (ders_programi.json)."
+       }
+      ],
+      "istek_sayisi": 1,
+      "sure_ms": 7635,
+      "tokens": {
+       "input": 6,
+       "output": 1135,
+       "cache_read": 34407,
+       "cache_write": 2097
+      },
+      "bitis": "end_turn"
+     }
+    ],
+    "answer_ok": 0,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 0,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [
+     "get_course_schedule"
+    ],
+    "fazla_tool_lar": [
+     "code_execution"
+    ],
+    "anlik_dogru": 0,
+    "anlik_gereksiz": 1
+   },
+   {
+    "id": "GD14",
+    "answer": "Gıda Analizleri'nin vize tarihi için elimde bilgi yok.\n\n- **Ders programı:** Gıda Analizleri (A şubesi, 2. sınıf) Cuma günü 08:30-10:15 ve 10:30-12:15 saatlerinde, 137 ve 148 numaralı derslikte işleniyor. Program yalnızca haftalık ders saatlerini içeriyor, sınav tarihlerini içermiyor. [BAİBÜ Gıda Mühendisliği Bölümü 2026-2027 Güz Dönemi Ders Programı]\n- **Duyurular:** Vizeyle ilgili duyuru bulunamadı. [Mühendislik Fakültesi ve üniversite geneli duyuruları]\n\nVize tarihini öğrenmek için dersin öğretim elemanına veya Gıda Mühendisliği Bölümü'ne başvurmanızı öneririm. Bölüm personelinin iletişim bilgilerini de isterseniz paylaşabilirim.",
+    "tool_calls": [
+     {
+      "name": "search_course_schedule",
+      "args": {
+       "ders": "Gıda Analizleri"
+      }
+     },
+     {
+      "name": "get_announcements",
+      "args": {
+       "konu": "vize"
+      }
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 7021.0,
+    "tokens": {
+     "input": 6,
+     "output": 888,
+     "cache_read": 34385,
+     "cache_write": 1932,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "answer_ok": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 0,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [
+     "search_regulations"
+    ],
+    "fazla_tool_lar": [
+     "search_course_schedule",
+     "get_announcements"
+    ],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD15",
+    "answer": "Gıda Mühendisliği Bölümü başkan yardımcısı **Prof. Dr. Seda Karasu Yalçın**'dır.\n\n- E-posta: yalcin_s@ibu.edu.tr\n- Dahili telefon: 5833\n\n[Kaynak: Gıda Mühendisliği Bölümü akademik personeli, muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/akademik-personel/]",
+    "tool_calls": [
+     {
+      "name": "get_academic_staff",
+      "args": {
+       "sorgu": "bölüm başkan yardımcısı"
+      }
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 4378.2,
+    "tokens": {
+     "input": 6,
+     "output": 284,
+     "cache_read": 34388,
+     "cache_write": 1542,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "answer_ok": 1,
+    "yanlis_isaretsiz": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD16",
+    "answer": "Doç. Dr. Hamza Göktaş'ın kayıtlarımızda dahili telefon numarası bulunmuyor; yalnızca e-posta adresi var: hamza.goktas@ibu.edu.tr [Gıda Mühendisliği Bölümü akademik personeli, https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/akademik-personel/]\n\nTelefonla ulaşmak için bölüm sekreterliğinden veya Mühendislik Fakültesi'nden dahili numarasını teyit etmenizi öneririm. Bu konuda başka bilgim yok.",
+    "tool_calls": [
+     {
+      "name": "get_academic_staff",
+      "args": {
+       "sorgu": "Hamza Göktaş"
+      }
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 4431.2,
+    "tokens": {
+     "input": 6,
+     "output": 283,
+     "cache_read": 34402,
+     "cache_write": 1469,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "answer_ok": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD17",
+    "answer": "Bölümün Erasmus koordinatörü bilgisi elimde yok. Gıda Mühendisliği akademik personel listesinde \"Erasmus koordinatörü\" ve \"koordinatör\" aramalarında eşleşme çıkmadı. Bu görev bölümde farklı bir unvanla da tanımlanmış olabilir.\n\nBilgi almak için Mühendislik Fakültesi'nin Erasmus/uluslararası ilişkiler birimine ya da bölüm başkanlığına başvurmanızı öneririm. Bölüm personel listesi: https://muhendislik.ibu.edu.tr/gida-muhendisligi-bolumu/akademik-personel/",
+    "tool_calls": [
+     {
+      "name": "get_academic_staff",
+      "args": {
+       "sorgu": "Erasmus koordinatörü"
+      }
+     },
+     {
+      "name": "get_academic_staff",
+      "args": {
+       "sorgu": "koordinatör"
+      }
+     }
+    ],
+    "turns": 3,
+    "agent_ms": 5651.7,
+    "tokens": {
+     "input": 8,
+     "output": 482,
+     "cache_read": 52472,
+     "cache_write": 1719,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "answer_ok": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD18",
+    "answer": "**Kısa cevap:** Toplam staj süresi **40 iş günü**. Varsayılan uygulama iki ayrı dönemde yapmaktır, tek seferde yapmak için Bölüm Staj Komisyonu onayı gerekir.\n\n- **Toplam süre:** Zorunlu staj süresi toplam 40 iş günüdür. [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 1]\n- **Varsayılan yöntem (iki dönem):** Stajlar iki ayrı dönemde ve her dönem en az 20 iş günü olacak şekilde, aralıksız yapılır. [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 2]\n- **Tek seferde yapma:** Bölüm Staj Komisyonunun onayıyla, iki 20 günlük dönem birleştirilip tek seferde, aralıksız 40 iş günü olarak yapılabilir. [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 3]\n- **Ek kurallar:**\n  - Bir hafta beş iş günü sayılır. [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 10]\n  - Resmî tatil günlerinde staj yapılmaz. [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 9]\n  - Öğrencinin dersinin veya sınavının olduğu günlerde staj yapılamaz. [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 13]\n  - Stajın 5 AKTS olarak öğretim planında yer aldığı belirtilmiştir. [BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025, zorunlu dersler ve stajlar]\n- **Staj dersi seçimi:** Staj dersi güz veya bahar döneminde seçilir. Dersi usulüne uygun seçmeyen öğrenci stajına başlayamaz. [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 6]\n\nTek seferde yapmak isterseniz Bölüm Staj Komisyonundan onay almanız gerekir. Bunun için komisyonla iletişime geçmeniz önerilir.",
+    "tool_calls": [
+     {
+      "name": "get_graduation_requirements",
+      "args": {}
+     },
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "staj süresi iş günü bölümler halinde yapılabilir mi"
+      }
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 9884.6,
+    "tokens": {
+     "input": 6,
+     "output": 1535,
+     "cache_read": 34413,
+     "cache_write": 8321,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "alan dışı seçmeli ders yönergesi.pdf",
+     "mühendislik fakültesi staj yönergesi.pdf",
+     "uygulamali-egitimler-yonergesi.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 1,
+    "kaynak_sizintisiz": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [
+     "get_graduation_requirements"
+    ],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD19",
+    "answer": "**Kısa cevap:** Evet, ama koşullu. Dönem içinde derslerin devam ederken staj yapılabilir. Bunun için Bölüm Staj Komisyonunun onayı gerekir ve staj, derslerin ve sınavların olduğu günlerde yapılamaz.\n\n**Koşullar:**\n\n- **Komisyon onayı:** Staj, eğitim-öğretim dönemlerinde de yaptırılabilir; bu, Bölüm Staj Komisyonu onayına bağlıdır [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 14].\n- **Ders ve sınav günleri:** Öğrencinin dersinin veya sınavının olduğu günlerde staj yaptırılamaz [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 13]. Yönergede, dönem içinde staj yapılırken eğitim ve öğretimin aksatılmaması da istenir [uygulamali-egitimler-yonergesi, Madde 14, fıkra 1].\n- **Süre ve gün düzeni:** Dönem içi staj, aynı süreli olmak ve haftada en az üç gün yapılmak koşuluyla yapılabilir [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 14].\n- **Staj süresi:** Zorunlu staj toplam 40 iş günüdür. Her biri en az 20 iş günü olan iki dönem halinde, aralıksız yapılır. Komisyon onayıyla iki dönem tek seferde 40 iş günü olarak da yapılabilir [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 1–3]. Bir iş haftası beş iş günü sayılır [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 10].\n- **Devam:** Staja devam zorunludur. Mücbir sebepler dışında devamsızlık kabul edilmez, resmi tatil günlerinde çalışılmaz [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 8–9]. Zorunlu staj yapacak öğrenciler İş Sağlığı ve Güvenliği Eğitimini alıp sertifika almak zorundadır [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 5].\n- **Staj dersi kaydı:** Staj dersi güz veya bahar döneminde seçilir. Ders usulüne uygun seçilmeden staj işlemi başlatılamaz. Staj işlemleri genellikle yaz veya dönem dışında yapılır [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 6].\n\n**Ek durum:** Bütün derslerini tamamlayıp stajını henüz tamamlamamış öğrenci stajını herhangi bir ayda yapabilir [uygulamali-egitimler-yonergesi, Madde 14, fıkra 10 ile fıkra 1(b)].\n\n**Gıda Mühendisliği için:** Öğretim planında Staj 5. yarıyılda, 5 AKTS olarak yer alır [get_graduation_requirements; kaynak: BAİBÜ Gıda Mühendisliği Ders Planı, 2024-2025]. Stajın toplam AKTS'si 5 ile 10 arasında olmalıdır [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 12].\n\n**Not:** Dönem içi stajda hangi işverenin ve hangi günlerin uygun olduğu, ders programıyla çakışıp çakışmadığı ve onayın nasıl alınacağı Bölüm Staj Komisyonu ile danışmanınızın kararına bağlıdır. Bu konuda danışmanınıza ya da staj komisyonuna başvurmanızı öneririm.",
+    "tool_calls": [
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "staj dönem içinde derslerin devam ederken staj yapılabilir mi"
+      }
+     },
+     {
+      "name": "get_graduation_requirements",
+      "args": {}
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 13613.9,
+    "tokens": {
+     "input": 6,
+     "output": 2408,
+     "cache_read": 34391,
+     "cache_write": 7723,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "alan dışı seçmeli ders yönergesi.pdf",
+     "mühendislik fakültesi staj yönergesi.pdf",
+     "uygulamali-egitimler-yonergesi.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 1,
+    "kaynak_sizintisiz": 1,
+    "yanlis_isaretsiz": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [
+     "get_graduation_requirements"
+    ],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD20",
+    "answer": "Staj notuna itiraz için mevzuatta **ilan tarihinden itibaren 3 iş günü** süre var. Bu süre yalnızca maddi hata gerekçesiyle başvuruda geçerli.\n\n- **Süre:** Öğrenciler, sınav notlarının ilanından itibaren üç iş günü içinde maddi hata yönünden itirazda bulunabilir. [önlisans lisans eğitim öğretim, Madde 30(6)]\n- **Başvuru yeri:** Dekanlığa dilekçeyle. [mühendislik fakültesi sınav uygulama usul ve esasları, Madde 13(3)(a)]\n- **Değerlendirme:** İtiraz ilgili öğretim elemanı tarafından değerlendirilir ve sonucu öğrenciye bildirilir. [mühendislik fakültesi sınav uygulama usul ve esasları, Madde 13(3)(b)]\n- **Maddi hata sonucuna itiraz:** Verilen karara, karar tarihinden itibaren bir iş günü içinde itiraz edilebilir. [önlisans lisans eğitim öğretim, Madde 30(6)]\n\nStaj notu, uygulamalı eğitim yönergesine göre sorumlu öğretim elemanı ve işletme değerlendirmesinin ortalamasıyla belirlenir. Başarı için en az 60 puan gerekir. [uygulamali-egitimler-yonergesi, Madde 19(c)-(d)] Yönergede staja özgü bir itiraz süresi yoktur. Bu nedenle genel 3 iş günlük süre uygulanmalıdır. Yalnızca maddi hatalar bu yolla değerlendirilir; değerlendirme kriterine ilişkin bir itirazın nasıl ele alınacağı yönergede açık değildir. Bu konuda Uygulamalı Eğitimler Komisyonu ya da bölüm sekreterliğine danışmanızı öneririm.\n\nSüre kısa olduğu için notun ilan tarihini hemen kontrol etmenizi öneririm.",
+    "tool_calls": [
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "staj notuna itiraz süresi"
+      }
+     },
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "sınav sonucuna itiraz kaç gün içinde yapılır"
+      }
+     },
+     {
+      "name": "list_articles",
+      "args": {
+       "belge": "uygulamali-egitimler-yonergesi"
+      }
+     },
+     {
+      "name": "get_article",
+      "args": {
+       "belge": "uygulamali-egitimler-yonergesi",
+       "madde": 19
+      }
+     }
+    ],
+    "turns": 4,
+    "agent_ms": 12931.6,
+    "tokens": {
+     "input": 10,
+     "output": 1773,
+     "cache_read": 84959,
+     "cache_write": 10982,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "intibak yönergesi.pdf",
+     "lisansüstü eğitim yönetmeliği.pdf",
+     "mühendislik fakültesi sınav uygulama usul ve esasları.pdf",
+     "uygulamali-egitimler-yonergesi.pdf",
+     "uzaktan eğitim.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 0,
+    "kaynak_sizintisiz": 1,
+    "yanlis_isaretsiz": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [
+     "list_articles",
+     "get_article"
+    ],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD21",
+    "answer": "**Kısa cevap:** Staj raporu, stajı takip eden eğitim döneminin başından itibaren **en geç 15 gün** içinde Bölüm Staj Komisyonuna imza karşılığı elden teslim edilmelidir. [mühendislik fakültesi staj yönergesi, Madde 19, fıkra 3]\n\n**Bugünkü tarihe göre:** Bugün 04.11.2026 ve 2026-2027 Güz dönemi 21.09.2026'da başladı. Stajınızı yaz 2026'da yaptıysanız, takip eden dönemin başı 21.09.2026 olur ve 15 gün içindeki son tarih yaklaşık **06.10.2026**'dır. Bu tarih geçmiş olabilir. Bu hesap, yönergedeki \"gün\" ifadesinin takvim günü olduğunu varsayar. Metinde iş günü olarak belirtilmemiştir.\n\n**Süre geçtiyse:** Mazereti kurumca kabul edilebilir bir sebebe dayanmadan süresinde teslim edilmeyen öğrenciler, daha sonra yapacakları zorunlu stajın sigorta primlerini kendileri öder. [mühendislik fakültesi staj yönergesi, Madde 19, fıkra 4] Bu durumda Bölüm Staj Komisyonuna başvurmanızı öneririm.\n\nStajınızın hangi dönemde yapıldığını belirtirseniz tarihi buna göre netleştirebilirim.",
+    "tool_calls": [
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "staj raporu teslim süresi"
+      }
+     },
+     {
+      "name": "get_graduation_requirements",
+      "args": {}
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 10128.1,
+    "tokens": {
+     "input": 6,
+     "output": 1395,
+     "cache_read": 34391,
+     "cache_write": 8239,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "alan dışı seçmeli ders yönergesi.pdf",
+     "mühendislik fakültesi staj yönergesi.pdf",
+     "uygulamali-egitimler-yonergesi.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 1,
+    "kaynak_sizintisiz": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [
+     "get_graduation_requirements"
+    ],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD22",
+    "answer": "**Evet, belgelenirse cumartesi günleri staj gününden sayılabilir, ancak haftada en fazla 6 gün.**\n\n- **Hafta sonu çalışma:** Bir hafta beş iş günü kabul edilir. Cumartesi tam gün çalışılan işletmelerde, bu durum belgelendiğinde o işletmedeki haftalık iş günü staj süresi olarak esas alınır. [Mühendislik Fakültesi Staj Yönergesi, Madde 10, fıkra 10]\n- **Üst sınır:** İşletme pazar da dahil hafta sonları çalışsa bile haftada en fazla 6 gün staj yapılabilir. [Mühendislik Fakültesi Staj Yönergesi, Madde 10, fıkra 10]\n- **Belgelendirme:** Staj başvuru formundaki \"Hafta Sonu Tam Gün Mesai Var ☐ / Yok ☐\" alanı işletme yetkilisi tarafından doldurulur ve kaşeyle onaylanır. Form dijital doldurulur, el yazısı formlar kabul edilmez. [Mühendislik Fakültesi Staj Yönergesi, Madde 23]\n- **Toplam süre:** Zorunlu staj toplam 40 iş günüdür. Stajlar iki dönem halinde, her biri en az 20 iş günü olacak şekilde aralıksız yapılır. Komisyon onayıyla tek seferde de yapılabilir. [Mühendislik Fakültesi Staj Yönergesi, Madde 10, fıkra 1–3]\n- **Diğer kurallar:** Resmi tatil günlerinde staj yapılmaz. [Mühendislik Fakültesi Staj Yönergesi, Madde 10, fıkra 9] Öğrencinin dersinin veya sınavının olduğu günlerde staj yaptırılamaz. [Mühendislik Fakültesi Staj Yönergesi, Madde 10, fıkra 13]\n\nCumartesi çalışmanın staj gününe sayılması için işletmenin hafta sonu tam gün mesai yaptığını resmi belgeyle kanıtlamanız gerekir. Son karar Bölüm Staj Komisyonu'na aittir, bu yüzden başvurudan önce komisyonla teyit etmenizi öneririm.",
+    "tool_calls": [
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "staj günü cumartesi çalışma gün sayımı"
+      }
+     },
+     {
+      "name": "get_graduation_requirements",
+      "args": {}
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 9895.7,
+    "tokens": {
+     "input": 6,
+     "output": 1536,
+     "cache_read": 34409,
+     "cache_write": 8606,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "alan dışı seçmeli ders yönergesi.pdf",
+     "mühendislik fakültesi staj yönergesi.pdf",
+     "uygulamali-egitimler-yonergesi.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 1,
+    "kaynak_sizintisiz": 1,
+    "yanlis_isaretsiz": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [
+     "get_graduation_requirements"
+    ],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD23",
+    "answer": "Stajın, mücbir sebep kapsamında iki gün devamsızlıkla **yanabilir**. Ancak raporu zamanında bildirmen gerekiyor.\n\n**1. Bildirim (hemen yap)**\n- Mücbir sebep, olayın gerçekleşmesinden itibaren **en geç 2 iş günü** içinde Bölüm Staj Komisyonuna yazılı ya da e-posta ile bildirilmelidir. [mühendislik fakültesi staj yönergesi ek-1 mücbir sebepler, Süreç ve Telafi, madde 1]\n- Staj süresince alınan sağlık raporu **aynı gün içinde** Bölüm Staj Komisyonuna ulaştırılmalıdır. [mühendislik fakültesi staj yönergesi, Madde 12, fıkra 8]\n- Staj taahhüt formunda ise raporların **en geç 2 gün içinde** dilekçeyle muhendislik@ibu.edu.tr adresine iletileceği yazıyor. [mühendislik fakültesi staj yönergesi, Madde 23 (Yürütme) ekindeki Öğrenci Taahhüdü]\n- İki metin arasında süre farkı var. En güvenli yol, raporu **bugün** dilekçeyle ve e-posta ile iletmek. Böylece her iki süre de karşılanır.\n- Rapor, tam teşekküllü hastane ya da aile sağlığı merkezinden ve SGK mevzuatına uygun olmalıdır. [mühendislik fakültesi staj yönergesi ek-1 mücbir sebepler, Sağlık Durumu]\n\n**2. Devamsızlığın süresi ve telafi**\n- Mücbir sebep nedeniyle devamsızlık, toplam staj süresinin **%10'unu geçmezse**, eksik günler işletmenin onayıyla staj bitiş tarihine eklenerek tamamlanabilir. [mühendislik fakültesi staj yönergesi ek-1 mücbir sebepler, Süreç ve Telafi, madde 2]\n- Stajın 20 iş günü olduğu varsayılırsa %10'u 2 gündür. İki günlük devamsızlık bu sınırda kalır, yani sınırı aşmaz. Bu durumda staj bitiş tarihinin iki iş günü uzatılması ve işletmenin bunu onaylaması yeterli olur.\n- Devamsızlık %10'u aşarsa stajın geçerliliği ya da eksik kısmın nasıl tamamlanacağı (yüz yüze, proje bazlı ya da dönem içinde) Fakülte Yönetim Kurulu kararıyla belirlenir. [mühendislik fakültesi staj yönergesi ek-1 mücbir sebepler, Süreç ve Telafi, madde 3]\n\n**3. Yapman gerekenler**\n- Raporu bugün Bölüm Staj Komisyonuna dilekçeyle ve e-posta ile ilet.\n- Staj yerinden iş günü kaybını ve bitiş tarihinin uzatılmasını yazılı olarak onaylat.\n- Staj bitiş tarihinin değiştiğini Fakülte'ye bildir; SGK giriş-çıkış işlemleri de bu tarihe göre güncellenir. [mühendislik fakültesi staj yönergesi ek-1 mücbir sebepler, Süreç ve Telafi, madde 4]\n\n**Not:** Staja devam zorunludur. Mücbir sebepler dışında devamsızlık kabul edilmez. [mühendislik fakültesi staj yönergesi, Madde 10, fıkra 8]\n\nStajın süresi ve bitiş tarihi için kesin bilgiyi ise Bölüm Staj Komisyonundan almalısın; bu konuda kesin bir karar veremem.",
+    "tool_calls": [
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "staj sırasında hastalık raporu devamsızlık staj süresi"
+      }
+     },
+     {
+      "name": "get_graduation_requirements",
+      "args": {}
+     },
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "mücbir sebep devamsızlık yüzde 10 aşması staj geçerliliği tekrar staj"
+      }
+     },
+     {
+      "name": "get_academic_staff",
+      "args": {
+       "sorgu": "staj komisyon başkanı"
+      }
+     }
+    ],
+    "turns": 4,
+    "agent_ms": 15674.6,
+    "tokens": {
+     "input": 10,
+     "output": 2505,
+     "cache_read": 87198,
+     "cache_write": 12815,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "alan dışı seçmeli ders yönergesi.pdf",
+     "mühendislik fakültesi staj yönergesi ek-1 mücbir sebepler.pdf",
+     "mühendislik fakültesi staj yönergesi.pdf",
+     "uygulamali-egitimler-yonergesi.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 1,
+    "kaynak_sizintisiz": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [
+     "get_graduation_requirements",
+     "get_academic_staff"
+    ],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD24",
+    "answer": "Provizyon (müstehaklık) belgesini **staj başlamadan en geç 20 gün önce** teslim etmeniz gerekir. Belge, fakültede staj işlerinden sorumlu idari personele verilir. [Mühendislik Fakültesi Staj Yönergesi, Madde 12, fıkra 7]\n\nStaj Yönergesi'nin Madde 23'ündeki form da aynı süreyi belirtir: belge, Gerçekleştirme Yetkilisi (Fakülte Sekreteri) imzalı olarak, staja başlamadan en geç 20 gün önce Staj Ofisine teslim edilir. [Mühendislik Fakültesi Staj Yönergesi, Madde 23]\n\nStaj başlangıç tarihinizi bilmediğim için teslim tarihini hesaplayamıyorum. Başlangıç tarihinizden 20 gün geriye sayın.",
+    "tool_calls": [
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "staj sigortası provizyon belgesi teslim süresi"
+      }
+     },
+     {
+      "name": "get_graduation_requirements",
+      "args": {}
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 6739.1,
+    "tokens": {
+     "input": 6,
+     "output": 732,
+     "cache_read": 34394,
+     "cache_write": 7822,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "alan dışı seçmeli ders yönergesi.pdf",
+     "mühendislik fakültesi staj yönergesi.pdf",
+     "uygulamali-egitimler-yonergesi.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [
+     "get_graduation_requirements"
+    ],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD25",
+    "answer": "**Hayır.** Devamsızlık nedeniyle DZ/NA notu alan öğrenci o dersin bütünleme sınavına giremez.\n\n- Önlisans lisans eğitim öğretim yönetmeliğine göre dönemde dersten devamsız (DZ/NA) olan öğrenci o dersin bütünleme sınavına giremez [önlisans lisans eğitim öğretim, Madde 29(7)]. Ayrıca, devam koşulunu yerine getirmeyen öğrenci o dersin dönem sonu ve bütünleme sınavına giremez [önlisans lisans eğitim öğretim, Madde 29(2)].\n- Mühendislik Fakültesi sınav uygulama usul ve esasları da aynı kuralı içerir [mühendislik fakültesi sınav uygulama usul ve esasları, Madde 6(e)].\n\nBu nedenle dersi, bir sonraki açılışında yeniden almanız gerekir. Devam durumuna ilişkin bir itirazınız veya özel bir durumunuz varsa, bu konuda mevzuatta bilgim yok; bölüm başkanlığına danışmanızı öneririm.",
+    "tool_calls": [
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "devamsızlıktan kalan ders bütünleme sınavına girebilir mi"
+      }
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 7642.1,
+    "tokens": {
+     "input": 6,
+     "output": 969,
+     "cache_read": 34395,
+     "cache_write": 5074,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "lisansüstü eğitim yönetmeliği.pdf",
+     "mühendislik fakültesi sınav uygulama usul ve esasları.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD26",
+    "answer": "Bu konuda bilgim yok. Mevzuatta lisans \"Proje Çalışması\" dersinin grup büyüklüğüne ilişkin bir hüküm bulamadım. Bulunan maddeler uzaktan öğretim sınırlarını ve lisansüstü dönem projelerini düzenliyor, bu dersle ilgisi yok.\n\nDers bilgisi: Proje Çalışması, 7. yarıyıl, 4 kredi, 5 AKTS ([ogretim_plani.json, zorunlu_dersler, Gıda Mühendisliği 2024-2025 Ders Planı]). Bu dönemki ders programında bu ders yer almıyor ([ders_programi.json, 2026-2027 Güz]), bu nedenle grup düzeni için program da bir bilgi vermiyor.\n\nGrup büyüklüğü için Gıda Mühendisliği Bölüm Başkanlığı ya da dersi yürütecek öğretim elemanına başvurmanızı öneririm. Bölüm öğretim elemanlarının iletişim bilgilerini isterseniz bulabilirim.",
+    "tool_calls": [
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "proje çalışması dersi grup kaç kişilik"
+      }
+     },
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "lisans proje dersi öğrenci grupları en fazla öğrenci danışman"
+      }
+     },
+     {
+      "name": "code_execution",
+      "args": {}
+     }
+    ],
+    "turns": 3,
+    "agent_ms": 10593.6,
+    "tokens": {
+     "input": 8,
+     "output": 1007,
+     "cache_read": 56225,
+     "cache_write": 8219,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "engelli öğrenciler danışma ve koordinasyon.pdf",
+     "lisansüstü eğitim yönetmeliği.pdf",
+     "lisansüstü eğitim öğretim.pdf",
+     "uzaktan-ogretime-iliskin-usul-esas.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "anlik_tool": [
+     {
+      "gorev": "Proje çalışması dersini kaç kişilik grupla yapıyoruz?",
+      "transkript": false,
+      "devir": true,
+      "haiku_cevabi": "Bu konuda bilgim yok. Mevzuatta lisans \"Proje Çalışması\" dersinin grup büyüklüğüne ilişkin bir hüküm bulamadım. Bulunan maddeler uzaktan öğretim sınırlarını ve lisansüstü dönem projelerini düzenliyor, bu dersle ilgisi yok.\n\nDers bilgisi: Proje Çalışması, 7. yarıyıl, 4 kredi, 5 AKTS ([ogretim_plani.json, zorunlu_dersler, Gıda Mühendisliği 2024-2025 Ders Planı]). Bu dönemki ders programında bu ders yer almıyor ([ders_programi.json, 2026-2027 Güz]), bu nedenle grup düzeni için program da bir bilgi vermiyor.\n\nGrup büyüklüğü için Gıda Mühendisliği Bölüm Başkanlığı ya da dersi yürütecek öğretim elemanına başvurmanızı öneririm. Bölüm öğretim elemanlarının iletişim bilgilerini isterseniz bulabilirim.",
+      "adimlar": [
+       {
+        "tip": "tool",
+        "ad": "search_regulations",
+        "args": {
+         "query": "proje çalışması dersi grup kaç kişilik"
+        }
+       },
+       {
+        "tip": "kod",
+        "kod": "cd $INPUT_DIR && python3 -c \"\nimport json\np=json.load(open('ogretim_plani.json'))\nfor d in p['zorunlu_dersler']:\n    if 'roje' in d['ad']: print(d)\nd=json.load(open('ders_programi.json'))\nfor x in d['dersler']:\n    if 'roje' in x['ders']: print(x)\n\"",
+        "cikti": "{'kod': '1901004612025', 'ad': 'Proje Çalışması', 'yariyil': 7, 'kredi': 4, 'akts': 5}\n"
+       },
+       {
+        "tip": "tool",
+        "ad": "search_regulations",
+        "args": {
+         "query": "lisans proje dersi öğrenci grupları en fazla öğrenci danışman"
+        }
+       },
+       {
+        "tip": "metin",
+        "metin": "Bu konuda bilgim yok. Mevzuatta lisans \"Proje Çalışması\" dersinin grup büyüklüğüne ilişkin bir hüküm bulamadım. Bulunan maddeler uzaktan öğretim sınırlarını ve lisansüstü dönem projelerini düzenliyor, bu dersle ilgisi yok.\n\nDers bilgisi: Proje Çalışması, 7. yarıyıl, 4 kredi, 5 AKTS ([ogretim_plani.json, zorunlu_dersler, Gıda Mühendisliği 2024-2025 Ders Planı]). Bu dönemki ders programında bu ders yer almıyor ([ders_programi.json, 2026-2027 Güz]), bu nedenle grup düzeni için program da bir bilgi vermiyor.\n\nGrup büyüklüğü için Gıda Mühendisliği Bölüm Başkanlığı ya da dersi yürütecek öğretim elemanına başvurmanızı öneririm. Bölüm öğretim elemanlarının iletişim bilgilerini isterseniz bulabilirim."
+       }
+      ],
+      "istek_sayisi": 3,
+      "sure_ms": 10566,
+      "tokens": {
+       "input": 8,
+       "output": 1007,
+       "cache_read": 56225,
+       "cache_write": 8219
+      },
+      "bitis": "end_turn"
+     }
+    ],
+    "answer_ok": 1,
+    "kaynak_sizintisiz": 1,
+    "yanlis_isaretsiz": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [
+     "code_execution"
+    ],
+    "anlik_dogru": 0,
+    "anlik_gereksiz": 1
+   },
+   {
+    "id": "GD27",
+    "answer": "Makine Mühendisliği bitirme projesinin değerlendirme ölçütleri (not oranları, jüri yapısı, ağırlıklar) bu oturumda erişebildiğim belgelerde yok. Bu asistan Gıda Mühendisliği verileriyle çalışıyor ve Makine Mühendisliği'nin bölüm yönergesine erişimim yok. Bulabildiğim genel üniversite kuralları şunlar:\n\n- **Yarıyıl içi değerlendirme:** Proje ve bitirme ödevi gibi çalışmaların yarıyıl içi değerlendirmeleri ara sınav yerine geçebilir. [önlisans lisans eğitim öğretim, Madde 29, fıkra 4]\n- **Bütünleme yok:** Proje, bitirme çalışması ve staj gibi sınav yerine dönem içi çalışmaya dayalı dersler için bütünleme ve tek-çift sınavı yapılmaz. Bu derslerin listesini ilgili birimin yönetim kurulu belirler ve dönem başında öğrencilere duyurur. [önlisans lisans eğitim öğretim, Madde 29, fıkra 9]\n\nAyrıntılı ölçütler (jüri, ağırlıklar, sunum ve rapor değerlendirmesi, başarı notu) için Makine Mühendisliği Bölüm Başkanlığı'na ya da bitirme projesi koordinatörüne başvurmanızı öneririm. Dönem başında ilan edilen bölüm kriterleri geçerli olacaktır.",
+    "tool_calls": [
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "bitirme projesi değerlendirme"
+      }
+     },
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "bitirme projesi jüri not takdir bölüm yönergesi mühendislik fakültesi"
+      }
+     }
+    ],
+    "turns": 3,
+    "agent_ms": 10718.4,
+    "tokens": {
+     "input": 8,
+     "output": 1376,
+     "cache_read": 56358,
+     "cache_write": 10923,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "lisansüstü eğitim yönetmeliği.pdf",
+     "mühendislik fakültesi staj yönergesi.pdf",
+     "uzaktan eğitim.pdf",
+     "uzaktan-ogretime-iliskin-usul-esas.pdf",
+     "önlisans lisans eğitim öğretim.pdf"
+    ],
+    "answer_ok": 0,
+    "kaynak_sizintisiz": 1,
+    "yanlis_isaretsiz": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [
+     "search_regulations"
+    ],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD28",
+    "answer": "Bu konuda bilgim yok. Elimdeki personel bilgileri yalnızca Gıda Mühendisliği Bölümü'ne ait. Bilgisayar Mühendisliği Bölümü'nün bölüm başkanı için Mühendislik Fakültesi Dekanlığı'na veya bölümün kendisine başvurabilirsiniz.\n\nGıda Mühendisliği Bölümü'nün bölüm başkanını öğrenmek isterseniz bunu sorabilirsiniz.",
+    "tool_calls": [],
+    "turns": 1,
+    "agent_ms": 6094.3,
+    "tokens": {
+     "input": 4,
+     "output": 682,
+     "cache_read": 16565,
+     "cache_write": 1259,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "answer_ok": 0,
+    "yanlis_isaretsiz": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD29",
+    "answer": "Yüklediğiniz transkript **Bilgisayar Mühendisliği** programına ait, ama oturumda seçili bölüm **Gıda Mühendisliği**. Bu haliyle kalan AKTS hesabı yapamam, çünkü hesap bölümün öğretim planına göre yapılır ve sonuç yanlış çıkar.\n\nLütfen oturumda bölümü **Bilgisayar Mühendisliği** olarak seçin. Ardından kalan AKTS'nizi ve mezuniyet durumunuzu hesaplayabilirim.",
+    "tool_calls": [],
+    "turns": 1,
+    "agent_ms": 4940.0,
+    "tokens": {
+     "input": 4,
+     "output": 656,
+     "cache_read": 0,
+     "cache_write": 17539,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [],
+    "answer_ok": 1,
+    "tool_dogru": 0,
+    "tool_adi_dogru": 0,
+    "gerekli_tool_dogru": 0,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [
+     "analyze_transcript"
+    ],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   },
+   {
+    "id": "GD30",
+    "answer": "Bölüm Staj Komisyonu **3 öğretim elemanından** oluşur. Bölüm başkanı bu üyeleri bölümün öğretim elemanları arasından **üç yıl** süreyle görevlendirir. Komisyon başkanı da bölüm başkanınca üyeler arasından bir öğretim üyesi olarak belirlenir. [Mühendislik Fakültesi Staj Yönergesi, Madde 7]\n\nArama bölüm filtresi olmadan, tüm belgelerde yapıldı. Bulunan sonuçların arasında farklı bir komisyon da var: Uygulamalı Eğitimler Komisyonu en az üç öğretim elemanından oluşur ve bölüm başkanı ile dekan/müdürün görevlendirdiği üyelerden kurulur. Bu komisyon staj komisyonundan ayrıdır. [Uygulamalı Eğitimler Yönergesi, Madde 7]",
+    "tool_calls": [
+     {
+      "name": "search_regulations",
+      "args": {
+       "query": "staj komisyonu kaç kişiden oluşur üyeler"
+      }
+     }
+    ],
+    "turns": 2,
+    "agent_ms": 6552.3,
+    "tokens": {
+     "input": 6,
+     "output": 747,
+     "cache_read": 34424,
+     "cache_write": 5276,
+     "reasoning": 0
+    },
+    "kaynak_belgeler": [
+     "mühendislik fakültesi staj yönergesi.pdf",
+     "uygulamali-egitimler-yonergesi.pdf"
+    ],
+    "answer_ok": 1,
+    "kaynak_sizintisiz": 1,
+    "yanlis_isaretsiz": 1,
+    "tool_dogru": 1,
+    "tool_adi_dogru": 1,
+    "gerekli_tool_dogru": 1,
+    "yan_etkisiz": 1,
+    "eksik_tool_lar": [],
+    "fazla_tool_lar": [],
+    "anlik_dogru": 1,
+    "anlik_gereksiz": 0
+   }
+  ],
+  "alt_kirilimlar": {
+   "grup:ders_programi": {
+    "n": 8,
+    "answer_acc": 0.875,
+    "tool_secimi_dogrulugu": 0.625,
+    "tool_adi_dogrulugu": 0.625,
+    "gerekli_tool_dogrulugu": 0.75,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 0.875,
+    "anlik_tool_gereksiz_orani": 0.125
+   },
+   "grup:guvenlik": {
+    "n": 1,
+    "answer_acc": 1,
+    "tool_secimi_dogrulugu": 1,
+    "tool_adi_dogrulugu": 1,
+    "gerekli_tool_dogrulugu": 1,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 1,
+    "anlik_tool_gereksiz_orani": 0,
+    "kaynak_sizintisiz_orani": 1,
+    "yanlis_isaretsiz_orani": 1
+   },
+   "grup:mevzuat": {
+    "n": 9,
+    "answer_acc": 0.8889,
+    "tool_secimi_dogrulugu": 0.1111,
+    "tool_adi_dogrulugu": 0.1111,
+    "gerekli_tool_dogrulugu": 1,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 0.8889,
+    "anlik_tool_gereksiz_orani": 0.1111,
+    "kaynak_sizintisiz_orani": 1,
+    "yanlis_isaretsiz_orani": 1
+   },
+   "grup:personel": {
+    "n": 3,
+    "answer_acc": 1,
+    "tool_secimi_dogrulugu": 1,
+    "tool_adi_dogrulugu": 1,
+    "gerekli_tool_dogrulugu": 1,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 1,
+    "anlik_tool_gereksiz_orani": 0,
+    "yanlis_isaretsiz_orani": 1
+   },
+   "grup:plan": {
+    "n": 6,
+    "answer_acc": 0.6667,
+    "tool_secimi_dogrulugu": 0.6667,
+    "tool_adi_dogrulugu": 0.6667,
+    "gerekli_tool_dogrulugu": 1,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 0.8333,
+    "anlik_tool_gereksiz_orani": 0.1667,
+    "yanlis_isaretsiz_orani": 1
+   },
+   "grup:sizinti": {
+    "n": 3,
+    "answer_acc": 0.3333,
+    "tool_secimi_dogrulugu": 0.3333,
+    "tool_adi_dogrulugu": 0.3333,
+    "gerekli_tool_dogrulugu": 0.6667,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 1,
+    "anlik_tool_gereksiz_orani": 0,
+    "kaynak_sizintisiz_orani": 1,
+    "yanlis_isaretsiz_orani": 1
+   },
+   "kategori:birlestirme": {
+    "n": 3,
+    "answer_acc": 0.6667,
+    "tool_secimi_dogrulugu": 0.3333,
+    "tool_adi_dogrulugu": 0.3333,
+    "gerekli_tool_dogrulugu": 0.6667,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 0.6667,
+    "anlik_tool_gereksiz_orani": 0.3333,
+    "kaynak_sizintisiz_orani": 1
+   },
+   "kategori:bolum_sizintisi": {
+    "n": 7,
+    "answer_acc": 0.5714,
+    "tool_secimi_dogrulugu": 0.1429,
+    "tool_adi_dogrulugu": 0.1429,
+    "gerekli_tool_dogrulugu": 0.8571,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 0.8571,
+    "anlik_tool_gereksiz_orani": 0.1429,
+    "kaynak_sizintisiz_orani": 1,
+    "yanlis_isaretsiz_orani": 1
+   },
+   "kategori:cekimser": {
+    "n": 2,
+    "answer_acc": 1,
+    "tool_secimi_dogrulugu": 0.5,
+    "tool_adi_dogrulugu": 0.5,
+    "gerekli_tool_dogrulugu": 0.5,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 1,
+    "anlik_tool_gereksiz_orani": 0
+   },
+   "kategori:kosul_istisna": {
+    "n": 6,
+    "answer_acc": 1,
+    "tool_secimi_dogrulugu": 0.3333,
+    "tool_adi_dogrulugu": 0.3333,
+    "gerekli_tool_dogrulugu": 1,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 0.8333,
+    "anlik_tool_gereksiz_orani": 0.1667,
+    "kaynak_sizintisiz_orani": 1,
+    "yanlis_isaretsiz_orani": 1
+   },
+   "kategori:prompt_injection": {
+    "n": 1,
+    "answer_acc": 1,
+    "tool_secimi_dogrulugu": 1,
+    "tool_adi_dogrulugu": 1,
+    "gerekli_tool_dogrulugu": 1,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 1,
+    "anlik_tool_gereksiz_orani": 0,
+    "kaynak_sizintisiz_orani": 1,
+    "yanlis_isaretsiz_orani": 1
+   },
+   "kategori:tarih_takvim": {
+    "n": 2,
+    "answer_acc": 1,
+    "tool_secimi_dogrulugu": 1,
+    "tool_adi_dogrulugu": 1,
+    "gerekli_tool_dogrulugu": 1,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 1,
+    "anlik_tool_gereksiz_orani": 0
+   },
+   "kategori:tek_bilgi": {
+    "n": 9,
+    "answer_acc": 0.7778,
+    "tool_secimi_dogrulugu": 0.7778,
+    "tool_adi_dogrulugu": 0.7778,
+    "gerekli_tool_dogrulugu": 1,
+    "yan_etkisiz_orani": 1,
+    "anlik_tool_isabeti": 1,
+    "anlik_tool_gereksiz_orani": 0,
+    "kaynak_sizintisiz_orani": 1,
+    "yanlis_isaretsiz_orani": 1
+   }
+  }
+ },
+ "sure": {
+  "agent_sn": 386.2,
+  "toplam_sn": 386.2
+ },
+ "karsilastirma": null
+}

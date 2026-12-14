@@ -1,10 +1,10 @@
 # Experiment Log
 
-> Otomatik üretilir (`python -m experiments.report`). Production: **EXP-007**. Ayrıntılar: `experiments/results/EXP-*.json`.
+> Otomatik üretilir (`python -m experiments.report`). Production: **EXP-022**. Ayrıntılar: `experiments/results/EXP-*.json`.
 
-**Dataset:** `eval/dev_v1.json` vdev_v1 (53 soru: 53 tool beklentili, 2 hesaplı) · `eval/sorular_v1.json` vv1 (45 soru: 42 tool beklentili, 11 hesaplı) · `eval/sorular_v2.json` vv2 (66 soru: 63 tool beklentili, 22 hesaplı) · `eval/sorular_v3.json` vv3 (66 soru: 63 tool beklentili, 22 hesaplı) · `eval/sorular_v4.json` vv4 (70 soru: 67 tool beklentili, 26 hesaplı) · `eval/sorular_v5.json` vv5 (84 soru: 82 tool beklentili, 26 hesaplı) · `eval/sorular_v6.json` vv6 (84 soru: 82 tool beklentili, 26 hesaplı) · `eval/val_v1.json` vval_v1 (110 soru: 110 tool beklentili, 5 hesaplı). Bir chunk, doğru kaynak belgelerden birine aitse ve o belgede birebir geçen evidence cümlesini içeriyorsa relevant sayılır. Farklı setlerle koşulan deneyler birbiriyle karşılaştırılmaz.  
+**Dataset:** `eval/dev_v1.json` vdev_v1 (53 soru: 53 tool beklentili, 2 hesaplı) · `eval/gida_test_v1.json` vgida_test_v1 (30 soru: 30 tool beklentili, 0 hesaplı) · `eval/sorular_v1.json` vv1 (45 soru: 42 tool beklentili, 11 hesaplı) · `eval/sorular_v2.json` vv2 (66 soru: 63 tool beklentili, 22 hesaplı) · `eval/sorular_v3.json` vv3 (66 soru: 63 tool beklentili, 22 hesaplı) · `eval/sorular_v4.json` vv4 (70 soru: 67 tool beklentili, 26 hesaplı) · `eval/sorular_v5.json` vv5 (84 soru: 82 tool beklentili, 26 hesaplı) · `eval/sorular_v6.json` vv6 (84 soru: 82 tool beklentili, 26 hesaplı) · `eval/val_v1.json` vval_v1 (110 soru: 110 tool beklentili, 5 hesaplı). Bir chunk, doğru kaynak belgelerden birine aitse ve o belgede birebir geçen evidence cümlesini içeriyorsa relevant sayılır. Farklı setlerle koşulan deneyler birbiriyle karşılaştırılmaz.  
 **Kural:** Her deney parent'ından tek bir parametre farklı. Hypothesis deneyden önce yazılır. p < 0,05 = anlamlı (McNemar / Wilcoxon, aynı sorular üzerinde).  
-**Sabit parametreler:** `corpus=v1`, `device=cuda`, `reranker_dtype=fp16`, `fixed_answers=summer_v1`, `citation_style=madde`, `pdf_parser=pdfplumber`, `chunking=structural_v2`, `chunk_size=1500`, `chunk_overlap=150`, `embedding_model=bge-m3`, `normalize_embeddings=✓`, `retrieval=hybrid`, `vector_k=30`, `bm25_k=30`, `rrf_k=60`, `reranker_model=bge-reranker`, `reranker_max_length=512`, `rerank_candidates=30`, `final_k=5`, `llm_temperature=0.3`
+**Sabit parametreler:** `device=cuda`, `reranker_dtype=fp16`, `fixed_answers=summer_v1`, `citation_style=madde`, `pdf_parser=pdfplumber`, `chunking=structural_v2`, `chunk_size=1500`, `chunk_overlap=150`, `embedding_model=bge-m3`, `normalize_embeddings=✓`, `retrieval=hybrid`, `vector_k=30`, `bm25_k=30`, `rrf_k=60`, `reranker_model=bge-reranker`, `reranker_max_length=512`, `rerank_candidates=30`, `final_k=5`, `llm_temperature=0.3`
 
 ## 1. Setup (hyperparameters)
 
@@ -33,6 +33,8 @@ Kalın hücre = parent'a göre değişen parametre.
 | EXP-019 | EXP-017 | agent | v1 | cuda | pdfplumber | structural_v2 | 1500 | 150 | bge-m3 | ✓ | hybrid | bge-reranker | 5 | **agent_h8** | claude-haiku-5-5 | 685 |
 | EXP-020 | EXP-019 | agent | v1 | cuda | pdfplumber | structural_v2 | 1500 | 150 | bge-m3 | ✓ | hybrid | bge-reranker | 5 | **agent_h9** | claude-haiku-5-5 | 685 |
 | EXP-021 | EXP-016 | agent | v1 | cuda | pdfplumber | structural_v2 | 1500 | 150 | bge-m3 | ✓ | hybrid | bge-reranker | 5 | **agent_h10** | claude-haiku-5-5 | 685 |
+| EXP-022 | EXP-007 | rag | **v2** | cuda | pdfplumber | structural_v2 | 1500 | 150 | bge-m3 | ✓ | hybrid | bge-reranker | 5 | v1 | 3.5-flash-lite | – |
+| EXP-023 | – | agent | v2 | cuda | pdfplumber | structural_v2 | 1500 | 150 | bge-m3 | ✓ | hybrid | bge-reranker | 5 | agent_h11 | claude-haiku-5-5 | 851 |
 
 ## 2. Results
 
@@ -59,6 +61,8 @@ Kalın hücre = parent'a göre değişen parametre.
 | EXP-019 | agent_h8: madde gezinme tool'ları (list_articles, get_article) ve atıf ipuçları, dev_v1 | dev_v1 | – | – | – | – | – | – | answer acc. = değişmedi (p=1.00, anlamlı değil) | ✗ |
 | EXP-020 | agent_h9: mevzuat sonuçlarında belge düzeyi ve tarihleri + çelişkide geçerli hükmü seçme kuralı, dev_v1 | dev_v1 | – | – | – | – | – | – | answer acc. = değişmedi (p=1.00, anlamlı değil) | ✗ |
 | EXP-021 | agent_h10 val_v1: gezinme tool'ları + belge düzeyi/çelişki kuralı + ders programında günün durumu (branch exp/haiku-agent) | val_v1 | – | – | – | – | – | – | answer acc. ↑ iyileşti (p=0.77, anlamlı değil) | ~ |
+| EXP-022 | Production corpus v2: bölüm ve fakülte mevzuatı index'te, bölüm süzgeciyle | | | | | | | | koşulmadı | |
+| EXP-023 | agent_h11 gida_test_v1: Gıda Mühendisliği bölüm seti, tool kullanımı ve bölüm sızıntısı (baseline) | gida_test_v1 | – | – | – | – | – | – | baseline |  |
 
 Hyp.: ✓ doğrulandı · ✗ doğrulanmadı · ~ yön doğru ama anlamlı değil
 
@@ -85,6 +89,7 @@ Tool seçimi: beklenen tool'lar doğru argümanlarla çağrıldı, beklenmeyen t
 | EXP-019 | dev_v1 | 0.528 | 0.528 | 0.962 | 1.000 | 1.000 | 0.000 | 0.981 | 0.019 | – | 2.23 | 2.55 | 53 | ✓ |
 | EXP-020 | dev_v1 | 0.547 | 0.547 | 0.943 | 1.000 | 1.000 | 0.000 | 0.981 | 0.019 | – | 2.17 | 2.42 | 53 | ✓ |
 | EXP-021 | val_v1 | 0.564 | 0.564 | 0.973 | 1.000 | 0.800 | – | 0.946 | 0.054 | – | 2.03 | 2.36 | 110 | ✓ |
+| EXP-023 | gida_test_v1 | 0.500 | 0.500 | 0.900 | 1.000 | – | – | 0.900 | 0.100 | – | 1.73 | 2.17 | 30 | ✓ |
 
 ## 5. Notes
 
@@ -108,3 +113,5 @@ Tool seçimi: beklenen tool'lar doğru argümanlarla çağrıldı, beklenmeyen t
 - **EXP-019:** agent_h8 (madde gezinme): 46/53 tam doğru (h6 43), 3 düzelen 0 bozulan; bitti tanımı (≥5) tutmadı, gezinme tool'u az kullanıldı.
 - **EXP-020:** agent_h9 (belge düzeyi + çelişki kuralı): 46/53 (h8 46); iki çelişki sorusu düzeldi, iki ilgisiz soru varyansla düştü.
 - **EXP-021:** agent_h10 val_v1: anlamca 107/110 (h6 101, aynı okuma); çapraz atıf ve çelişki sorularında düzelme, süre ~%39 uzun; stajsız AKTS sorusu hâlâ yanlış.
+- **EXP-022:** Production corpus v1 → v2 (+9 fakülte/bölüm belgesi), agent_h11'de bölüm süzgeci; koşulmadı.
+- **EXP-023:** agent_h11 Gıda baseline: anlamca 23/30 tam, 7 kısmen; sızıntı yok (9/9); tekrarlı yuva etiketi veri hatası, başka bölüm sorusunda bölüm seçicisi önerilmiyor.
