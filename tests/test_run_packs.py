@@ -102,6 +102,109 @@ def test_leak_metrics_have_a_direction_for_comparisons():
     assert ev.METRIC_DIRECTION["yanlis_isaretsiz_orani"] == +1
 
 
+# --- Agent hatası: çöken soru geçer puan almaz ---
+
+class CrashingAgent:
+    """Her soruda kota dışı bir hata veren sahte agent (ör. zaman aşımı)."""
+    code_runner = object()  # anlık tool açık: anlık tool metrikleri de yazılır
+
+    def ask(self, question, history=None, transcript=None, on_tool_call=None, confirmations=None, today=None):
+        raise TimeoutError("zaman aşımı")
+
+
+def test_crashed_question_gets_no_passing_score_and_is_counted():
+    """Hata satırında cevap ve tool çağrısı yok: olağan hesap bunu sızıntısız ve (tool beklenmeyen soruda) doğru tool
+    seçimi sayardı."""
+    items = [{"id": "S1", "soru": "Dönem içinde staj?", "beklenen": ["yapılabilir"],
+              "beklenen_tool_lar": [{"name": "search_regulations"}], **LEAK_ITEM},
+             # Tool beklenmeyen çekimser soru: boş tool listesi çöken soruda "doğru seçim" görünürdü.
+             {"id": "S2", "soru": "Yarın hava nasıl?", "cevapsiz": True, "beklenen_tool_lar": [], **LEAK_ITEM},
+             {"id": "S3", "soru": "Ortalamam kaç olur?", "beklenen": ["2,75"],
+              "beklenen_tool_lar": [{"name": "request_new_tool"}]}]
+    rows, complete = run.agent_rows(CrashingAgent(), items, wait=0, plan=None)
+    assert complete and [r["hata"] for r in rows] == ["TimeoutError"] * 3
+    for row in rows:
+        assert "kaynak_sizintisiz" not in row and "yanlis_isaretsiz" not in row  # ölçülemedi: paydaya girmez
+        assert row["answer_ok"] == 0
+        assert (row["tool_dogru"], row["tool_adi_dogru"], row["gerekli_tool_dogru"], row["yan_etkisiz"]) == (0, 0, 0, 0)
+        assert row["anlik_dogru"] == 0 and "anlik_gereksiz" not in row
+        assert run.per_question_value(row, "gerekli_tool_dogrulugu", None) == 0
+        assert run.per_question_value(row, "yan_etkisiz_orani", None) == 0
+    assert rows[0]["eksik_tool_lar"] == ["search_regulations"] and rows[2]["anlik_gerekli"] == 0
+    metrics = run.agent_metrics(rows)
+    assert metrics["hata_sayisi"] == 3 and metrics["n"] == 3
+    assert "kaynak_sizintisiz_orani" not in metrics and "yanlis_isaretsiz_orani" not in metrics
+    for name in ("answer_acc", "tool_secimi_dogrulugu", "tool_adi_dogrulugu", "gerekli_tool_dogrulugu",
+                 "yan_etkisiz_orani", "anlik_tool_isabeti", "anlik_tool_duyarliligi"):
+        assert metrics[name] == 0, name
+    assert "anlik_tool_gereksiz_orani" not in metrics
+
+
+def test_successful_rows_have_no_error_mark():
+    item = {"id": "S1", "soru": "Dönem içinde staj?", "beklenen": ["yapılabilir"], **LEAK_ITEM}
+    rows, _ = run.agent_rows(SourcesAgent(), [item], wait=0, plan=None)
+    assert "hata" not in rows[0] and run.agent_metrics(rows)["hata_sayisi"] == 0
+
+
+# --- Üst deneyle karşılaştırma: sızıntı metrikleri ---
+
+def _result(rows):
+    return {"dataset": {"hash": "aynı"}, "retrieval": None,
+            "llm": {"tamamlandi": True, "metrics": run.agent_metrics(rows), "per_question": rows}}
+
+
+def _row(qid, **values):
+    return {"id": qid, "answer": "cevap", "tool_calls": [], "turns": 1, "agent_ms": 1.0, **values}
+
+
+def test_compare_tests_leak_metrics_over_questions_that_carry_them():
+    parent = _result([_row("S1", kaynak_sizintisiz=0, yanlis_isaretsiz=0), _row("S2", kaynak_sizintisiz=0),
+                      _row("S3", kaynak_sizintisiz=1, yanlis_isaretsiz=1), _row("S4", answer_ok=1),
+                      _row("S5", kaynak_sizintisiz=1)])
+    # Sızıntı alanı olmayan soru (S4) ve yeni koşuda agent'ın hata verdiği soru (S5: sızıntı ölçülemedi) çiftlere girmez.
+    result = _result([_row("S1", kaynak_sizintisiz=1, yanlis_isaretsiz=1), _row("S2", kaynak_sizintisiz=1),
+                      _row("S3", kaynak_sizintisiz=1, yanlis_isaretsiz=0), _row("S4", answer_ok=1),
+                      _row("S5", hata="TimeoutError")])
+    exp = {"ust_deney": "EXP-900", "birincil_metrik": "kaynak_sizintisiz_orani", "beklenen_yon": "artis"}
+    out = run.compare(exp, result, parent)
+    source = out["metrikler"]["kaynak_sizintisiz_orani"]
+    assert (source["once"], source["sonra"], source["fark"]) == (0.3333, 1.0, 0.6667)
+    assert (source["test"], source["iyilesen"], source["kotulesen"]) == ("McNemar (kesin)", 2, 0)
+    marker = out["metrikler"]["yanlis_isaretsiz_orani"]
+    assert (marker["once"], marker["sonra"], marker["iyilesen"], marker["kotulesen"]) == (0.5, 0.5, 1, 1)
+    assert out["karar"]["metrik"] == "kaynak_sizintisiz_orani" and out["karar"]["sonuc"] != "Ölçülmedi"
+
+
+def test_leak_metrics_are_paired_binary_agent_metrics():
+    for metric, key in (("kaynak_sizintisiz_orani", "kaynak_sizintisiz"), ("yanlis_isaretsiz_orani", "yanlis_isaretsiz")):
+        assert ev.PER_QUESTION_KEY[metric] == key
+        assert metric in ev.LLM_METRICS and metric in ev.BINARY_METRICS
+
+
+# --- Anahtar kelimeler düz metin ---
+
+def test_regex_syntax_in_keywords_is_a_dataset_problem():
+    data = {"sorular": [
+        {"id": "X1", "beklenen": ["5\\. yarıyıl|beşinci"]}, {"id": "X2", "beklenen": ["08[:.]30"]},
+        {"id": "X3", "beklenen": ["(staj|uygulama) komisyonu"]}, {"id": "X4", "beklenen": ["komisyon|"]},
+        {"id": "X5", "cevapsiz": True, "kabul": ["senato|rektörlük"]}, {"id": "X6", "yanlis_cevap_isaretleri": [""]},
+        {"id": "X7", "beklenen": "komisyon"}]}
+    problems = ev.keyword_problems(data)
+    assert [p.split(":")[0] for p in problems] == ["X1", "X2", "X3", "X4", "X5", "X6", "X7"]
+
+
+def test_plain_keywords_with_punctuation_are_accepted():
+    data = {"sorular": [{"id": "X1", "beklenen": ["5. yarıyıl|5. dönem", "2,00|2.00", "08:30|08.30", "Staj (zorunlu)"],
+                         "kabul": ["umit.senturk@ibu.edu.tr"], "yanlis_cevap_isaretleri": ["süreler dışında"]}]}
+    assert ev.keyword_problems(data) == []
+
+
+@pytest.mark.parametrize("name", ["sorular_v1", "sorular_v2", "sorular_v3", "sorular_v4", "sorular_v5", "sorular_v6",
+                                  "val_v1", "dev_v1", "gida_test_v1"])
+def test_existing_sets_have_plain_keywords(name):
+    assert ev.keyword_problems(ev.load_dataset(name)[0]) == []
+
+
 # --- Uçtan uca: bölüm setiyle koşu ---
 
 GIDA_EXP = {

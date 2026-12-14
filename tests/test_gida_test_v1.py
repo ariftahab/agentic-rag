@@ -4,11 +4,13 @@ Soruların cevapları belgelerden elle yazıldı; burada yalnız setin pakete g�
 alanlarının anlamlı olduğu denetlenir (beklenen tool'lar pakette açık, yasak belgeler Gıda'ya görünmüyor, kaynak
 belgeler görünüyor, ders programı kanıtları JSON'la aynı)."""
 import datetime
+import importlib.util
 import json
 
 import config
 import packs
-from agent import TOOL_CAPABILITIES
+from agent import TOOL_CAPABILITIES, make_tools
+from tools import articles
 from experiments import evaluation as ev
 
 DATA, _ = ev.load_dataset("gida_test_v1")
@@ -29,11 +31,23 @@ def test_set_shape():
         assert q.get("beklenen") or q.get("cevapsiz"), q["id"]
 
 
+def _registered_tool_names():
+    """agent.make_tools'un bütün seçenekler açıkken kurduğu tool'ların adları (agent.py'de sabit bir ad listesi yok)."""
+    tools = make_tools(None, {"zorunlu_dersler": []}, None, {}, None, with_requirements=True, with_grades=True,
+                       site_db=object(), h6_tools=True, navigation=articles.ArticleIndex([]), code_runner=object())
+    return {t.name for t in tools}
+
+
 def test_expected_tools_are_open_in_the_pack():
+    """Beklenen tool hem gerçekten var olmalı (yanlış yazılmış ad hiçbir zaman çağrılamaz, soru hep yanlış sayılır)
+    hem de Gıda paketinde açık olmalı."""
+    registered = _registered_tool_names()
+    assert set(TOOL_CAPABILITIES) <= registered
     caps = PACK.capabilities
     hidden = {name for name, need in TOOL_CAPABILITIES.items() if not need <= caps}
     for q in QUESTIONS:
         for tool in q["beklenen_tool_lar"]:
+            assert tool["name"] in registered, (q["id"], tool["name"])
             assert tool["name"] not in hidden, (q["id"], tool["name"])
 
 
@@ -48,8 +62,9 @@ def test_forbidden_documents_are_indexed_but_hidden_from_gida():
 def test_regulation_sources_are_visible_to_gida():
     for q in QUESTIONS:
         for source in q.get("kaynaklar", []):
-            if source["belge"] in CORPUS_V2:
-                assert PACK.visible_documents({source["belge"]}), (q["id"], source["belge"])
+            # Kaynak index'te yoksa retrieval onu hiç getiremez; sessizce atlamak soruyu denetimsiz bırakırdı.
+            assert source["belge"] in CORPUS_V2, (q["id"], source["belge"])
+            assert PACK.visible_documents({source["belge"]}), (q["id"], source["belge"])
 
 
 def test_leak_questions_name_a_wrong_answer_or_forbidden_source():
@@ -120,3 +135,12 @@ def test_keywords_are_plain_text():
         for field in ("beklenen", "kabul", "yanlis_cevap_isaretleri"):
             for keyword in q.get(field, []):
                 assert not re.search(r"[\\\[\]()?*+^$]", keyword), (q["id"], field, keyword)
+
+
+def test_dataset_passes_the_runners_validation():
+    """Koşucunun koşmadan önce yaptığı denetim (kanıtlar kaynak PDF'lerde, agent alanları, düz metin anahtar kelimeler).
+    Kaynak PDF'leri iki okuyucuyla okur (birkaç saniye); pypdf yoksa yalnız PDF okumayan denetimler yapılır."""
+    if importlib.util.find_spec("pypdf"):
+        assert ev.validate_dataset(DATA) == []
+    else:
+        assert ev.validate_agent_items(DATA, ev.TRANSCRIPTS_DIR) + ev.keyword_problems(DATA) == []

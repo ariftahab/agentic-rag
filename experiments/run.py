@@ -351,6 +351,8 @@ def agent_rows(agent, items, wait, plan, transcripts_dir=None, today=None):
     Soru alanları: 'gecmis' (takip sorusu), 'transkript' (fixture adı; oturumdaki transkript), 'teyitler'
     (oturumun eşdeğerlik teyitleri, her soruda yeni kopya), 'beklenen_tool_lar', 'beklenen_sayilar', 'beklenen'.
     Bir metriğin alanı soruda yoksa o metriğin değeri satıra yazılmaz (ortalamaya girmez).
+    ask() hata verirse (kota dışında) satır 'hata' alanıyla (exception tipinin adı) işaretlenir ve hiçbir metrikten
+    geçer puan alamaz: bkz. crashed_values.
     agent_ms: ask() çağrısının tamamı (LLM turları + tool'ların çalışması), sorular arası bekleme hariç.
     """
     from tools import graduation
@@ -387,23 +389,29 @@ def agent_rows(agent, items, wait, plan, transcripts_dir=None, today=None):
                 print("  Kota dolu; agent değerlendirmesi yarıda kesildi.")
                 return rows, False
             row = {"id": item["id"], "answer": f"<hata: {type(e).__name__}>", "tool_calls": [], "turns": None,
-                   "agent_ms": None}
-        if "beklenen" in item or item.get("cevapsiz"):
-            row["answer_ok"] = int(answer_ok(item, row["answer"]))
-        row.update(leak_values(item, row["answer"], row.get("kaynak_belgeler", [])))
-        if "beklenen_tool_lar" in item:
-            row.update(ev.tool_selection(expected_tools(item["beklenen_tool_lar"], single), row["tool_calls"]))
-        if code_tool:
-            row.update(code_tool_values(item, row))
+                   "agent_ms": None, "hata": type(e).__name__}
+        if row.get("hata"):
+            row.update(crashed_values(item, single, code_tool))
+        else:
+            if "beklenen" in item or item.get("cevapsiz"):
+                row["answer_ok"] = int(answer_ok(item, row["answer"]))
+            row.update(leak_values(item, row["answer"], row.get("kaynak_belgeler", [])))
+            if "beklenen_tool_lar" in item:
+                row.update(ev.tool_selection(expected_tools(item["beklenen_tool_lar"], single), row["tool_calls"]))
+            if code_tool:
+                row.update(code_tool_values(item, row))
         if "beklenen_sayilar" in item:
             reference = graduation.evaluate(transcript, plan, confirmations=dict(item.get("teyitler") or {}))
             calc = ev.calculation(item["beklenen_sayilar"], row["answer"], reference)
-            row.update(hesap_dogru=calc["hesap_dogru"], sayilar=calc["sayilar"])
+            # Hata satırında cevap metni yok: exception adındaki bir rakam beklenen sayıyla eşleşip puan almasın.
+            row.update(hesap_dogru=0 if row.get("hata") else calc["hesap_dogru"], sayilar=calc["sayilar"])
             if calc["arac_hesap_dogru"] is not None:
                 row["arac_hesap_dogru"] = calc["arac_hesap_dogru"]
         rows.append(row)
         marks = [f"{label} {'OK' if row[key] else 'YANLIŞ'}" for key, label in
                  (("tool_dogru", "tool"), ("hesap_dogru", "hesap")) if key in row]
+        if row.get("hata"):
+            marks.insert(0, f"HATA ({row['hata']})")
         print(f"  {item['id']} " + (", ".join(marks) or "değerlendirme alanı yok"))
         if n + 1 < len(items):
             time.sleep(wait)
@@ -420,6 +428,29 @@ def expected_tools(expected, single_model):
     if not single_model:
         return expected
     return [{"name": SINGLE_MODEL_CODE_TOOL} if e["name"] == CODE_TOOL else e for e in expected]
+
+
+def crashed_values(item, single_model, code_tool):
+    """ask() hata veren sorunun metrik değerleri: sorunun beklentisi olan her cevap ve tool metriği 0, gerisi yazılmaz.
+
+    Neden ayrı: hata satırında cevap "<hata: ...>" ve tool çağrısı yoktur; olağan hesap bunu "sızıntı yok", "yanlış
+    işaret yok" ve (tool beklenmeyen soruda) "doğru tool seçimi" diye 1 sayardı, yani çöken soru geçer puan alırdı.
+    Sızıntı metrikleri ölçülemedi sayılır (anahtar yazılmaz, soru paydadan çıkar): cevap yokken sızıntı da ölçülemez.
+    Tool metriklerinin hepsi (yan_etkisiz dahil) 0; beklenen tool'ların hepsi eksik yazılır. Anlık tool: isabet 0,
+    beklenen soruda duyarlılık 0; gereksiz çağrı oranı ölçülmez (küçüğü iyi olan metrikte 0 geçer puan olurdu).
+    """
+    out = {}
+    if "beklenen" in item or item.get("cevapsiz"):
+        out["answer_ok"] = 0
+    if "beklenen_tool_lar" in item:
+        expected = expected_tools(item["beklenen_tool_lar"], single_model)
+        out.update(tool_dogru=0, tool_adi_dogru=0, gerekli_tool_dogru=0, yan_etkisiz=0,
+                   eksik_tool_lar=[e["name"] for e in expected], fazla_tool_lar=[])
+    if code_tool:
+        out["anlik_dogru"] = 0
+        if any(e["name"] == CODE_TOOL for e in item.get("beklenen_tool_lar") or []):
+            out["anlik_gerekli"] = 0
+    return out
 
 
 def code_tool_values(item, row):
@@ -478,7 +509,9 @@ def derived_agent_metrics(rows):
 
 
 def agent_metrics(rows):
-    out = {"n": len(rows)}
+    # hata_sayisi: ask() hata veren sorular (satırda 'hata'); bunlar metriklerde başarısız sayılır, sızıntıda ölçülmez.
+    # Eski sonuç dosyalarında alan yok (okuyan taraf .get ile okumalı).
+    out = {"n": len(rows), "hata_sayisi": sum(1 for r in rows if r.get("hata"))}
     for metric, key, count in AGENT_METRICS:
         values = [r[key] for r in rows if key in r]
         if values:
@@ -576,6 +609,8 @@ def run_agent(exp_id, exp, cfg, diff, dataset, dataset_hash, wait):
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     (RESULTS_DIR / f"{exp_id}.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     m = result["llm"]["metrics"]
+    if m.get("hata_sayisi"):
+        print(f"  UYARI: {m['hata_sayisi']} soruda agent hata verdi; bu sorular başarısız sayıldı (satırda 'hata').")
     print("  " + " ".join(f"{k}={m[k]:.3f}" for k in ("tool_secimi_dogrulugu", "tool_adi_dogrulugu", "gerekli_tool_dogrulugu", "yan_etkisiz_orani", "hesap_dogrulugu",
                                                       "arac_hesap_dogrulugu", "anlik_tool_isabeti", "anlik_tool_duyarliligi",
                                                       "anlik_tool_gereksiz_orani", "haiku_dogrulugu") if k in m))
@@ -639,6 +674,8 @@ def per_question_value(row, metric, key):
     if metric in DERIVED_TOOL_METRICS:
         if "eksik_tool_lar" not in row:  # sorunun beklenen tool'u yok
             return None
+        if row.get("hata") or str(row.get("answer", "")).startswith("<hata:"):  # eski sonuçlarda "hata" yok; çöken soruda eksik liste boş olabilir (tool beklenmeyen soru); yine de geçer puan yok
+            return 0
         return ev.tool_values(row["eksik_tool_lar"], row["fazla_tool_lar"])[DERIVED_TOOL_METRICS[metric]]
     return row.get(key)
 

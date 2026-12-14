@@ -75,15 +75,18 @@ PER_QUESTION_KEY = {  # özet metrik -> soru başına değer anahtarı
     "gerekli_tool_dogrulugu": None, "yan_etkisiz_orani": None,
     "anlik_tool_isabeti": "anlik_dogru", "anlik_tool_duyarliligi": "anlik_gerekli",
     "anlik_tool_gereksiz_orani": "anlik_gereksiz", "haiku_dogrulugu": "haiku_dogru",
+    # Bölüm sızıntısı: yalnız alanı olan sorularda yazılır; alanı olmayan (ya da agent'ın hata verdiği) soru eşleştirilmiş
+    # karşılaştırmaya girmez (run.compare değeri None olanları atar).
+    "kaynak_sizintisiz_orani": "kaynak_sizintisiz", "yanlis_isaretsiz_orani": "yanlis_isaretsiz",
 }
 LLM_METRICS = {"answer_acc", "cevap_uzunlugu", "netlestirme_uzunlugu", "birlestirme_isabeti", "fikra_atif_orani",
                "fikra_dogrulugu", "tool_secimi_dogrulugu", "tool_adi_dogrulugu", "hesap_dogrulugu",
                "gerekli_tool_dogrulugu", "yan_etkisiz_orani", "anlik_tool_isabeti", "anlik_tool_duyarliligi",
-               "anlik_tool_gereksiz_orani", "haiku_dogrulugu"}
+               "anlik_tool_gereksiz_orani", "haiku_dogrulugu", "kaynak_sizintisiz_orani", "yanlis_isaretsiz_orani"}
 BINARY_METRICS = {"hit@1", "hit@3", "hit@5", "hit@10", "context_hit", "answer_acc", "rerank_input_recall",
                   "birlestirme_isabeti", "tool_secimi_dogrulugu", "tool_adi_dogrulugu", "hesap_dogrulugu",
                   "gerekli_tool_dogrulugu", "yan_etkisiz_orani", "anlik_tool_isabeti", "anlik_tool_duyarliligi",
-                  "anlik_tool_gereksiz_orani", "haiku_dogrulugu"}
+                  "anlik_tool_gereksiz_orani", "haiku_dogrulugu", "kaynak_sizintisiz_orani", "yanlis_isaretsiz_orani"}
 NO_CHANGE_EPS = 1e-9
 
 
@@ -162,7 +165,8 @@ def is_relevant(item, chunk_text_norm, chunk_source):
 
 
 def validate_dataset(data):
-    """Her kanıtın kaynak PDF'in ham metninde (her iki okuyucuda da) geçtiğini doğrular.
+    """Her kanıtın kaynak PDF'in ham metninde (her iki okuyucuda da) geçtiğini doğrular; ayrıca agent alanlarının
+    biçimi (validate_agent_items) ve anahtar kelimelerin düz metin olması (keyword_problems).
 
     Kanıt bir okuyucunun metninde yoksa o okuyucuyla yapılan deneyler haksız yere cezalanır;
     bu yüzden eksik kanıt hata sayılır.
@@ -174,7 +178,7 @@ def validate_dataset(data):
     for path in paths:
         for parser in ("pypdf", "pdfplumber"):
             texts[(path.name, parser)] = norm(" ".join(ingest.read_pages(path, parser))) if path.exists() else ""
-    problems = validate_agent_items(data, TRANSCRIPTS_DIR)
+    problems = validate_agent_items(data, TRANSCRIPTS_DIR) + keyword_problems(data)
     for item in data["sorular"]:
         if not answerable(item):
             continue
@@ -184,6 +188,45 @@ def validate_dataset(data):
                     for parser in ("pypdf", "pdfplumber"):
                         if norm(part) not in texts.get((belge, parser), ""):
                             problems.append(f"{item['id']}: '{part}' {belge} ({parser}) metninde bulunamadı")
+    return problems
+
+
+# Anahtar kelimede regex sözdizimi: ters eğik çizgi ("5\. yarıyıl"), karakter sınıfı ("08[:.]30"), "(?...)" grubu,
+# nicelik ekleri (".*", ")?", "{2,3}"), baştaki "^" ve sondaki "$". Nokta, virgül, iki nokta, "@" ve dengeli parantez
+# düz metindir ("5. yarıyıl", "2,00", "13:30", "x@ibu.edu.tr").
+REGEX_SYNTAX = re.compile(r"\\|\[[^\]]*\]|\(\?|[.)\]][*+?]|\{\d+(,\d*)?\}|^\^|\$$")
+KEYWORD_FIELDS = ("beklenen", "kabul", "yanlis_cevap_isaretleri")
+
+
+def keyword_problems(data):
+    """Cevap anahtar kelimeleri düz metin mi ('beklenen', 'kabul', 'yanlis_cevap_isaretleri')?
+
+    run.answer_ok ve run.leak_values bu ifadeleri cevapta düz metin olarak arar; yalnız 'beklenen'de "|" alternatif
+    ayırır ("2,00|2.00"). Regex sözdizimi yazılırsa ifade cevapta hiç bulunmaz ve doğru cevap yanlış sayılır
+    (Gıda setinin ilk halinde üç soruda oldu). Denetlenenler: regex sözdizimi (REGEX_SYNTAX), bir alternatifte
+    dengesiz parantez ("(a|b)" grubunun bölünmüş hali), boş ifade ya da boş alternatif (boş metin her cevapta
+    "bulunur", soru hep doğru sayılır) ve "|" ile bölünmeyen alanlarda ('kabul', 'yanlis_cevap_isaretleri') "|".
+    """
+    problems = []
+    for item in data["sorular"]:
+        for field in KEYWORD_FIELDS:
+            if field not in item:
+                continue
+            keywords = item[field]
+            if not isinstance(keywords, list) or not all(isinstance(k, str) for k in keywords):
+                problems.append(f"{item['id']}: '{field}' metin listesi olmalı")
+                continue
+            for keyword in keywords:
+                parts = keyword.split("|") if field == "beklenen" else [keyword]
+                if field != "beklenen" and "|" in keyword:
+                    reason = f"'|' yalnız 'beklenen'de alternatif ayırır; '{field}' ifadesi bölünmeden aranır"
+                elif any(not part.strip() for part in parts):
+                    reason = "boş ifade ya da boş alternatif her cevapla eşleşir"
+                elif any(REGEX_SYNTAX.search(part) or part.count("(") != part.count(")") for part in parts):
+                    reason = "regex sözdizimi; anahtar kelimeler düz metin olarak aranır"
+                else:
+                    continue
+                problems.append(f"{item['id']}: '{field}' ifadesi '{keyword}': {reason}")
     return problems
 
 

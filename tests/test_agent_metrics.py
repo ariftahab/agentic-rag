@@ -282,6 +282,9 @@ def test_other_agent_errors_are_recorded_and_the_run_continues():
     _, rows, complete = run_trial(replies)
     assert complete and rows["D02"]["answer"] == "<hata: TimeoutError>"
     assert rows["D02"]["tool_calls"] == [] and rows["D02"]["hesap_dogru"] == 0
+    assert rows["D02"]["hata"] == "TimeoutError" and "hata" not in rows["D01"]
+    assert rows["D02"]["tool_dogru"] == 0 and rows["D02"]["gerekli_tool_dogru"] == 0
+    assert run.agent_metrics(list(rows.values()))["hata_sayisi"] == 1
 
 
 def test_real_agent_receives_the_fixture_transcript():
